@@ -1,7 +1,7 @@
 name: Test and deploy
 on:
   push:
-    branches: [main, test-stack-v021]
+    branches: [main, test-stack-v021, 'feature/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
