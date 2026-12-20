@@ -1,0 +1,32 @@
+const origin='https://dodsonmg.github.io';
+const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
+const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
+const url=Deno.env.get('SUPABASE_URL')!;
+const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+async function rpc(name:string,body:unknown){
+ const r=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error('Database request failed');
+ return await r.json();
+}
+Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(req.method!=='POST')return respond({error:'method_not_allowed'},405);
+ if(req.headers.get('origin')&&req.headers.get('origin')!==origin)return respond({error:'origin_not_allowed'},403);
+ try{
+  if(!req.body)return respond({error:'invalid_request'},400);
+  const reader=req.body.getReader();let size=0;const chunks:Uint8Array[]=[];
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
+  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
+  let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
+  if(!b||!['create','join','get','update','close'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
+  if(b.action==='create'||b.action==='join'){if(typeof payload.display_name!=='string'||!payload.display_name.trim()||payload.display_name.length>60)return respond({error:'invalid_name'},400)}
+  if(b.action==='create'||b.action==='update'){if(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>80)return respond({error:'invalid_name'},400)}
+  if(b.action==='update'){if(typeof payload.place!=='string'||payload.place.length>100||!Number.isInteger(payload.version)||typeof payload.date!=='string'||(payload.date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(payload.date)))return respond({error:'invalid_details'},400);
+  if(payload.date){const d=new Date(payload.date+'T00:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==payload.date)return respond({error:'invalid_details'},400)}}
+  const allowed=await rpc('forkcast_limit',{category:['create','join'].includes(b.action)?b.action:'other'});if(!allowed)return respond({error:'rate_limited'},429);
+  const result=await rpc('forkcast_event',{action:b.action,event_token:b.event_token,participant_token:b.participant_token,payload});
+  const code=result.error==='not_found'?404:result.error==='unauthorized'?403:result.error==='conflict'?409:result.error?400:200;
+  return respond(result,code);
+ }catch{return respond({error:'server_error'},500)}
+});
