@@ -1,18 +1,19 @@
 name: Test and deploy
 on:
   push:
+    branches: [main, test-stack-v021]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: forkcast-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,11 +22,41 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable Supabase
+        run: |
+          supabase start
+          supabase status
+      - name: Database assertions
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f tests/database.sql
+      - name: Serve local API
+        run: |
+          printf 'FORKCAST_TEST_ORIGIN=http://127.0.0.1:4173\n' > /tmp/forkcast-test.env
+          supabase functions serve meal --no-verify-jwt --env-file /tmp/forkcast-test.env > /tmp/forkcast-edge.log 2>&1 &
+          for n in $(seq 1 30); do
+            if curl -fsS -X OPTIONS http://127.0.0.1:54321/functions/v1/meal -H 'Origin: http://127.0.0.1:4173' -D /tmp/forkcast-headers -o /dev/null && grep -qi 'access-control-allow-origin: http://127.0.0.1:4173' /tmp/forkcast-headers; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/forkcast-edge.log
+          exit 1
+      - run: npm run test:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Stop disposable Supabase
+        if: always()
+        run: supabase stop --no-backup
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
