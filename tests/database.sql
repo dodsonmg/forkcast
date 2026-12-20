@@ -1,5 +1,8 @@
 \set ON_ERROR_STOP on
 begin;
+set local role service_role;
+do $ begin if not public.forkcast_limit('other') or not public.forkcast_limit('other') or public.forkcast_limit('invalid') then raise exception 'rate limiter regression'; end if; end $;
+reset role;
 do $test$
 declare a text:=repeat('a',64); b text:=repeat('b',64); c text:=repeat('c',64); d text:=repeat('d',64); z jsonb; eid uuid; otherid uuid;
 begin
