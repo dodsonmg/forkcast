@@ -24,7 +24,7 @@ jobs:
       - run: npm run build
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
       - name: Start disposable Supabase
         run: |
           supabase start
