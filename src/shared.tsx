@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {useState,useEffect,useRef} from 'react';
 import {formatDate} from './model';
 type Person={id:string;name:string};
@@ -5,7 +6,7 @@ type EventData={id:string;name:string;date:string;place:string;version:number;ex
 type Credential={event:string;participant:string};
 type Saved={credential:Credential;data:EventData};
 const STORAGE='forkcast.shared.v1', NAME='forkcast.displayName';
-const endpoint='https://lqjgfnajuihvpnkkviem.supabase.co/functions/v1/meal';
+const endpoint=(import.meta.env.VITE_MEAL_API as string|undefined)||'https://lqjgfnajuihvpnkkviem.supabase.co/functions/v1/meal';
 export function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
 export function inviteFromHash(hash:string){const m=/^#meal=([a-f0-9]{64})$/.exec(hash);return m?m[1]:''}
 export function inviteUrl(event:string){return location.origin+location.pathname+'#meal='+event}
@@ -41,7 +42,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  async function submit(){const display=name.trim();if(!display)return;await run(async()=>{const credential=pending.current??{event:invite||token(),participant:token()};pending.current=credential;const data=await api(invite?'join':'create',credential,{display_name:display,name:'New Meal — '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});const entry={credential,data};remember(entry);localStorage.setItem(NAME,display);pending.current=null;setCreating(false);clearInvite();open(entry,invite?'Overview':startTab)})}
  async function save(){if(!current)return;await run(async()=>{const data=await api('update',current.credential,{...draft,version:current.data.version});const entry={credential:current.credential,data};remember(entry);setDraft({name:data.name,date:data.date,place:data.place});setMessage('Saved for everyone.')})}
  async function share(){if(!current)return;const url=inviteUrl(current.credential.event);try{if(navigator.share){await navigator.share({title:current.data.name,url});return}await navigator.clipboard.writeText(url);setMessage('Meal link copied.')}catch(e){if(e instanceof Error&&e.name==='AbortError')return;setMessage('Copy the invitation link shown below.')} }
- return <main><header><button className="brand" onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><span className="version">v0.2 · Shared preview</span></header>
+ return <main><header><button className="brand" onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><span className="version">v0.2.1 · Shared preview</span></header>
  <div className="banner">Shared meals · Dates, Places and Split voting tools are coming next.</div>
  {message&&<p role="status" className="panel">{message}</p>}
  {invite||creating?<section className="panel"><h1>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={busy||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={busy} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={busy} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
