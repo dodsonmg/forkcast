@@ -8,3 +8,6 @@ major_version = 17
 enabled = false
 [functions.meal]
 verify_jwt = false
+
+[inbucket]
+enabled = false
