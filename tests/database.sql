@@ -1,0 +1,24 @@
+\set ON_ERROR_STOP on
+begin;
+do $test$
+declare a text:=repeat('a',64); b text:=repeat('b',64); c text:=repeat('c',64); d text:=repeat('d',64); z jsonb; eid uuid; otherid uuid;
+begin
+ if has_schema_privilege('anon','forkcast_private','USAGE') or has_table_privilege('authenticated','forkcast_private.events','SELECT') or has_function_privilege('anon','public.forkcast_event(text,text,text,jsonb)','EXECUTE') or has_function_privilege('authenticated','public.forkcast_event(text,text,text,jsonb)','EXECUTE') then raise exception 'public privileges leaked'; end if;
+ z:=public.forkcast_event('create',a,b,'{"name":"Test meal","display_name":"A"}'); eid:=(z->>'id')::uuid; if eid is null then raise exception 'create failed'; end if;
+ z:=public.forkcast_event('create',a,b,'{"name":"Test meal","display_name":"A"}'); if jsonb_array_length(z->'participants')<>1 then raise exception 'duplicate create'; end if;
+ z:=public.forkcast_event('get',a,c,'{}'); if z->>'error' is distinct from 'unauthorized' then raise exception 'unauthorized read'; end if;
+ z:=public.forkcast_event('create',d,c,'{"name":"Other","display_name":"C"}'); otherid:=(z->>'id')::uuid;
+ z:=public.forkcast_event('get',d,b,'{}'); if z->>'error' is distinct from 'unauthorized' then raise exception 'cross-event read'; end if;
+ z:=public.forkcast_event('join',a,repeat('e',64),'{"display_name":"E"}'); if jsonb_array_length(z->'participants')<>2 then raise exception 'join failed'; end if;
+ z:=public.forkcast_event('update',a,b,jsonb_build_object('name','Edited','date',(current_date+10)::text,'place','Venue','version',1)); if z->>'version' is distinct from '2' then raise exception 'update failed'; end if;
+ if (select expires_at from forkcast_private.events where id=eid) is distinct from ((current_date+40)::timestamp at time zone 'UTC') then raise exception 'expiry wrong'; end if;
+ z:=public.forkcast_event('update',a,repeat('e',64),'{"name":"Stale","date":"","place":"","version":1}'); if z->>'error' is distinct from 'conflict' then raise exception 'stale write'; end if;
+ z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
+ update forkcast_private.events set expires_at=now()-interval '1 second' where id=otherid;
+ z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
+ if not exists(select 1 from cron.job where jobname='forkcast-expire-meals' and active) then raise exception 'cleanup not scheduled'; end if;
+ delete from forkcast_private.events where expires_at<=now();
+ if exists(select 1 from forkcast_private.participants where event_id=otherid) then raise exception 'expiry cascade failed'; end if;
+end $test$;
+rollback;
+\echo Database lifecycle and access assertions passed
