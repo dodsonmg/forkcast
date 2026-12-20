@@ -1,7 +1,7 @@
 # Roadmap
 
 - v0.1.1: local prototype and interface refinements.
-- v0.2: shared event lifecycle, links and participants.
+- v0.2: shared event lifecycle, links and participants. Complete: hosted smoke test passed (11 requests), two-device manual acceptance passed (8/8) on December 20, 2026.
 - v0.2.1: local test stack, migration archive and CI gates; verification required.
 - v0.3: collaborative date voting.
 - v0.4: collaborative ranked restaurant voting.
