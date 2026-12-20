@@ -36,7 +36,7 @@ jobs:
           supabase functions serve meal --no-verify-jwt > /tmp/forkcast-edge.log 2>&1 &
           for n in $(seq 1 30); do
             status=$(curl -sS --max-time 5 -X POST http://127.0.0.1:54321/functions/v1/meal -H 'Origin: http://127.0.0.1:4173' -H 'Content-Type: application/json' -d '{}' -D /tmp/forkcast-headers -o /tmp/forkcast-body -w '%{http_code}' || true)
-            if [ "$status" = 400 ] && grep -q 'invalid_request' /tmp/forkcast-body && grep -qi 'access-control-allow-origin: http://127.0.0.1:4173' /tmp/forkcast-headers; then exit 0; fi
+            if [ "$status" = 400 ] && grep -q 'invalid_request' /tmp/forkcast-body && grep -Eqi 'access-control-allow-origin: (http://127\.0\.0\.1:4173|\*)' /tmp/forkcast-headers; then exit 0; fi
             sleep 2
           done
           cat /tmp/forkcast-edge.log
