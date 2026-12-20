@@ -1,4 +1,5 @@
-const origin='https://dodsonmg.github.io';
+// Only the disposable test runtime supplies FORKCAST_TEST_ORIGIN.
+const origin=Deno.env.get('FORKCAST_TEST_ORIGIN')||'https://dodsonmg.github.io';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const url=Deno.env.get('SUPABASE_URL')!;
