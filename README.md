@@ -12,3 +12,6 @@ Compact date voting rows; confirm dates below the poll. Restaurant confirmation 
 
 ## v0.2 shared preview
 Create or join a meal using a display name; share the fragment URL, refresh and edit details, or close the event for everyone. Existing local meals are accessible through Local meals & example tools. Shared voting and receipt calculations are not implemented. Edge Function `meal` uses server-only service credentials and checks event and participant capabilities via restricted RPCs. Do not share participant tokens. Database migrations are registered in the hosted project; see ARCHITECTURE.md. No secret keys in the frontend.
+
+## v0.2.1 testing
+See [TESTING.md](TESTING.md) for the local database, API and browser test stack. Normal CI does not use hosted Supabase. Deployment requires all automated gates to pass.
