@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Add Refresh app to request a fresh copy of Forkcast while retaining saved meals and participant identities.
+
 ## 0.3.0
 - Add shared date proposals and participant votes with visible save feedback, tied leaders, voter details and manual confirmation.
 - Preserve the active tab on refresh and cover simultaneous writes, offline retries and six mobile sessions.

@@ -10,3 +10,5 @@
 .poll summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:650}
 .poll [role=status]{font-size:14px}
 .poll .choices button{white-space:nowrap}
+.app-version{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px}
+.app-version button{font-size:14px;padding:6px 9px;white-space:nowrap}

@@ -75,7 +75,15 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  if(date&&dirty&&!confirm('Discard unsaved changes and confirm this date?'))return;
  await run(async()=>{const data=await api('update',current.credential,{...(date?{...details,date}:draft),version:current.data.version});const entry={credential:current.credential,data};remember(entry);setDraft({name:data.name,date:data.date,place:data.place});setMessage('Saved for everyone.')})}
  async function share(){if(!current)return;const url=inviteUrl(current.credential.event);try{if(navigator.share){await navigator.share({title:current.data.name,url});return}await navigator.clipboard.writeText(url);setMessage('Meal link copied.')}catch(e){if(e instanceof Error&&e.name==='AbortError')return;setMessage('Copy the invitation link shown below.')} }
- return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><span className="version">v0.3 · Shared preview</span></header>
+ function refreshApp(){
+  if(saving)return;
+  if(!navigator.onLine){setMessage('Reconnect to refresh Forkcast.');return}
+  if((current||creating||invite)&&!confirm('Reload Forkcast? Saved meals stay on this device. Unsaved changes will be discarded.'))return;
+  const url=new URL(location.href);
+  url.searchParams.set('refresh',Date.now().toString());
+  location.replace(url.href);
+ }
+ return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v0.3.1</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
  <div className="banner">Shared meals · Vote on dates or set one directly on Overview.</div>
  {message&&<p role="status" className="panel">{message}</p>}
  {invite||creating?<section className="panel"><h1>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>

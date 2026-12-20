@@ -22,3 +22,6 @@ Verified v0.2.1 on main in Actions #40 including Pages deployment and automatic 
 Open Dates to propose calendar days, vote Yes, Maybe or No, and expand See votes. Refresh meal retrieves other people's changes. Duplicate proposals share one card. Most Yes wins, with Maybe breaking ties. All positive tied leaders are highlighted. Anyone can confirm any eligible option or enter a date directly on Overview. Dates use the existing UTC window of 29 days back through 730 days ahead.
 
 Use the [local setup and acceptance checklist](TESTING.md) for development. The default API targets production. Use the local override for acceptance testing.
+
+## v0.3.1
+Use **Refresh app** beside the version to request a fresh copy of Forkcast. Save pending edits first. Reopen your meal from Home after the reload. **Refresh meal** only updates the current meal.

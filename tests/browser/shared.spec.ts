@@ -75,3 +75,27 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByRole('button',{name:'Refresh meal'}).click();await expect(a.getByText('This meal has been closed or expired.')).toBeVisible();
  }finally{await Promise.all(contexts.map(c=>c.close()))}
 });
+
+test('app refresh bypasses the cached document and retains local identity',async({page})=>{
+ await page.goto('/?refresh=old&keep=1');
+ const refresh=page.getByRole('button',{name:/Refresh app/});
+ await page.getByRole('button',{name:/Create meal/}).click();
+ await page.getByLabel('Your name').fill('Refresh tester');
+ await page.getByRole('button',{name:'Create meal'}).click();
+ await expect(page.getByText('Refresh tester (you)')).toBeVisible();
+ await page.getByLabel('Meal name').fill('Unsaved draft');
+ page.once('dialog',dialog=>dialog.dismiss());
+ await refresh.click();
+ await expect(page.getByLabel('Meal name')).toHaveValue('Unsaved draft');
+ page.once('dialog',dialog=>dialog.accept());
+ await Promise.all([
+  page.waitForURL(url=>url.searchParams.get('keep')==='1'&&/^\d+$/.test(url.searchParams.get('refresh')||'')),
+  refresh.click()
+ ]);
+ await page.locator('button.meal').click();
+ await expect(page.getByText('Refresh tester (you)')).toBeVisible();
+ await expect(page.getByText('Participants · 1')).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Close and delete meal'}).click();
+ await expect(page.getByText('Meal closed for everyone.')).toBeVisible();
+});
