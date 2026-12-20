@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0
 - Add shared date proposals and participant votes with visible save feedback, tied leaders, voter details and manual confirmation.
 - Preserve the active tab on refresh and cover simultaneous writes, offline retries and six mobile sessions.
 

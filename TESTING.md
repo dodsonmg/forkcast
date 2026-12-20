@@ -1,6 +1,6 @@
 # Testing Forkcast
 
-Routine CI must use disposable local Supabase; no linked project or production credentials. Only migrations through 20261220221315 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
+Routine CI must use disposable local Supabase; no linked project or production credentials. Migrations through 20261220232550 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
 
 ## Local setup
 Install Docker, Supabase CLI, Node 22, and PostgreSQL client. Run `npm install`, `npm test`, `npm run build` and `supabase start`. The CLI starts the Edge runtime automatically. Run psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f tests/database.sql; npm run test:api; npx playwright install chromium; npm run test:e2e. Run supabase stop afterward. Local database password is the standard disposable CLI default.
@@ -23,9 +23,7 @@ Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation 
 4. Go offline and change a vote. Verify the warning and last acknowledged selection. Reconnect, retry and reload. Reopen the meal to verify persistence.
 5. Confirm the less popular date. Refresh the other profile and verify Overview, restaurant and the existing Split placeholder. Close the meal and check the other profile loses access. Stop the disposable stack.
 
-## Release sequence after explicit authorization
-1. Fetch origin, verify `git merge-base --is-ancestor origin/main HEAD` on the accepted SHA and check the complete feature run. Reconcile any divergence and retest before promotion.
-2. Check the linked project and migration history through 20261220221315. Review `supabase db push --dry-run` and apply only 20261221000000_shared_dates.sql with `supabase db push` if it is the sole pending migration. Record the hosted version. Existing actions and response fields remain compatible with v0.2.1.
-3. Deploy `supabase functions deploy meal --no-verify-jwt` to that same verified project. The function uses event and participant credentials. Dispatch Hosted Supabase health from main with the migration version. Verify a synthetic proposal and vote through the new function and close the meal in a finally block. Stop promotion on any failure.
-4. Fast-forward main only to the approved tested SHA. Pages CI tests and publishes the frontend only. Verify deployment and automatic hosted smoke, then verify the new poll in two profiles and close the synthetic meal. Record run links and update release status. The standard bounded smoke covers lifecycle only.
-5. If necessary, restore the prior frontend via a reviewed revert on main, then restore the earlier Edge Function. Keep the additive schema and ballots intact. Repair database issues with a reviewed forward migration. Never drop live ballots as part of rollback.
+## v0.3 release record
+Feature run [#44](https://github.com/dodsonmg/forkcast/actions/runs/50694125349) passed all layers. Supabase assigned the tested shared_dates SQL version 20261220232550. The migration filename now matches the hosted ledger. The meal function is version 2 with custom capability checks. [Hosted health](https://github.com/dodsonmg/forkcast/actions/runs/50694601887) passed after migration. A separate synthetic seven-request poll check verified creation, joining, proposing, voting, reading back the other participant's choice, confirmation and deletion.
+
+Pages publishes only the frontend after main passes CI. Check automatic smoke and the live version after promotion. For rollback, revert the frontend first, then restore the earlier function if needed. Preserve the additive tables and repair database issues with forward migrations.
