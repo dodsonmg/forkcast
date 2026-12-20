@@ -31,15 +31,16 @@ jobs:
           supabase status
       - name: Database assertions
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f tests/database.sql
-      - name: Serve local API
+      - name: Serve local API and verify readiness
         run: |
-          printf 'FORKCAST_TEST_ORIGIN=http://127.0.0.1:4173\n' > /tmp/forkcast-test.env
-          supabase functions serve meal --no-verify-jwt --env-file /tmp/forkcast-test.env > /tmp/forkcast-edge.log 2>&1 &
+          supabase functions serve meal --no-verify-jwt > /tmp/forkcast-edge.log 2>&1 &
           for n in $(seq 1 30); do
-            if curl -fsS -X OPTIONS http://127.0.0.1:54321/functions/v1/meal -H 'Origin: http://127.0.0.1:4173' -D /tmp/forkcast-headers -o /dev/null && grep -qi 'access-control-allow-origin: http://127.0.0.1:4173' /tmp/forkcast-headers; then exit 0; fi
+            status=$(curl -sS --max-time 5 -X POST http://127.0.0.1:54321/functions/v1/meal -H 'Origin: http://127.0.0.1:4173' -H 'Content-Type: application/json' -d '{}' -D /tmp/forkcast-headers -o /tmp/forkcast-body -w '%{http_code}' || true)
+            if [ "$status" = 400 ] && grep -q 'invalid_request' /tmp/forkcast-body && grep -qi 'access-control-allow-origin: http://127.0.0.1:4173' /tmp/forkcast-headers; then exit 0; fi
             sleep 2
           done
           cat /tmp/forkcast-edge.log
+          cat /tmp/forkcast-headers /tmp/forkcast-body
           exit 1
       - run: npm run test:api
       - run: npx playwright install --with-deps chromium
@@ -65,3 +66,16 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  live-smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: forkcast-hosted-smoke
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/smoke.mjs --live
