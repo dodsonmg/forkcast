@@ -25,3 +25,5 @@ Use the [local setup and acceptance checklist](TESTING.md) for development. The 
 
 ## v0.3.1
 Use **Refresh app** beside the version to request a fresh copy of Forkcast. Save pending edits first. Reopen your meal from Home after the reload. **Refresh meal** only updates the current meal.
+
+Choose **Unconfirm** on a selected date or **Unconfirm date** on Overview. All votes remain. Clearing the date restores the original expiry of 30 days after creation. For an older meal, choose a replacement date directly to avoid immediate expiry.

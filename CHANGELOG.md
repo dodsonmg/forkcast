@@ -1,5 +1,6 @@
 # Changelog
 
+- Compact shared date cards, constrain mobile date inputs and allow unconfirming without losing votes.
 ## 0.3.1
 - Add Refresh app to request a fresh copy of Forkcast while retaining saved meals and participant identities.
 

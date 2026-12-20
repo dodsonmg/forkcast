@@ -12,6 +12,7 @@ type Props={
 const choices:Choice[]=['Yes','Maybe','No'];
 
 export function DateCards({meal,busy,pending,save,confirm}:Props){
+ const [expanded,setExpanded]=useState<Record<string,boolean>>({});
  const [day,setDay]=useState('');
  const [status,setStatus]=useState<Record<string,string>>({});
  const rows=rankDates(meal.options);
@@ -35,25 +36,32 @@ export function DateCards({meal,busy,pending,save,confirm}:Props){
    <button className="primary" disabled={busy||!validDay(day)||duplicate||status.proposal==='Saving…'}>Add date</button>
    <div role="status">{duplicate?'Already in the poll.':status.proposal}</div>
   </form>
-  <h2>Availability</h2>
-  <p className="muted">Votes save automatically. Refresh to see other responses. You can also set a date directly on Overview.</p>
+
+  <p className="muted">Votes save automatically. Refresh for updates.</p>
   {rows.map(row=>{
    const mine=row.votes.find(v=>v.participantId===meal.you)?.choice;
    const confirmed=row.date===meal.date;
    return <article className="panel poll" key={row.date} aria-label={row.date}>
-    <h3>{formatDate(row.date)}</h3>
-    {row.leading&&<strong>Leading</strong>}
+    <div className="poll-head">
+     <h3>{formatDate(row.date)}
+      {(confirmed||row.leading)&&<small>{[confirmed&&'Confirmed',row.leading&&'Leading'].filter(Boolean).join(' · ')}</small>}
+     </h3>
+     <button aria-expanded={!!expanded[row.date]} onClick={()=>setExpanded({...expanded,[row.date]:!expanded[row.date]})}>
+      {expanded[row.date]?'Hide votes':'See votes'}
+     </button>
+     <button disabled={busy||pending||(!confirmed&&!validDay(row.date))}
+      aria-label={confirmed?'Unconfirm date':'Confirm date'}
+      onClick={()=>confirm(confirmed?'':row.date)}>{confirmed?'Unconfirm':'Confirm'}</button>
+    </div>
     <div className="choices">{choices.map(choice=>
      <button key={choice} aria-pressed={mine===choice} className={mine===choice?'active':''}
       disabled={busy||status[row.date]==='Saving…'} onClick={()=>void submit(row.date,choice)}>
       {choice} {row.counts[choice]}
      </button>)}</div>
-    <div role="status">{status[row.date]||(!mine?'No response yet':'Your vote · '+mine)}</div>
-    <details><summary>See votes</summary>{choices.map(choice=>
+    <div role="status" className={status[row.date]==='Vote saved.'?'poll-saved':''}>{status[row.date]}</div>
+    {expanded[row.date]&&choices.map(choice=>
      <p key={choice}><b>{choice}</b> · {meal.participants.filter(p=>row.votes.some(v=>v.choice===choice&&v.participantId===p.id)).map(p=>p.name).join(', ')||'—'}</p>
-    )}</details>
-    <button className="secondary" disabled={confirmed||busy||pending||!validDay(row.date)}
-      onClick={()=>confirm(row.date)}>{confirmed?'Confirmed':'Confirm date'}</button>
+    )}
    </article>
   })}
  </>
