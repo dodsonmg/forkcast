@@ -7,7 +7,8 @@ const token=()=>randomBytes(32).toString('hex');const event=token(),a=token(),b=
 async function req(action,participant_token,payload={},event_token=event){if(++calls>12)throw Error('Request cap');const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({action,event_token,participant_token,payload}),signal:AbortSignal.timeout(15000)});return {status:r.status,body:await r.json()}}
 let created=false;
 try{
- const x=await req('create',a,{name:'Synthetic smoke test',display_name:'Test A'});assert.equal(x.status,200);created=true;
+ created=true; // attempt cleanup even if create succeeded but its response was lost
+ const x=await req('create',a,{name:'Synthetic smoke test',display_name:'Test A'});assert.equal(x.status,200);
  assert.equal((await req('get',b)).status,403);
  assert.equal((await req('get',a,{},token())).status,404);
  const j=await req('join',b,{display_name:'Test B'});assert.equal(j.status,200);assert.equal(j.body.participants.length,2);
@@ -19,4 +20,4 @@ try{
  assert.equal((await req('close',a)).status,200);created=false;
  assert.equal((await req('get',b)).status,404);
  console.log('Smoke passed: '+calls+' requests');
-}finally{if(created){const r=await req('close',a);assert.equal(r.status,200,'Synthetic event cleanup failed')}}
+}finally{if(created){const r=await req('close',a);assert.ok([200,404].includes(r.status),'Synthetic event cleanup failed')}}
