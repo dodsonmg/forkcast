@@ -10,3 +10,14 @@ export function rankDates(options: readonly DateOption[]) {
  const top = rows[0];
  return rows.map(row=>({...row, leading: !!top && top.counts.Yes+top.counts.Maybe>0 && row.counts.Yes===top.counts.Yes && row.counts.Maybe===top.counts.Maybe}));
 }
+
+export function pollBounds(now = new Date()) {
+ const shift = (days:number) => new Date(now.getTime()+days*86400000).toISOString().slice(0,10);
+ return {min:shift(-29),max:shift(730)};
+}
+
+export function validDay(day:string, now = new Date()) {
+ const {min,max} = pollBounds(now);
+ const parsed = new Date(day+'T00:00:00Z');
+ return day>=min && day<=max && Number.isFinite(+parsed) && parsed.toISOString().slice(0,10)===day;
+}

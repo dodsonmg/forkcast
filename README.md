@@ -17,3 +17,8 @@ Create or join a meal using a display name; share the fragment URL, refresh and 
 See [TESTING.md](TESTING.md) for the local database, API and browser test stack. Normal CI does not use hosted Supabase. Deployment requires all automated gates to pass.
 
 Verified v0.2.1 on main in Actions #40 including Pages deployment and automatic hosted smoke. Pushes to feature/** run the local suite only.
+
+## v0.3 development branch
+Open Dates to propose calendar days, vote Yes, Maybe or No, and expand See votes. Refresh meal retrieves other people's changes. Duplicate proposals share one card. Most Yes wins, with Maybe breaking ties. All positive tied leaders are highlighted. Anyone can confirm any eligible option or enter a date directly on Overview. Dates use the existing UTC window of 29 days back through 730 days ahead.
+
+Use the [local setup and acceptance checklist](TESTING.md) for development. The default API targets production. Use the local override for acceptance testing. Production remains on v0.2.1.

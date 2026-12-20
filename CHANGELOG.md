@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+- Add shared date proposals and participant votes with visible save feedback, tied leaders, voter details and manual confirmation.
+- Preserve the active tab on refresh and cover simultaneous writes, offline retries and six mobile sessions.
+
 ## 0.2.1
 - Archive hosted SQL migrations and add disposable local Supabase configuration.
 - Add database assertions, bounded API smoke tests and six-session Playwright scenario.
