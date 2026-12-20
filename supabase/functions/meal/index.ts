@@ -20,10 +20,18 @@ Deno.serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
-  if(!b||!['create','join','get','update','close'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['create','join','get','update','close','propose','vote'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
   if(b.action==='create'||b.action==='join'){if(typeof payload.display_name!=='string'||!payload.display_name.trim()||payload.display_name.length>60)return respond({error:'invalid_name'},400)}
   if(b.action==='create'||b.action==='update'){if(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>80)return respond({error:'invalid_name'},400)}
+  if(b.action==='propose'||b.action==='vote'){
+   const voting=b.action==='vote';
+   if(Object.keys(payload).length!==(voting?2:1)||typeof payload.date!=='string'||
+      !/^\d{4}-\d{2}-\d{2}$/.test(payload.date)||
+      (voting&&!['Yes','Maybe','No'].includes(payload.choice)))return respond({error:'invalid_request'},400);
+   const day=new Date(payload.date+'T00:00:00Z');
+   if(!Number.isFinite(+day)||day.toISOString().slice(0,10)!==payload.date)return respond({error:'invalid_details'},400);
+  }
   if(b.action==='update'){if(typeof payload.place!=='string'||payload.place.length>100||!Number.isInteger(payload.version)||typeof payload.date!=='string'||(payload.date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(payload.date)))return respond({error:'invalid_details'},400);
   if(payload.date){const d=new Date(payload.date+'T00:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==payload.date)return respond({error:'invalid_details'},400)}}
   const allowed=await rpc('forkcast_limit',{category:['create','join'].includes(b.action)?b.action:'other'});if(!allowed)return respond({error:'rate_limited'},429);

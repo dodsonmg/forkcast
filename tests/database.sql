@@ -16,12 +16,30 @@ begin
  z:=public.forkcast_event('update',a,b,jsonb_build_object('name','Edited','date',(current_date+10)::text,'place','Venue','version',1)); if z->>'version' is distinct from '2' then raise exception 'update failed'; end if;
  if (select expires_at from forkcast_private.events where id=eid) is distinct from ((current_date+40)::timestamp at time zone 'UTC') then raise exception 'expiry wrong'; end if;
  z:=public.forkcast_event('update',a,repeat('e',64),'{"name":"Stale","date":"","place":"","version":1}'); if z->>'error' is distinct from 'conflict' then raise exception 'stale write'; end if;
+ if has_table_privilege('anon','forkcast_private.date_votes','SELECT')
+    or has_table_privilege('authenticated','forkcast_private.date_options','INSERT') then raise exception 'poll privileges'; end if;
+ z:=public.forkcast_event('propose',a,b,'{"date":"2027-02-29"}');
+ if z->>'error' is distinct from 'invalid_details' then raise exception 'calendar validation'; end if;
+ z:=jsonb_build_object('date',current_date);
+ perform public.forkcast_event('propose',a,b,z);
+ perform public.forkcast_event('propose',d,c,z);
+ z:=z||'{"choice":"Maybe"}'::jsonb;
+ perform public.forkcast_event('vote',a,b,z);
+ perform public.forkcast_event('vote',d,c,z);
+ if (select count(*) from forkcast_private.date_votes where event_id in (eid,otherid))<>2 then raise exception 'missing ballots'; end if;
+ begin
+  insert into forkcast_private.date_votes select eid,current_date,id,'No' from forkcast_private.participants where event_id=otherid;
+  raise exception 'cross-event foreign key missing';
+ exception when foreign_key_violation then null; end;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
  update forkcast_private.events set expires_at=now()-interval '1 second' where id=otherid;
  z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
  if not exists(select 1 from cron.job where jobname='forkcast-expire-meals' and active) then raise exception 'cleanup not scheduled'; end if;
+ if public.forkcast_event('vote',d,c,jsonb_build_object('date',current_date,'choice','Yes'))->>'error' is distinct from 'not_found' then raise exception 'expired vote'; end if;
  delete from forkcast_private.events where expires_at<=now();
  if exists(select 1 from forkcast_private.participants where event_id=otherid) then raise exception 'expiry cascade failed'; end if;
+ if exists(select from forkcast_private.date_options where event_id in (eid,otherid))
+    or exists(select from forkcast_private.date_votes where event_id in (eid,otherid)) then raise exception 'orphaned poll'; end if;
 end $test$;
 rollback;
 \echo Database lifecycle and access assertions passed
