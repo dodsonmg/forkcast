@@ -1,8 +1,9 @@
-// Only the disposable test runtime supplies FORKCAST_TEST_ORIGIN.
-const origin=Deno.env.get('FORKCAST_TEST_ORIGIN')||'https://dodsonmg.github.io';
+// Local Supabase uses an internal HTTP gateway; hosted Supabase uses HTTPS.
+const url=Deno.env.get('SUPABASE_URL')!;
+const local=/^http:\/\/(kong|localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url);
+const origin=local?'http://127.0.0.1:4173':'https://dodsonmg.github.io';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
-const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 async function rpc(name:string,body:unknown){
  const r=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
