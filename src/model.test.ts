@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {move,newMeal} from './model';
+describe('local prototype',()=>{it('reorders without mutating',()=>{const a=['a','b','c'];expect(move(a,1,-1)).toEqual(['b','a','c']);expect(a).toEqual(['a','b','c'])});it('keeps boundary moves unchanged',()=>expect(move(['a','b'],0,-1)).toEqual(['a','b']));it('starts without date or place',()=>{const m=newMeal();expect(m.date).toBe('');expect(m.place).toBe('');expect(m.options).toEqual([])});it('creates distinct IDs',()=>expect(newMeal().id).not.toBe(newMeal().id))});

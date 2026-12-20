@@ -1,7 +1,8 @@
 # Forkcast
 
-Mobile-first meal planning with friends. Dates, Places and Split work independently. No accounts, payments or permanent groups.
+Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## Development
+## v0.1 local preview
+Run `npm install`, `npm test`, `npm run dev` or `npm run build`. Open the local URL. For deployment, set GitHub Pages source to GitHub Actions. No shared events, OCR, payments or financial calculations yet. All local meals are stored in browser storage. Clear via Close meal. Add to Home Screen via Safari; offline and icon compatibility are not yet verified.
 
-Initial local-only prototype under development. See ROADMAP.md and SPEC.md for scope.
+See SPEC.md, ROADMAP.md, ARCHITECTURE.md and AGENTS.md.
