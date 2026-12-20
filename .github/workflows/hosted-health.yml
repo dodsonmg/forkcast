@@ -8,10 +8,6 @@ on:
         description: 'Reason or applied migration version'
         required: true
         default: 'Manual health check'
-  push:
-    branches: [test-stack-v021]
-    paths:
-      - '.github/workflows/hosted-health.yml'
 permissions:
   contents: read
 concurrency:
@@ -19,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref == 'refs/heads/test-stack-v021' && contains(github.event.head_commit.message, '[live-smoke]'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
