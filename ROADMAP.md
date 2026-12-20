@@ -1,10 +1,11 @@
 # Roadmap
 
-- v0.1: local UI prototype; no network or receipt OCR.
-- v0.2: Supabase event links, participant identity, authorization and expiry.
-- v0.3: date voting and ranked restaurant voting.
-- v0.4: receipt OCR, review and allocations.
-- v1.0: reconciliation, security, accessibility and multi-device tests.
-
-## v0.2 implementation
-Shared lifecycle implemented; live browser and security acceptance tests pending. Date polls, rankings and receipts remain separate future increments.
+- v0.1.1: local prototype and interface refinements.
+- v0.2: shared event lifecycle, links and participants.
+- v0.2.1: local test stack, migration archive and CI gates; verification required.
+- v0.3: collaborative date voting.
+- v0.4: collaborative ranked restaurant voting.
+- v0.5: receipt OCR and review.
+- v0.6: allocation and financial calculations.
+- v0.7: security, reliability and usability hardening.
+- v1.0: release after acceptance testing.
