@@ -33,7 +33,7 @@ jobs:
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f tests/database.sql
       - name: Serve local API and verify readiness
         run: |
-          supabase functions serve meal --no-verify-jwt > /tmp/forkcast-edge.log 2>&1 &
+          nohup supabase functions serve meal --no-verify-jwt > /tmp/forkcast-edge.log 2>&1 < /dev/null &
           for n in $(seq 1 30); do
             status=$(curl -sS --max-time 5 -X POST http://127.0.0.1:54321/functions/v1/meal -H 'Origin: http://127.0.0.1:4173' -H 'Content-Type: application/json' -d '{}' -D /tmp/forkcast-headers -o /tmp/forkcast-body -w '%{http_code}' || true)
             if [ "$status" = 400 ] && grep -q 'invalid_request' /tmp/forkcast-body && grep -Eqi 'access-control-allow-origin: (http://127\.0\.0\.1:4173|\*)' /tmp/forkcast-headers; then exit 0; fi
@@ -45,6 +45,11 @@ jobs:
       - run: npm run test:api
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Collect local API diagnostics
+        if: failure()
+        run: |
+          if [ -f /tmp/forkcast-edge.log ]; then tail -100 /tmp/forkcast-edge.log | sed -E 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[REDACTED]/g'; fi
+          docker ps -a --format '{{.Names}} {{.Status}}' | grep forkcast || true
       - name: Stop disposable Supabase
         if: always()
         run: supabase stop --no-backup
