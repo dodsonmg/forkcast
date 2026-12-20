@@ -1,7 +1,7 @@
 name: Test and deploy
 on:
   push:
-    branches: [main, test-stack-v021, 'feature/**']
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,7 +28,6 @@ jobs:
       - name: Start disposable Supabase
         run: |
           supabase start
-          supabase status
       - name: Database assertions
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f tests/database.sql
       - name: Verify API already started by Supabase CLI

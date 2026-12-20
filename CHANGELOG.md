@@ -3,7 +3,7 @@
 ## 0.2.1
 - Archive hosted SQL migrations and add disposable local Supabase configuration.
 - Add database assertions, bounded API smoke tests and six-session Playwright scenario.
-- Gate Pages deployment on automated tests. Hosted smoke tests remain manual opt-in.
+- Gate Pages deployment on automated tests. Hosted smoke passed after deployment to main (run #40).
 - Document testing and definition of done.
 
 ## 0.2.0

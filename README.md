@@ -15,3 +15,5 @@ Create or join a meal using a display name; share the fragment URL, refresh and 
 
 ## v0.2.1 testing
 See [TESTING.md](TESTING.md) for the local database, API and browser test stack. Normal CI does not use hosted Supabase. Deployment requires all automated gates to pass.
+
+Verified v0.2.1 on main in Actions #40 including Pages deployment and automatic hosted smoke. Pushes to feature/** run the local suite only.
