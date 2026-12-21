@@ -31,6 +31,11 @@ begin
   insert into forkcast_private.date_votes select eid,current_date,id,'No' from forkcast_private.participants where event_id=otherid;
   raise exception 'cross-event foreign key missing';
  exception when foreign_key_violation then null; end;
+ if has_table_privilege('anon','forkcast_private.places','SELECT') or has_table_privilege('authenticated','forkcast_private.preferences','INSERT') then raise exception 'place privileges'; end if;
+ z:=public.forkcast_event('suggest',a,b,'{"name":"Test"}');
+ z:=jsonb_build_object('ids',jsonb_build_array(z#>>'{places,options,0,id}'));
+ if public.forkcast_event('rank',d,c,z)->>'error' is distinct from 'invalid_place' then raise exception 'foreign option'; end if;
+ if public.forkcast_event('rank',a,b,z)#>'{places,mine}' is distinct from z->'ids' then raise exception 'rank failed'; end if;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
  update forkcast_private.events set expires_at=now()-interval '1 second' where id=otherid;
  z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
@@ -40,6 +45,7 @@ begin
  if exists(select 1 from forkcast_private.participants where event_id=otherid) then raise exception 'expiry cascade failed'; end if;
  if exists(select from forkcast_private.date_options where event_id in (eid,otherid))
     or exists(select from forkcast_private.date_votes where event_id in (eid,otherid)) then raise exception 'orphaned poll'; end if;
+ if exists(select from forkcast_private.places where event_id=eid) or exists(select from forkcast_private.preferences where event_id=eid) then raise exception 'orphaned places'; end if;
 end $test$;
 rollback;
 \echo Database lifecycle and access assertions passed

@@ -20,8 +20,16 @@ Deno.serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
-  if(!b||!['create','join','get','update','close','propose','vote'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
+  if(['suggest','removePlace','rank'].includes(b.action)){
+   const id=(value:unknown)=>typeof value==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+   if(Object.keys(payload).length!==1||
+     (b.action==='suggest'&&(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>100||payload.name.includes('\0')))||
+     (b.action==='removePlace'&&!id(payload.id))||
+     (b.action==='rank'&&(!Array.isArray(payload.ids)||payload.ids.length>30||!payload.ids.every(id)||new Set(payload.ids).size!==payload.ids.length))
+   )return respond({error:'invalid_request'},400);
+  }
   if(b.action==='create'||b.action==='join'){if(typeof payload.display_name!=='string'||!payload.display_name.trim()||payload.display_name.length>60)return respond({error:'invalid_name'},400)}
   if(b.action==='create'||b.action==='update'){if(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>80)return respond({error:'invalid_name'},400)}
   if(b.action==='propose'||b.action==='vote'){
