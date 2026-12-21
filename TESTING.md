@@ -1,6 +1,6 @@
 # Testing Forkcast
 
-Routine CI must use disposable local Supabase; no linked project or production credentials. Migrations through 20261221021327 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
+Routine CI must use disposable local Supabase; no linked project or production credentials. Migrations through 20261221025604 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
 
 ## Local setup
 Install Docker, Supabase CLI, Node 22, and PostgreSQL client. Run `npm install`, `npm test`, `npm run build` and `supabase start`. The CLI starts the Edge runtime automatically. Run psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f tests/database.sql; npm run test:api; npx playwright install chromium; npm run test:e2e. Run supabase stop afterward. Local database password is the standard disposable CLI default.
@@ -40,3 +40,5 @@ For iOS acceptance, copy a link from Messages and paste it into Join a meal in t
 
 ## Shared stages
 Across two sessions, add options, start voting and try a stale suggestion. Refresh to see the new stage. Verify that viewing Results leaves the other session voting. Confirm a nonleader and check the read-only summary and collapsed results. Reopen voting and suggestions and check votes persist. Repeat for Places while Dates is in another stage. Confirm directly with no options and reopen suggestions.
+
+Production migration 20261221025604 (poll_stages) and meal function v4 passed [hosted health](https://github.com/dodsonmg/forkcast/actions/runs/50717663787). A separate 12-request synthetic check verified independent stages, voting, confirmation, reopening, ballot retention and deletion.
