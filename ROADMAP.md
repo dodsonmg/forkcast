@@ -8,6 +8,7 @@
 - v0.4: shared Places, ranked ballots and instant-runoff results implemented.
 - v0.4.1: matching date and restaurant results panels and pasted invitations on Home.
 - v0.4.2: independent shared stages for Dates and Places.
+- Overview cleanup: keep date reopening controls on Dates.
 - v0.5: receipt OCR and review.
 - v0.6: allocation and financial calculations.
 - v0.7: security, reliability and usability hardening.

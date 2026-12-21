@@ -26,7 +26,7 @@ Use the [local setup and acceptance checklist](TESTING.md) for development. The 
 ## v0.3.1
 Use **Refresh app** beside the version to request a fresh copy of Forkcast. Save pending edits first. Reopen your meal from Home after the reload. **Refresh meal** only updates the current meal.
 
-Choose **Unconfirm** on a selected date or **Unconfirm date** on Overview. All votes remain. Clearing the date restores the original expiry of 30 days after creation. For an older meal, choose a replacement date directly to avoid immediate expiry.
+Use **Dates** to reopen voting or suggestions. You can still edit the date on Overview. All votes remain. Clearing the date restores the original expiry of 30 days after creation. For an older meal, choose a replacement date directly to avoid immediate expiry.
 
 ## v0.4 • Places
 Suggest a restaurant, then tap **＋ Rank** on as many choices as you like. Use the arrows to move favorites up and **−** to take one off your ballot. Each change saves automatically. Other participants can refresh their meal to see the updated count. Ordered ballots are shared without participant labels for counting. In small groups preferences may still be inferred.

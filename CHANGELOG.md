@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Remove the separate Unconfirm date button from Overview. Reopening remains available in Dates.
+
 ## 0.4.2
 - Separate suggestions, voting and confirmed screens for both tools. Preserve ballots on reopening and check the shared stage before every poll write.
 

@@ -96,6 +96,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await refresh(a);
  await button(a,'Overview').click();
  await expect(a.getByLabel('Confirmed date')).toHaveValue(second);
+ await expect(button(a,'Unconfirm date')).toHaveCount(0);
+ await expect(a.getByLabel('Confirmed date')).toBeEditable();
  await expect(a.getByLabel('Confirmed restaurant')).toHaveValue('Garden');
  const withinLabel=async(p:typeof a)=>expect(await p.locator('input[type=date]').evaluate(input=>{
   const box=input.getBoundingClientRect(),label=input.closest('label')!.getBoundingClientRect();
