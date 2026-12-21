@@ -15,6 +15,12 @@ async function call(action,participant_token,payload={},status=200,event_token=e
 }
 try {
  const first=await call('create',a,{name:'Poll',display_name:'A'});
+ const denied=await fetch('http://127.0.0.1:54321/functions/v1/meal/scan',{
+  method:'POST',headers:{'Content-Type':'application/json',Origin:'http://127.0.0.1:4173'},
+  body:JSON.stringify({action:'scan',event_token:event,participant_token:a,payload:{}})
+ });
+ assert.equal(denied.status,403);
+ assert.deepEqual(await denied.json(),{error:'disabled'});
  const second=await call('join',b,{display_name:'B'});
  await call('create',c,{name:'Other',display_name:'C'},200,other);
  await Promise.all([a,b].map(p=>call('propose',p,{date})));

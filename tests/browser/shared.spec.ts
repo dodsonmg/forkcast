@@ -133,9 +133,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await button(a,'Send to OpenAI and scan').click();
  const response=await denied;
  expect(response.status()).toBe(403);
- expect((await response.json()).error).toBe('disabled');
  expect(response.request().postDataJSON().payload).toEqual({});
- await expect(a.getByText(/Scan unavailable/)).toBeVisible();
+ await expect(a.getByText("Scanning is disabled. Your photo stayed on this device. Enter items manually.")).toBeVisible();
  // Replay only the frozen AI result after testing real disabled transport.
  const {items,charges,total}=JSON.parse(readFileSync('tests/receipts/vision.json','utf8'))['usd-03'].parsed;
  let jpegAccepted=false;

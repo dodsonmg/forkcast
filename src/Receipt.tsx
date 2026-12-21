@@ -59,7 +59,7 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
    const s=await scan(image,c.signal)
    if(c.signal.aborted)return
    set(readScan(s));flag(s);edit(0)
-  }catch{say(c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
+  }catch(error){say(error instanceof Error&&error.message==='scan_disabled'?'Scanning is disabled. Your photo stayed on this device. Enter items manually.':c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
   finally{wait(false);controller.current=null}
  }
  function update(i:Row,k:keyof Row,value:string){

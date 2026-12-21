@@ -176,8 +176,9 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   async function request(payload:object){
   const r=await fetch(endpoint+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),
    body:JSON.stringify({action:'scan',event_token:current!.credential.event,participant_token:current!.credential.participant,payload})});
-  if(!r.ok)throw Error();
-  return r.json();
+  const result=await r.json();
+  if(!r.ok)throw Error(r.status===403&&result.error==='disabled'?'scan_disabled':'scan_failed');
+  return result;
   }
   if((await request({})).allowed!==true)throw Error();
   return request({image,id:crypto.randomUUID()});
