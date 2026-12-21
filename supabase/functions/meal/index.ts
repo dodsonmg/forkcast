@@ -1,3 +1,5 @@
+import {photo,recognize} from './scan.ts';
+import {valid} from './receipt.ts';
 // Local Supabase uses an internal HTTP gateway; hosted Supabase uses HTTPS.
 const url=Deno.env.get('SUPABASE_URL')!;
 const local=/^http:\/\/(kong|localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url);
@@ -16,12 +18,27 @@ Deno.serve(async req=>{
  if(req.headers.get('origin')&&req.headers.get('origin')!==origin)return respond({error:'origin_not_allowed'},403);
  try{
   if(!req.body)return respond({error:'invalid_request'},400);
+  const scanning=new URL(req.url).pathname.endsWith('/scan');
   const reader=req.body.getReader();let size=0;const chunks:Uint8Array[]=[];
-  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8192){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>(scanning?2010000:49152)){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
-  if(!b||!['stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
+  if(scanning!==(b.action==='scan'))return respond({error:'invalid_request'},400);
+  if(scanning){
+   const secret=Deno.env.get('FORKCAST_VISION_KEY');
+   if(!secret||Deno.env.get('FORKCAST_SCANS')!=='approved-4.1-mini-040-160')return respond({error:'disabled'},403);
+   if(!await rpc('forkcast_limit',{category:'other'}))return respond({error:'rate_limited'},429);
+   if(typeof payload.id!=='string'||!/^([a-f0-9]{8}-)([a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(payload.id)||!photo(payload.image))return respond({error:'invalid_request'},400);
+   const meal=await rpc('forkcast_event',{action:'get',event_token:b.event_token,participant_token:b.participant_token,payload:{}});
+   if(!meal.you||!await rpc('reserve_scan',{actor_id:meal.you,request_id:payload.id}))return respond({error:'unavailable'},403);
+   const {cost,...result}=await recognize(payload.image,secret);
+   await rpc('settle_scan',{scan_id:payload.id,cost_micros:cost});
+   return respond(result);
+  }
+  if(size>8192&&b.action!=='publishReceipt')return respond({error:'request_too_large'},413);
+  if(b.action==='publishReceipt'&&(Object.keys(payload).length!==2||!Number.isSafeInteger(payload.version)||!valid(payload.bill)))return respond({error:'invalid_receipt'},400);
   if(b.action==='stage'&&(Object.keys(payload).length!==3||!['dates','places'].includes(payload.tool)||
     typeof payload.voting!=='boolean'||!Number.isSafeInteger(payload.version)))return respond({error:'invalid_request'},400);
   if(['suggest','removePlace','rank'].includes(b.action)){

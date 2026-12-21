@@ -1,0 +1,27 @@
+import {it,expect} from 'vitest'
+import {cents,bill,draft,readScan} from './check'
+import {valid,totals} from '../supabase/functions/meal/receipt'
+import {photo,recognize} from '../supabase/functions/meal/scan'
+const s={items:[{name:'Tea',quantity:'2',line_price:'6.00'}],charges:[],total:'7.00'}
+it('uses exact cents and rejects ambiguous inputs',()=>{
+ expect(cents('$1,008.09')).toBe(100809)
+ for(const x of ['','1e2','0.111','-1','1,2','0x10'])expect(cents(x)).toBeNaN()
+})
+it('preserves separate rows, signed discounts, tax treatment and line IDs',()=>{
+ const d=readScan(s)
+ d.items[0].discount='1'
+ const b=bill({...d,discount:'1',subtotal:'4',tax:'1',gratuity:'1',service:'1'})
+ expect(valid(b)).toBe(true)
+ expect(bill(draft(b))).toEqual(b)
+ expect(totals({...b,taxIncluded:true}).total).toBe(600)
+ expect(valid({...b,items:[...b.items,...b.items],subtotal:900,total:1200})).toBe(false)
+ expect(valid({...b,items:[{...b.items[0],unit:1}]})).toBe(false)
+ expect(valid({...b,total:600})).toBe(false)
+ expect(valid({...b,...{photo:'private'}})).toBe(false)
+})
+it('drops raw provider text and rejects invalid extraction without live requests',async()=>{
+ expect(photo('data:image/jpeg;base64,AAAA')).toBe(false)
+ const fake=(v:unknown)=>async()=>Response.json({usage:{input_tokens:500,output_tokens:100},output:[{content:[{text:JSON.stringify(v)}]}]})
+ expect(await recognize('sample','',fake({...s,text:'private'}))).toEqual({...s,cost:360})
+ await expect(recognize('sample','',fake({...s,text:'',items:[{}]}))).rejects.toThrow()
+})

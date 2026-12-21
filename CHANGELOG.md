@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add private photo review, manual USD item entry, owner-only corrections, reconciliation and guarded scan reservations.
+- Record the 20-image GPT-4.1 mini comparison and include structured predictions in the review dashboard.
 - Add an offline preflight and item-price scoring for an optional paid vision benchmark.
 - Compare RapidOCR with Tesseract and plan restricted owner-funded recognition for invited groups.
 - Document receipt and allocation rules and add an OCR review dashboard with reproducible sample checks.

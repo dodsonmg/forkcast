@@ -3,7 +3,7 @@
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
 ## v0.1 local preview
-Run `npm install`, `npm test`, `npm run dev` or `npm run build`. Open the local URL. For deployment, set GitHub Pages source to GitHub Actions. No shared events, OCR, payments or financial calculations yet. All local meals are stored in browser storage. Clear via Close meal. Add to Home Screen via Safari; offline and icon compatibility are not yet verified.
+Run `npm install`, `npm test`, `npm run dev` or `npm run build`. Open the local URL. For deployment, set GitHub Pages source to GitHub Actions. Shared meals use Supabase. Browser storage contains meal credentials and cached snapshots. Clear via Close meal. Add to Home Screen via Safari; offline and icon compatibility are not yet verified.
 
 See SPEC.md, ROADMAP.md, ARCHITECTURE.md and AGENTS.md.
 
@@ -43,8 +43,11 @@ Dates and Places advance independently. Anyone can suggest options and then star
 
 Manual entry on Overview still skips polling. Clearing a manual choice with no options returns to suggestions. Unconfirming a date restores the original 30-day expiry, so change the date directly for older meals.
 
-See the [receipt plan](RECEIPTS.md) for upcoming Split functionality and the [OCR review dashboard](tests/receipts/README.md) for sample checks.
+See the [receipt plan](RECEIPTS.md) for Split functionality and the [OCR review dashboard](tests/receipts/README.md) for sample checks.
 
 The [review dashboard](tests/receipts/README.md#rapidocr-comparison) compares two local engines. Owner-funded recognition is planned and disabled.
 
 An [optional vision benchmark](tests/receipts/README.md#optional-openai-comparison) runs separately from Forkcast and Supabase.
+
+### v0.5 development
+Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Hosted scans require separate operator approval and are disabled by default. Claims and allocation follow in v0.6.

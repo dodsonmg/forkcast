@@ -1,0 +1,22 @@
+import type {Bill} from '../supabase/functions/meal/receipt'
+export type Published={version:number,owner:string,bill:Bill}
+export const money=(n:number)=>Number.isSafeInteger(n)?(n/100).toFixed(2):''
+export function cents(raw:string){
+ const match=/^\$?(\d{1,6}|\d{1,3},\d{3})(?:\.(\d{1,2}))?$/.exec(raw.trim())
+ return match?Number(match[1].replace(',',''))*100+Number((match[2]||'').padEnd(2,'0')):NaN
+}
+export const fields={discount:'Check discount',subtotal:'Subtotal after discounts',tax:'Tax',service:'Service charge',gratuity:'Gratuity on check',total:'Printed total'}
+export const row=(name='',qty='1',gross='')=>({id:String(crypto.randomUUID()),name,qty,unit:money(cents(gross)/Number(qty)),gross,discount:'0'})
+export type Row=ReturnType<typeof row>
+export function draft(b?:Bill){
+ return {items:b?b.items.map(i=>({...i,qty:String(i.qty),unit:money(i.unit),gross:money(i.gross),discount:money(i.discount)})):[row()],
+  taxIncluded:b?.taxIncluded??false,discount:money(b?.discount??0),subtotal:b?money(b.subtotal):'',tax:money(b?.tax??0),service:money(b?.service??0),gratuity:money(b?.gratuity??0),total:b?money(b.total):''}
+}
+export function bill(d:ReturnType<typeof draft>):Bill{
+ const items=d.items.map(i=>({...i,name:i.name.trim(),qty:/^[1-9]\d{0,2}$/.test(i.qty)?Number(i.qty):NaN,unit:cents(i.unit),gross:cents(i.gross),discount:cents(i.discount)}))
+ return {items,discount:cents(d.discount),taxIncluded:d.taxIncluded,subtotal:cents(d.subtotal),tax:cents(d.tax),service:cents(d.service),gratuity:cents(d.gratuity),total:cents(d.total)}
+}
+export type Scan={items:{name:string,quantity:string,line_price:string}[],charges:{label:string,amount:string}[],total:string}
+export function readScan(s:Scan){
+ return {...draft(),items:s.items.map(i=>row(i.name,i.quantity,i.line_price)),total:s.total}
+}

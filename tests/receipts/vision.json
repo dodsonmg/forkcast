@@ -1,0 +1,983 @@
+{
+  "cord-006": {
+    "parsed": {
+      "text": "1 EGG TART 13,000\n2 CHOCO CUSTARD PASTRY 24,000\n1 REDBEAN BREAD 9,000\n-------------------------\nTOTAL 46,000\nCASH 50,000",
+      "items": [
+        {
+          "name": "EGG TART",
+          "quantity": "1",
+          "line_price": "13,000"
+        },
+        {
+          "name": "CHOCO CUSTARD PASTRY",
+          "quantity": "2",
+          "line_price": "24,000"
+        },
+        {
+          "name": "REDBEAN BREAD",
+          "quantity": "1",
+          "line_price": "9,000"
+        }
+      ],
+      "charges": [],
+      "total": "46,000"
+    },
+    "summary": {
+      "textHits": 6,
+      "checks": 7,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 3,
+      "unmatchedRows": 1
+    },
+    "ms": 3462,
+    "cost": 0.000428
+  },
+  "cord-014": {
+    "parsed": {
+      "text": "1 RedVelvet Cheese Slc 38,000\n1 Chicken Baked Rice 55,000\n1 Fish n Chips 65,000\n1 Mushroom Soup 35,000\n1 Chamomile 25,000\n1 Iced Tea 20,000\n-----------------------------\nSUBTOTAL 238,000\nService 17,850\nPBI 25,585\n-----------------------------\nTOTAL 281,435",
+      "items": [
+        {
+          "name": "RedVelvet Cheese Slc",
+          "quantity": "1",
+          "line_price": "38,000"
+        },
+        {
+          "name": "Chicken Baked Rice",
+          "quantity": "1",
+          "line_price": "55,000"
+        },
+        {
+          "name": "Fish n Chips",
+          "quantity": "1",
+          "line_price": "65,000"
+        },
+        {
+          "name": "Mushroom Soup",
+          "quantity": "1",
+          "line_price": "35,000"
+        },
+        {
+          "name": "Chamomile",
+          "quantity": "1",
+          "line_price": "25,000"
+        },
+        {
+          "name": "Iced Tea",
+          "quantity": "1",
+          "line_price": "20,000"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUBTOTAL",
+          "amount": "238,000"
+        },
+        {
+          "label": "Service",
+          "amount": "17,850"
+        },
+        {
+          "label": "PBI",
+          "amount": "25,585"
+        }
+      ],
+      "total": "281,435"
+    },
+    "summary": {
+      "textHits": 13,
+      "checks": 13,
+      "totalCorrect": true,
+      "pairs": 6,
+      "expectedPairs": 6,
+      "unmatchedRows": 0
+    },
+    "ms": 4953,
+    "cost": 0.0008272
+  },
+  "cord-015": {
+    "parsed": {
+      "text": "1 Lemon Tea (L) 25.000\n1 Caramel Small 38.000\n--------------------------------\nTOTAL 63.000",
+      "items": [
+        {
+          "name": "Lemon Tea (L)",
+          "quantity": "1",
+          "line_price": "25.000"
+        },
+        {
+          "name": "Caramel Small",
+          "quantity": "1",
+          "line_price": "38.000"
+        }
+      ],
+      "charges": [],
+      "total": "63.000"
+    },
+    "summary": {
+      "textHits": 5,
+      "checks": 5,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 2,
+      "unmatchedRows": 0
+    },
+    "ms": 2528,
+    "cost": 0.00026680000000000003
+  },
+  "cord-017": {
+    "parsed": {
+      "text": "Goblin's Mace 1 25,000\nMozarella Hot Dog 2 38,000\nChili Pepper Croquette 1 14,000\nCheese Croquette 1 14,000\nPlastik Amook 1 0\nPlastik Putih Take Away 1 0\nSubtotal 91,000\nDiscount (0)\nTOTAL Rp. 91,000\nDebit 91,000",
+      "items": [
+        {
+          "name": "Goblin's Mace",
+          "quantity": "1",
+          "line_price": "25,000"
+        },
+        {
+          "name": "Mozarella Hot Dog",
+          "quantity": "2",
+          "line_price": "38,000"
+        },
+        {
+          "name": "Chili Pepper Croquette",
+          "quantity": "1",
+          "line_price": "14,000"
+        },
+        {
+          "name": "Cheese Croquette",
+          "quantity": "1",
+          "line_price": "14,000"
+        },
+        {
+          "name": "Plastik Amook",
+          "quantity": "1",
+          "line_price": "0"
+        },
+        {
+          "name": "Plastik Putih Take Away",
+          "quantity": "1",
+          "line_price": "0"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Subtotal",
+          "amount": "91,000"
+        },
+        {
+          "label": "Discount",
+          "amount": "(0)"
+        }
+      ],
+      "total": "Rp. 91,000"
+    },
+    "summary": {
+      "textHits": 13,
+      "checks": 13,
+      "totalCorrect": true,
+      "pairs": 6,
+      "expectedPairs": 6,
+      "unmatchedRows": 0
+    },
+    "ms": 5250,
+    "cost": 0.000688
+  },
+  "cord-020": {
+    "parsed": {
+      "text": "1 cashew nuts chkn 64,500\n1 garlic pepper beef 79,500\n1 red curry beef 69,500\n1 phad thai 69,500\n4 steamed rice 47,600\n--------------------------------------\nSUBTOTAL 325,600\nService chrg 17,908\n10% PBI 34,351\n--------------------------------------\nTOTAL 377,859",
+      "items": [
+        {
+          "name": "cashew nuts chkn",
+          "quantity": "1",
+          "line_price": "64,500"
+        },
+        {
+          "name": "garlic pepper beef",
+          "quantity": "1",
+          "line_price": "79,500"
+        },
+        {
+          "name": "red curry beef",
+          "quantity": "1",
+          "line_price": "69,500"
+        },
+        {
+          "name": "phad thai",
+          "quantity": "1",
+          "line_price": "69,500"
+        },
+        {
+          "name": "steamed rice",
+          "quantity": "4",
+          "line_price": "47,600"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUBTOTAL",
+          "amount": "325,600"
+        },
+        {
+          "label": "Service chrg",
+          "amount": "17,908"
+        },
+        {
+          "label": "10% PBI",
+          "amount": "34,351"
+        }
+      ],
+      "total": "377,859"
+    },
+    "summary": {
+      "textHits": 10,
+      "checks": 11,
+      "totalCorrect": true,
+      "pairs": 4,
+      "expectedPairs": 5,
+      "unmatchedRows": 1
+    },
+    "ms": 3399,
+    "cost": 0.0006532
+  },
+  "cord-022": {
+    "parsed": {
+      "text": "2 [MD] SOFT STEAMED CHEESEC  20,000\n2 [MD] SOFT STEAMED CHOCOCA  20,000\n-----------------------------------\nTOTAL  40,000\nCASH  100,000",
+      "items": [
+        {
+          "name": "[MD] SOFT STEAMED CHEESEC",
+          "quantity": "2",
+          "line_price": "20,000"
+        },
+        {
+          "name": "[MD] SOFT STEAMED CHOCOCA",
+          "quantity": "2",
+          "line_price": "20,000"
+        }
+      ],
+      "charges": [],
+      "total": "40,000"
+    },
+    "summary": {
+      "textHits": 5,
+      "checks": 5,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 2,
+      "unmatchedRows": 0
+    },
+    "ms": 2249,
+    "cost": 0.00038520000000000004
+  },
+  "cord-029": {
+    "parsed": {
+      "text": "COLD OCHA 1 10,909\nBCA PROMO 1 54,455\n- ABURA UDON SPICY 1 0\n- KAKE UDON 1 0\nSKEWERED SHUMAI 1 12,727\nSKEWERED TOFU ROLL 1 12,727\nEBI TEMPURA 1 13,636\nKITSUNE UDON (KIDS) 1 28,182\n\nSUB. TOTAL 132,636\nRESTAURANT TAX 13,264\n\nGRAND TOTAL 145,900\n~BCA EDC ..[145,900]",
+      "items": [
+        {
+          "name": "COLD OCHA",
+          "quantity": "1",
+          "line_price": "10,909"
+        },
+        {
+          "name": "BCA PROMO",
+          "quantity": "1",
+          "line_price": "54,455"
+        },
+        {
+          "name": "ABURA UDON SPICY",
+          "quantity": "1",
+          "line_price": "0"
+        },
+        {
+          "name": "KAKE UDON",
+          "quantity": "1",
+          "line_price": "0"
+        },
+        {
+          "name": "SKEWERED SHUMAI",
+          "quantity": "1",
+          "line_price": "12,727"
+        },
+        {
+          "name": "SKEWERED TOFU ROLL",
+          "quantity": "1",
+          "line_price": "12,727"
+        },
+        {
+          "name": "EBI TEMPURA",
+          "quantity": "1",
+          "line_price": "13,636"
+        },
+        {
+          "name": "KITSUNE UDON (KIDS)",
+          "quantity": "1",
+          "line_price": "28,182"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUB. TOTAL",
+          "amount": "132,636"
+        },
+        {
+          "label": "RESTAURANT TAX",
+          "amount": "13,264"
+        }
+      ],
+      "total": "145,900"
+    },
+    "summary": {
+      "textHits": 13,
+      "checks": 13,
+      "totalCorrect": true,
+      "pairs": 6,
+      "expectedPairs": 6,
+      "unmatchedRows": 2
+    },
+    "ms": 4849,
+    "cost": 0.0009724000000000001
+  },
+  "cord-031": {
+    "parsed": {
+      "text": "1 SALMON PESTO 85,500\n1 SALMON PESTO 85,500\nDisc -100%(ITM06) -85,500\nSUBTTL 85,500\nSVC CHG 6% 10,260\nPB1 10% 18,126\nTOTAL 113,886",
+      "items": [
+        {
+          "name": "SALMON PESTO",
+          "quantity": "1",
+          "line_price": "85,500"
+        },
+        {
+          "name": "SALMON PESTO",
+          "quantity": "1",
+          "line_price": "85,500"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Disc -100%(ITM06)",
+          "amount": "-85,500"
+        },
+        {
+          "label": "SUBTTL",
+          "amount": "85,500"
+        },
+        {
+          "label": "SVC CHG 6%",
+          "amount": "10,260"
+        },
+        {
+          "label": "PB1 10%",
+          "amount": "18,126"
+        }
+      ],
+      "total": "113,886"
+    },
+    "summary": {
+      "textHits": 5,
+      "checks": 5,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 2,
+      "unmatchedRows": 0
+    },
+    "ms": 4623,
+    "cost": 0.0006804000000000001
+  },
+  "cord-033": {
+    "parsed": {
+      "text": "1 GRILLED BABY POTATO (R 50,500\n1 HOT TUNA 67,000\n1 HOT TUNA 67,000\nDisc -100%(ITM06) -67,000\nSUBTTL 117,500\nSVC CHG 6% 11,070\nPB1 10% 19,557\nTOTAL 148,127",
+      "items": [
+        {
+          "name": "GRILLED BABY POTATO (R",
+          "quantity": "1",
+          "line_price": "50,500"
+        },
+        {
+          "name": "HOT TUNA",
+          "quantity": "1",
+          "line_price": "67,000"
+        },
+        {
+          "name": "HOT TUNA",
+          "quantity": "1",
+          "line_price": "67,000"
+        },
+        {
+          "name": "Disc -100%(ITM06)",
+          "quantity": "",
+          "line_price": "-67,000"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUBTTL",
+          "amount": "117,500"
+        },
+        {
+          "label": "SVC CHG 6%",
+          "amount": "11,070"
+        },
+        {
+          "label": "PB1 10%",
+          "amount": "19,557"
+        }
+      ],
+      "total": "148,127"
+    },
+    "summary": {
+      "textHits": 7,
+      "checks": 7,
+      "totalCorrect": true,
+      "pairs": 3,
+      "expectedPairs": 3,
+      "unmatchedRows": 1
+    },
+    "ms": 3419,
+    "cost": 0.0005064000000000001
+  },
+  "cord-035": {
+    "parsed": {
+      "text": "2 TWIST DONUT 18,000\n1 BANANA DONUT 11,000\n1 CREAMCHEESE BREAD 13,000\n1 FRANKFRUT SAUSAGE ROLL 12,000\n-----------------------------\nTOTAL 54,000",
+      "items": [
+        {
+          "name": "TWIST DONUT",
+          "quantity": "2",
+          "line_price": "18,000"
+        },
+        {
+          "name": "BANANA DONUT",
+          "quantity": "1",
+          "line_price": "11,000"
+        },
+        {
+          "name": "CREAMCHEESE BREAD",
+          "quantity": "1",
+          "line_price": "13,000"
+        },
+        {
+          "name": "FRANKFRUT SAUSAGE ROLL",
+          "quantity": "1",
+          "line_price": "12,000"
+        }
+      ],
+      "charges": [],
+      "total": "54,000"
+    },
+    "summary": {
+      "textHits": 9,
+      "checks": 9,
+      "totalCorrect": true,
+      "pairs": 4,
+      "expectedPairs": 4,
+      "unmatchedRows": 0
+    },
+    "ms": 2928,
+    "cost": 0.00046960000000000003
+  },
+  "cord-038": {
+    "parsed": {
+      "text": "1 XLB Org Pork 10x 78,000\n1 Sicito Babi 65,000\n1 Hotplate Tahu 58,000\n1 DF Fish Fillet Garlic 108,000\n1 LM Pork Belly 88,000\n1 Siew Mai 38,800\n5 Kwan Yin Cup 50,000\n1 Herbal Jelly 38,000\n1 Onde-Onde 38,000\nITEMS :13 561,800\nService charge 42,135\nPBI 60,394\nTotal 664,329",
+      "items": [
+        {
+          "name": "XLB Org Pork 10x",
+          "quantity": "1",
+          "line_price": "78,000"
+        },
+        {
+          "name": "Sicito Babi",
+          "quantity": "1",
+          "line_price": "65,000"
+        },
+        {
+          "name": "Hotplate Tahu",
+          "quantity": "1",
+          "line_price": "58,000"
+        },
+        {
+          "name": "DF Fish Fillet Garlic",
+          "quantity": "1",
+          "line_price": "108,000"
+        },
+        {
+          "name": "LM Pork Belly",
+          "quantity": "1",
+          "line_price": "88,000"
+        },
+        {
+          "name": "Siew Mai",
+          "quantity": "1",
+          "line_price": "38,800"
+        },
+        {
+          "name": "Kwan Yin Cup",
+          "quantity": "5",
+          "line_price": "50,000"
+        },
+        {
+          "name": "Herbal Jelly",
+          "quantity": "1",
+          "line_price": "38,000"
+        },
+        {
+          "name": "Onde-Onde",
+          "quantity": "1",
+          "line_price": "38,000"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Service charge",
+          "amount": "42,135"
+        },
+        {
+          "label": "PBI",
+          "amount": "60,394"
+        }
+      ],
+      "total": "664,329"
+    },
+    "summary": {
+      "textHits": 18,
+      "checks": 19,
+      "totalCorrect": true,
+      "pairs": 8,
+      "expectedPairs": 9,
+      "unmatchedRows": 1
+    },
+    "ms": 4898,
+    "cost": 0.001144
+  },
+  "cord-041": {
+    "parsed": {
+      "text": "Chicken Maryland 47619.00\nCappucino (Hot/Iced) 30303.00\nNaga Lychee Juice 34632.00\nCafe Latte 30303.00\nHot Chocolate Marshmallo 30303.00\nChicken Cesar Salad 43290.00\nMineral Water 12987.00\nMineral Water 12987.00\nLychee/Peach/Lemon/Mango 25974.00\nChicken Maryland 47619.00\n\nSubtotal 316017.00\nService Charge 5% + 46982.66\n\nTOTAL 365000.00",
+      "items": [
+        {
+          "name": "Chicken Maryland",
+          "quantity": "",
+          "line_price": "47619.00"
+        },
+        {
+          "name": "Cappucino (Hot/Iced)",
+          "quantity": "",
+          "line_price": "30303.00"
+        },
+        {
+          "name": "Naga Lychee Juice",
+          "quantity": "",
+          "line_price": "34632.00"
+        },
+        {
+          "name": "Cafe Latte",
+          "quantity": "",
+          "line_price": "30303.00"
+        },
+        {
+          "name": "Hot Chocolate Marshmallo",
+          "quantity": "",
+          "line_price": "30303.00"
+        },
+        {
+          "name": "Chicken Cesar Salad",
+          "quantity": "",
+          "line_price": "43290.00"
+        },
+        {
+          "name": "Mineral Water",
+          "quantity": "",
+          "line_price": "12987.00"
+        },
+        {
+          "name": "Mineral Water",
+          "quantity": "",
+          "line_price": "12987.00"
+        },
+        {
+          "name": "Lychee/Peach/Lemon/Mango",
+          "quantity": "",
+          "line_price": "25974.00"
+        },
+        {
+          "name": "Chicken Maryland",
+          "quantity": "",
+          "line_price": "47619.00"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Subtotal",
+          "amount": "316017.00"
+        },
+        {
+          "label": "Service Charge 5% +",
+          "amount": "46982.66"
+        }
+      ],
+      "total": "365000.00"
+    },
+    "summary": {
+      "textHits": 21,
+      "checks": 21,
+      "totalCorrect": true,
+      "pairs": 10,
+      "expectedPairs": 10,
+      "unmatchedRows": 0
+    },
+    "ms": 5269,
+    "cost": 0.0007876000000000001
+  },
+  "cord-045": {
+    "parsed": {
+      "text": "1 Lemon Tea (L). 25.000\n1 Mike & Ike Original 28.000\n1 Mike & Berry 28.000\n1 Roti Keju Manis. 7.000\nTOTAL 88.000",
+      "items": [
+        {
+          "name": "Lemon Tea (L).",
+          "quantity": "1",
+          "line_price": "25.000"
+        },
+        {
+          "name": "Mike & Ike Original",
+          "quantity": "1",
+          "line_price": "28.000"
+        },
+        {
+          "name": "Mike & Berry",
+          "quantity": "1",
+          "line_price": "28.000"
+        },
+        {
+          "name": "Roti Keju Manis.",
+          "quantity": "1",
+          "line_price": "7.000"
+        }
+      ],
+      "charges": [],
+      "total": "88.000"
+    },
+    "summary": {
+      "textHits": 8,
+      "checks": 9,
+      "totalCorrect": false,
+      "pairs": 4,
+      "expectedPairs": 4,
+      "unmatchedRows": 0
+    },
+    "ms": 2367,
+    "cost": 0.00044720000000000003
+  },
+  "cord-052": {
+    "parsed": {
+      "text": "THAI ICED TEA\n1 @20.000 20.000\nTHAI ICED TEA\n1 @20.000 20.000\n----------------------------------------\nSUB-TOTAL 40.000\n----------------------------------------\nGRANDTOTAL 40.000",
+      "items": [
+        {
+          "name": "THAI ICED TEA",
+          "quantity": "1",
+          "line_price": "20.000"
+        },
+        {
+          "name": "THAI ICED TEA",
+          "quantity": "1",
+          "line_price": "20.000"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUB-TOTAL",
+          "amount": "40.000"
+        }
+      ],
+      "total": "40.000"
+    },
+    "summary": {
+      "textHits": 5,
+      "checks": 5,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 2,
+      "unmatchedRows": 0
+    },
+    "ms": 2777,
+    "cost": 0.0004964
+  },
+  "cord-028": {
+    "parsed": {
+      "text": "SAMGYOPSAL 2 194,000\nSUL LUNG TANG 1 75,000\nMAKOLI 1 100,000\n-----------------------------\nSub Total 369,000\nService 18,450\nVAT 38,745\nDiscount 0\n-----------------------------\nTOTAL 426,195",
+      "items": [
+        {
+          "name": "SAMGYOPSAL",
+          "quantity": "2",
+          "line_price": "194,000"
+        },
+        {
+          "name": "SUL LUNG TANG",
+          "quantity": "1",
+          "line_price": "75,000"
+        },
+        {
+          "name": "MAKOLI",
+          "quantity": "1",
+          "line_price": "100,000"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Sub Total",
+          "amount": "369,000"
+        },
+        {
+          "label": "Service",
+          "amount": "18,450"
+        },
+        {
+          "label": "VAT",
+          "amount": "38,745"
+        },
+        {
+          "label": "Discount",
+          "amount": "0"
+        }
+      ],
+      "total": "426,195"
+    },
+    "summary": {
+      "textHits": 7,
+      "checks": 7,
+      "totalCorrect": true,
+      "pairs": 3,
+      "expectedPairs": 3,
+      "unmatchedRows": 0
+    },
+    "ms": 2722,
+    "cost": 0.0007568
+  },
+  "usd-01": {
+    "parsed": {
+      "text": "TABLE 1 / SAMPLE CHECK\n------------------------------------------------------------\nPancakes 10.50\nCoffee 3.00\nFresh fruit 6.50\n------------------------------------------------------------\nSubtotal 20.00\nSales tax 1.60\n------------------------------------------------------------\nTOTAL $21.60\nThank you",
+      "items": [
+        {
+          "name": "Pancakes",
+          "quantity": "",
+          "line_price": "10.50"
+        },
+        {
+          "name": "Coffee",
+          "quantity": "",
+          "line_price": "3.00"
+        },
+        {
+          "name": "Fresh fruit",
+          "quantity": "",
+          "line_price": "6.50"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Subtotal",
+          "amount": "20.00"
+        },
+        {
+          "label": "Sales tax",
+          "amount": "1.60"
+        }
+      ],
+      "total": "$21.60"
+    },
+    "summary": {
+      "textHits": 9,
+      "checks": 9,
+      "totalCorrect": true,
+      "pairs": 3,
+      "expectedPairs": 3,
+      "unmatchedRows": 0
+    },
+    "ms": 2471,
+    "cost": 0.0004892000000000001
+  },
+  "usd-02": {
+    "parsed": {
+      "text": "TABLE 2 / SAMPLE CHECK\n------------------------------------------------------------\n2 BURGERS 30.00\nFRIES 6.00\nICED TEA 4.00\n------------------------------------------------------------\nSUBTOTAL 40.00\nSALES TAX 3.20\nGRATUITY INCLUDED 7.20\n------------------------------------------------------------\nTOTAL $50.40\nThank you",
+      "items": [
+        {
+          "name": "2 BURGERS",
+          "quantity": "",
+          "line_price": "30.00"
+        },
+        {
+          "name": "FRIES",
+          "quantity": "",
+          "line_price": "6.00"
+        },
+        {
+          "name": "ICED TEA",
+          "quantity": "",
+          "line_price": "4.00"
+        }
+      ],
+      "charges": [
+        {
+          "label": "SUBTOTAL",
+          "amount": "40.00"
+        },
+        {
+          "label": "SALES TAX",
+          "amount": "3.20"
+        },
+        {
+          "label": "GRATUITY INCLUDED",
+          "amount": "7.20"
+        }
+      ],
+      "total": "$50.40"
+    },
+    "summary": {
+      "textHits": 10,
+      "checks": 10,
+      "totalCorrect": true,
+      "pairs": 3,
+      "expectedPairs": 3,
+      "unmatchedRows": 0
+    },
+    "ms": 3445,
+    "cost": 0.0005724000000000001
+  },
+  "usd-03": {
+    "parsed": {
+      "text": "TABLE 3 / SAMPLE CHECK\n------------------------------------------------------------\n2 House pizza 24.00\nCaesar salad 8.00\nRoot beer 4.00\n------------------------------------------------------------\nCoupon -6.00\nSubtotal 30.00\nTax 2.40\n------------------------------------------------------------\nTOTAL $32.40\nThank you",
+      "items": [
+        {
+          "name": "House pizza",
+          "quantity": "2",
+          "line_price": "24.00"
+        },
+        {
+          "name": "Caesar salad",
+          "quantity": "",
+          "line_price": "8.00"
+        },
+        {
+          "name": "Root beer",
+          "quantity": "",
+          "line_price": "4.00"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Coupon",
+          "amount": "-6.00"
+        },
+        {
+          "label": "Subtotal",
+          "amount": "30.00"
+        },
+        {
+          "label": "Tax",
+          "amount": "2.40"
+        }
+      ],
+      "total": "$32.40"
+    },
+    "summary": {
+      "textHits": 10,
+      "checks": 10,
+      "totalCorrect": true,
+      "pairs": 2,
+      "expectedPairs": 3,
+      "unmatchedRows": 1
+    },
+    "ms": 2778,
+    "cost": 0.0005468000000000001
+  },
+  "usd-04": {
+    "parsed": {
+      "text": "TABLE 4 / SAMPLE CHECK\n------------------------------------------------------------\nPork ramen 16.00\nTofu ramen 14.00\nGyoza 10.00\n------------------------------------------------------------\nSubtotal 40.00\nService charge 2.00\nTax 3.20\n------------------------------------------------------------\nTOTAL $45.20\nThank you",
+      "items": [
+        {
+          "name": "Pork ramen",
+          "quantity": "",
+          "line_price": "16.00"
+        },
+        {
+          "name": "Tofu ramen",
+          "quantity": "",
+          "line_price": "14.00"
+        },
+        {
+          "name": "Gyoza",
+          "quantity": "",
+          "line_price": "10.00"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Subtotal",
+          "amount": "40.00"
+        },
+        {
+          "label": "Service charge",
+          "amount": "2.00"
+        },
+        {
+          "label": "Tax",
+          "amount": "3.20"
+        }
+      ],
+      "total": "$45.20"
+    },
+    "summary": {
+      "textHits": 10,
+      "checks": 10,
+      "totalCorrect": true,
+      "pairs": 3,
+      "expectedPairs": 3,
+      "unmatchedRows": 0
+    },
+    "ms": 2920,
+    "cost": 0.00055
+  },
+  "usd-05": {
+    "parsed": {
+      "text": "TABLE 5 / SAMPLE CHECK\n------------------------------------------------------------\nLatte 4.75\nLatte 4.75\nTea 3.50\nAlmond croissant 5.00\n------------------------------------------------------------\nSubtotal 18.00\nTax 1.44\n------------------------------------------------------------\nTOTAL $19.44\nThank you",
+      "items": [
+        {
+          "name": "Latte",
+          "quantity": "",
+          "line_price": "4.75"
+        },
+        {
+          "name": "Latte",
+          "quantity": "",
+          "line_price": "4.75"
+        },
+        {
+          "name": "Tea",
+          "quantity": "",
+          "line_price": "3.50"
+        },
+        {
+          "name": "Almond croissant",
+          "quantity": "",
+          "line_price": "5.00"
+        }
+      ],
+      "charges": [
+        {
+          "label": "Subtotal",
+          "amount": "18.00"
+        },
+        {
+          "label": "Tax",
+          "amount": "1.44"
+        }
+      ],
+      "total": "$19.44"
+    },
+    "summary": {
+      "textHits": 11,
+      "checks": 11,
+      "totalCorrect": true,
+      "pairs": 4,
+      "expectedPairs": 4,
+      "unmatchedRows": 0
+    },
+    "ms": 2586,
+    "cost": 0.0005484000000000001
+  }
+}

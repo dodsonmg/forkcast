@@ -1,0 +1,94 @@
+import {useState,useEffect,useRef} from 'react'
+import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
+import {bill,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
+
+type Props={receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill)=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+function Summary({b}:{b:Bill}){
+ return <section className="panel"><h3>Shared check · USD</h3>
+ {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
+ <hr/>{(Object.keys(fields) as (keyof typeof fields)[]).map(k=><p key={k}>{fields[k]} {k==='tax'&&b.taxIncluded?'(included)':''} · ${money(b[k])}</p>)}</section>
+}
+async function prepare(file:File){
+ if(!file.type.startsWith('image/')||file.size>16000000)throw Error()
+ const image=await createImageBitmap(file,{imageOrientation:'from-image'})
+ try{
+  const scale=Math.min(1,2048/Math.max(image.width,image.height))
+  const c=document.createElement('canvas')
+  c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale)
+  c.getContext('2d')!.drawImage(image,0,0,c.width,c.height)
+  const jpeg=c.toDataURL('image/jpeg',.85)
+  if(jpeg.length>2000000||!jpeg.startsWith('data:image/jpeg'))throw Error()
+  return jpeg
+ }finally{image.close()}
+}
+export function Receipt({receipt,actor,busy,publish,scan}:Props){
+ const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
+ const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
+ const [working,wait]=useState(false),[notice,say]=useState('')
+ const [charges,flag]=useState<Scan['charges']>([])
+ const controller=useRef<AbortController|null>(null)
+ useEffect(()=>()=>controller.current?.abort(),[])
+ const b=bill(d),t=totals(b)
+ const stale=(receipt?.version??0)!==version
+ function discard(){
+  edit(null);preview('');enlarge(false);flag([]);say('');set(draft())
+ }
+ async function recognize(){
+  const c=new AbortController();controller.current=c;wait(true);say('')
+  try{
+   const s=await scan(image,c.signal)
+   if(c.signal.aborted)return
+   set(readScan(s));flag(s.charges);edit(0)
+  }catch{say(c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
+  finally{wait(false);controller.current=null}
+ }
+ function update(i:Row,k:keyof Row,value:string){
+  const next={...i,[k]:value}
+  if(k==='unit'||k==='qty')next.gross=money(cents(next.unit)*Number(next.qty))
+  if(k==='gross')next.unit=money(cents(next.gross)/Number(next.qty))
+  set({...d,items:d.items.map(x=>x===i?next:x)})
+ }
+ return <div className="check"><section className="panel"><h2>Split a check</h2>
+ {notice&&<p role="alert">{notice}</p>}
+ {!receipt&&version===null&&<>
+ <label>Scan receipt · camera or photo<input type="file" accept="image/*" disabled={working} onChange={async e=>{
+  const f=e.target.files?.[0];if(!f)return
+  e.target.value='';wait(true);say('');preview('')
+  try{preview(await prepare(f))}catch{say('Choose a smaller JPEG or PNG, up to 16 MB.')}finally{wait(false)}
+ }}/></label>
+ {image&&<><p>Crop out personal details before selecting. Scanning sends this image through Forkcast to OpenAI. Forkcast does not store it. Provider safety logs may retain it. Requires a private scan grant.</p>
+ <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button>
+ <button disabled={working} onClick={discard}>Remove photo</button></>}
+ {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
+ <button disabled={working||busy} className="secondary" onClick={()=>{say('');edit(0)}}>Enter items manually</button>
+ </>}
+ {image&&(!receipt||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
+ </section>
+ {version===null&&receipt&&<><Summary b={receipt.bill}/>{receipt.owner===actor?<button className="secondary" onClick={()=>{set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>:<p>Only the person who published can correct this check.</p>}</>}
+ {version!==null&&<form onSubmit={async e=>{
+  e.preventDefault()
+  if(!valid(b)||busy||stale||!confirm('Publish reviewed amounts to everyone? Only you can edit this check.'))return
+  try{await publish(version,b);discard()}catch{say('Could not publish. Refresh meal to check for changes or retry.')}
+ }}>
+ <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
+ <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>
+ {d.items.map((i,index)=><div key={i.id} className="line">
+ {(['name','qty','unit','gross','discount'] as const).map((k,j)=><label key={k}>{['Item','Qty','Unit price','Line price','Discount'][j]}
+ <input required inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={i[k]} onChange={e=>update(i,k,e.target.value)}/></label>)}
+ <button type="button" onClick={()=>set({...d,items:d.items.filter(x=>x!==i)})}>Remove {index+1}</button>
+ {(!i.unit||!Number.isInteger(b.items[index].unit)||b.items[index].discount>b.items[index].gross)&&<small>Check prices and discount.</small>}
+ </div>)}
+ <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button></section>
+ <section className="panel"><h3>Reconcile</h3>
+ {charges.length>0&&<><p>Enter these readings in the appropriate fields below or on the item above. Omit duplicates.</p>
+ {charges.map((x,i)=><p key={i}>{x.label} · {x.amount}</p>)}
+ <label><input required type="checkbox"/> I classified the charges and discounts</label></>}
+ {(Object.keys(fields) as (keyof typeof fields)[]).map(k=><label key={k}>{fields[k]}<input inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/></label>)}
+ <label><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/> Tax already in item prices</label>
+ <p role="status">Calculated subtotal ${money(t.subtotal)||'—'} · Total ${money(t.total)||'—'}</p>
+ {(['subtotal','total'] as const).map(k=>Number.isFinite(t[k]-b[k])&&t[k]!==b[k]&&<p key={k}>{fields[k]} difference · ${money(t[k]-b[k])}</p>)}
+ {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
+ <button className="primary" disabled={stale||!valid(b)}>Publish check</button>
+ <button type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
+ </div>
+}

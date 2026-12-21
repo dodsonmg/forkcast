@@ -122,6 +122,35 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(height).toBeLessThanOrEqual(620);
  await button(a,'Split').click();
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
+ await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
+ await expect(a.getByAltText('Local check preview')).toBeVisible();
+ await button(a,'Send to OpenAI and scan').click();
+ await expect(a.getByText(/Scan unavailable/)).toBeVisible();
+ await button(a,'Enter items manually').click();
+ await a.getByLabel('Item',{exact:true}).fill('Tea');
+ await a.getByLabel('Qty').fill('2');
+ await a.getByLabel('Unit price').fill('3.50');
+ await a.getByLabel('Subtotal after discounts').fill('7');
+ await a.getByLabel('Tax',{exact:true}).fill('0.50');
+ await a.getByLabel('Printed total').fill('7');
+ await expect(button(a,'Publish check')).toBeDisabled();
+ await a.getByLabel('Printed total').fill('7.50');
+ await button(b,'Split').click();
+ await expect(b.getByText(/Tea/)).toHaveCount(0);
+ await contexts[0].setOffline(true);
+ a.once('dialog',d=>d.accept());
+ await button(a,'Publish check').click();
+ await expect(a.getByText(/Could not publish/)).toBeVisible();
+ await contexts[0].setOffline(false);
+ await expect(a.getByLabel('Item',{exact:true})).toHaveValue('Tea');
+ expect(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ a.once('dialog',d=>d.accept());
+ await button(a,'Publish check').click();
+ await expect(button(a,'Correct check')).toBeVisible();
+ await button(b,"Refresh meal").click();
+ await expect(b.getByText(/2 × Tea/)).toBeVisible();
+ await expect(button(b,'Correct check')).toHaveCount(0);
+ await expect(b.getByAltText('Local check preview')).toHaveCount(0);
  // Independent partial rankings across all six existing identities.
  await Promise.all(pages.map(p=>button(p,'Places').click()));
  const suggest=async(p:typeof a,name:string)=>{

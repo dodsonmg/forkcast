@@ -43,6 +43,16 @@ begin
  perform public.forkcast_event('stage',a,b,'{"version":4,"tool":"places","voting":true}');
  if public.forkcast_event('rank',d,c,z)->>'error' is distinct from 'invalid_place' then raise exception 'foreign option'; end if;
  if public.forkcast_event('rank',a,b,z)#>'{places,mine}' is distinct from z->'ids' then raise exception 'rank failed'; end if;
+ if has_table_privilege('anon','forkcast_private.receipts','SELECT') or has_function_privilege('authenticated','public.reserve_scan(uuid,uuid)','EXECUTE') then raise exception 'receipt privileges'; end if;
+ z:=public.forkcast_event('get',a,b);
+ insert into forkcast_private.scan_grants values((z->>'you')::uuid,now()+interval '1 hour',2);
+ if not public.reserve_scan((z->>'you')::uuid,eid) or public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'scan concurrency'; end if;
+ perform public.settle_scan(eid,1000);
+ if public.reserve_scan((z->>'you')::uuid,eid) then raise exception 'scan replay'; end if;
+ delete from forkcast_private.scan_grants where actor=(z->>'you')::uuid;
+ if public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'revoked grant'; end if;
+ z:=public.forkcast_event('publishReceipt',a,b,'{"version":0,"bill":{"items":[]}}');
+ if z->'receipt'->>'version' is distinct from '1' then raise exception 'receipt publish'; end if;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
  update forkcast_private.events set expires_at=now()-interval '1 second' where id=otherid;
  z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
@@ -53,6 +63,7 @@ begin
  if exists(select from forkcast_private.date_options where event_id in (eid,otherid))
     or exists(select from forkcast_private.date_votes where event_id in (eid,otherid)) then raise exception 'orphaned poll'; end if;
  if exists(select from forkcast_private.places where event_id=eid) or exists(select from forkcast_private.preferences where event_id=eid) then raise exception 'orphaned places'; end if;
+ if exists(select from forkcast_private.receipts where event_id=eid) then raise exception 'receipt cascade'; end if;
 end $test$;
 rollback;
 \echo Database lifecycle and access assertions passed
