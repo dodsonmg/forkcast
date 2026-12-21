@@ -37,3 +37,6 @@ Production migration 20261221021327 (places) and meal function v3 use the SQL an
 The [post-migration health check](https://github.com/dodsonmg/forkcast/actions/runs/50712812337) passed.
 
 For iOS acceptance, copy a link from Messages and paste it into Join a meal in the standalone Home Screen app. Join, relaunch and paste again. Verify the participant count stays unchanged. Test a malformed link and Cancel.
+
+## Shared stages
+Across two sessions, add options, start voting and try a stale suggestion. Refresh to see the new stage. Verify that viewing Results leaves the other session voting. Confirm a nonleader and check the read-only summary and collapsed results. Reopen voting and suggestions and check votes persist. Repeat for Places while Dates is in another stage. Confirm directly with no options and reopen suggestions.

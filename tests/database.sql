@@ -18,12 +18,16 @@ begin
  z:=public.forkcast_event('update',a,repeat('e',64),'{"name":"Stale","date":"","place":"","version":1}'); if z->>'error' is distinct from 'conflict' then raise exception 'stale write'; end if;
  if has_table_privilege('anon','forkcast_private.date_votes','SELECT')
     or has_table_privilege('authenticated','forkcast_private.date_options','INSERT') then raise exception 'poll privileges'; end if;
+ if public.forkcast_event('propose',a,b,jsonb_build_object('date',current_date))->>'error' is distinct from 'stage_changed' then raise exception 'confirmed unlocked'; end if;
+ perform public.forkcast_event('update',a,b,'{"name":"Edited","date":"","place":"","version":2}');
  z:=public.forkcast_event('propose',a,b,'{"date":"2027-02-29"}');
  if z->>'error' is distinct from 'invalid_details' then raise exception 'calendar validation'; end if;
  z:=jsonb_build_object('date',current_date);
  perform public.forkcast_event('propose',a,b,z);
  perform public.forkcast_event('propose',d,c,z);
  z:=z||'{"choice":"Maybe"}'::jsonb;
+ perform public.forkcast_event('stage',a,b,'{"version":3,"tool":"dates","voting":true}');
+ perform public.forkcast_event('stage',d,c,'{"version":1,"tool":"dates","voting":true}');
  perform public.forkcast_event('vote',a,b,z);
  perform public.forkcast_event('vote',d,c,z);
  if (select count(*) from forkcast_private.date_votes where event_id in (eid,otherid))<>2 then raise exception 'missing ballots'; end if;
@@ -34,6 +38,9 @@ begin
  if has_table_privilege('anon','forkcast_private.places','SELECT') or has_table_privilege('authenticated','forkcast_private.preferences','INSERT') then raise exception 'place privileges'; end if;
  z:=public.forkcast_event('suggest',a,b,'{"name":"Test"}');
  z:=jsonb_build_object('ids',jsonb_build_array(z#>>'{places,options,0,id}'));
+ perform public.forkcast_event('suggest',d,c,'{"name":"Other place"}');
+ perform public.forkcast_event('stage',d,c,'{"version":2,"tool":"places","voting":true}');
+ perform public.forkcast_event('stage',a,b,'{"version":4,"tool":"places","voting":true}');
  if public.forkcast_event('rank',d,c,z)->>'error' is distinct from 'invalid_place' then raise exception 'foreign option'; end if;
  if public.forkcast_event('rank',a,b,z)#>'{places,mine}' is distinct from z->'ids' then raise exception 'rank failed'; end if;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;

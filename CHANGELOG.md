@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- Separate suggestions, voting and confirmed screens for both tools. Preserve ballots on reopening and check the shared stage before every poll write.
+
 ## 0.4.1
 - Join from Home by pasting an invitation link. Reuse the participant identity saved in this installation.
 - Show the leading date or all tied dates and a count of distinct voters in the same green panel as Places.

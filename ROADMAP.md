@@ -7,6 +7,7 @@
 - v0.3.1: in-app refresh, compact date voting and date unconfirmation.
 - v0.4: shared Places, ranked ballots and instant-runoff results implemented.
 - v0.4.1: matching date and restaurant results panels and pasted invitations on Home.
+- v0.4.2: independent shared stages for Dates and Places.
 - v0.5: receipt OCR and review.
 - v0.6: allocation and financial calculations.
 - v0.7: security, reliability and usability hardening.

@@ -37,3 +37,8 @@ Suggest a restaurant, then tap **＋ Rank** on as many choices as you like. Use 
 Dates and Places share a green results panel. Dates counts each voter once across all dates and shows every tied leader. A confirmed date stays separate from the poll result.
 
 On iPhone, long-press the invitation in Messages and choose Copy. Open Forkcast from the Home Screen, tap **Join a meal**, paste and continue. A saved meal reopens automatically. Otherwise enter your display name. Browser and Home Screen storage may be separate. Joining again in a different installation creates a separate participant and does not transfer votes.
+
+## v0.4.2 • Shared stages
+Dates and Places advance independently. Anyone can suggest options and then start voting for everyone. On the ballot, switch to Results to review counts and confirm any option. This switch only changes your view. Once confirmed, the group sees the choice with results collapsed. Reopen voting to clear the decision, or reopen suggestions from voting. Existing votes stay attached to their options. Refresh meal to see other people's changes.
+
+Manual entry on Overview still skips polling. Clearing a manual choice with no options returns to suggestions. Unconfirming a date restores the original 30-day expiry, so change the date directly for older meals.
