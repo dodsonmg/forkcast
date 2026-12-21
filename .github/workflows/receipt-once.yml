@@ -1,0 +1,40 @@
+name: Forkcast one-time vision benchmark
+on:
+  push:
+    tags: ['benchmark-receipt-01']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    if: github.repository == 'dodsonmg/forkcast' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 89b554c0745c68bf130a9a81495bc0c93d1e3fed
+          persist-credentials: false
+      - name: Validate and benchmark the fixed public sample set once
+        working-directory: tests/receipts
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node vision.cjs
+          node - <<'JS'
+          (async()=>{
+            if(!process.env.OPENAI_API_KEY)throw Error("Missing API key");
+            const r=await fetch('https://api.openai.com/v1/models/gpt-4.1-mini-2025-04-14',{
+              headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY},
+              redirect:'error',signal:AbortSignal.timeout(15000)
+            });
+            console.log('Model availability HTTP',r.status);
+            if(!r.ok)process.exitCode=1;
+          })().catch(()=>{console.error('Model check failed');process.exitCode=1});
+          JS
+          node vision.cjs --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-fixtures-only
+          path: tests/receipts/vision-results.jsonl
+          retention-days: 1
