@@ -46,3 +46,11 @@ diff -u rapid.json rapid.candidate.json
 ```
 
 Inspect changes before replacing rapid.json. Run npm run dashboard to regenerate. This optional CPU benchmark uses bundled models. It does not demonstrate iPhone compatibility. CI recomputes the Tesseract baseline and verifies frozen RapidOCR input hashes without installing Python or making paid API calls.
+
+## Optional OpenAI comparison
+
+Run `node vision.cjs` for an offline preflight and `node --test vision.test.cjs` for scoring tests. CI runs only these offline checks for this provider. No Supabase project is involved.
+
+Only after approving the provider, image transmission, retention policy and budget, supply OPENAI_API_KEY via a secure runtime secret and run `node vision.cjs --live` from this directory. Never commit a key or put it in the frontend. This sends the 20 public fixtures to OpenAI with store disabled. Standard provider abuse-monitoring retention may still apply. The script stops on errors and refuses to overwrite vision-results.jsonl. Inspect any partial run before authorizing more calls.
+
+The [GPT-4.1 mini model page](https://developers.openai.com/api/docs/models/gpt-4.1-mini/) lists $0.40/M input and $1.60/M output tokens. Verify pricing before a paid run. Twenty requests at a 10,000 input token allowance and 1,800 output token limit reserve $0.1376 in the estimate. This is an application check against $1 for one run, not an account billing cap. Compare extracted totals and matched item/line-price pairs separately from raw recognition. Review quantity and charge classification manually because the fixture labels are incomplete.

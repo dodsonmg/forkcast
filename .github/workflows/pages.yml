@@ -28,6 +28,8 @@ jobs:
           npm ci --ignore-scripts
           npm test
           npm run dashboard
+          node --test vision.test.cjs
+          node vision.cjs
       - uses: supabase/setup-cli@v1
         with:
           version: 3.7.0

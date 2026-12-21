@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add an offline preflight and item-price scoring for an optional paid vision benchmark.
 - Compare RapidOCR with Tesseract and plan restricted owner-funded recognition for invited groups.
 - Document receipt and allocation rules and add an OCR review dashboard with reproducible sample checks.
 - Remove the separate Unconfirm date button from Overview. Reopening remains available in Dates.
