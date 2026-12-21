@@ -8,6 +8,25 @@ function Summary({b}:{b:Bill}){
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
  <hr/>{(Object.keys(fields) as (keyof typeof fields)[]).map(k=><p key={k}>{fields[k]} {k==='tax'&&b.taxIncluded?'(included)':''} · ${money(b[k])}</p>)}</section>
 }
+function Trim({image,apply,disabled}:{image:string,apply:(s:string)=>void,disabled:boolean}){
+ const [top,start]=useState(0),[bottom,end]=useState(0)
+ const ref=useRef<HTMLImageElement>(null)
+ function crop(){
+  const img=ref.current!
+  const c=document.createElement('canvas')
+  c.width=img.naturalWidth
+  c.height=Math.max(1,Math.floor(img.naturalHeight*(100-top-bottom)/100))
+  c.getContext('2d')!.drawImage(img,0,-Math.round(img.naturalHeight*top/100))
+  apply(c.toDataURL('image/jpeg',.85))
+ }
+ return <div><p>Trim header and footer locally</p>
+ <div className="crop"><img ref={ref} src={image} alt="Trim preview"/>
+ <div style={{top:0,height:top+'%'}}/><div style={{bottom:0,height:bottom+'%'}}/></div>
+ <label>Remove top · {top}%<input type="range" min={0} max={90-bottom} value={top} onChange={e=>start(+e.target.value)}/></label>
+ <label>Remove bottom · {bottom}%<input type="range" min={0} max={90-top} value={bottom} onChange={e=>end(+e.target.value)}/></label>
+ <button disabled={disabled||top+bottom===0} onClick={crop}>Apply trim</button>
+ </div>
+}
 async function prepare(file:File){
  if(!file.type.startsWith('image/')||file.size>16000000)throw Error()
  const image=await createImageBitmap(file,{imageOrientation:'from-image'})
@@ -24,27 +43,32 @@ async function prepare(file:File){
 export function Receipt({receipt,actor,busy,publish,scan}:Props){
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
+ const [trimming,trim]=useState(false)
  const [working,wait]=useState(false),[notice,say]=useState('')
- const [charges,flag]=useState<Scan['charges']>([])
+ const [source,flag]=useState<Scan>()
  const controller=useRef<AbortController|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
  const b=bill(d),t=totals(b)
  const stale=(receipt?.version??0)!==version
  function discard(){
-  edit(null);preview('');enlarge(false);flag([]);say('');set(draft())
+  edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
  }
  async function recognize(){
   const c=new AbortController();controller.current=c;wait(true);say('')
   try{
    const s=await scan(image,c.signal)
    if(c.signal.aborted)return
-   set(readScan(s));flag(s.charges);edit(0)
+   set(readScan(s));flag(s);edit(0)
   }catch{say(c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
   finally{wait(false);controller.current=null}
  }
  function update(i:Row,k:keyof Row,value:string){
   const next={...i,[k]:value}
-  if(k==='unit'||k==='qty')next.gross=money(cents(next.unit)*Number(next.qty))
+  if(k==='unit')next.gross=money(cents(next.unit)*Number(next.qty))
+  if(k==='qty'){
+   if(source||!next.unit)next.unit=money(cents(next.gross)/Number(next.qty))
+   else next.gross=money(cents(next.unit)*Number(next.qty))
+  }
   if(k==='gross')next.unit=money(cents(next.gross)/Number(next.qty))
   set({...d,items:d.items.map(x=>x===i?next:x)})
  }
@@ -53,16 +77,18 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  {!receipt&&version===null&&<>
  <label>Scan receipt · camera or photo<input type="file" accept="image/*" disabled={working} onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return
-  e.target.value='';wait(true);say('');preview('')
+  e.target.value='';trim(false);wait(true);say('');preview('')
   try{preview(await prepare(f))}catch{say('Choose a smaller JPEG or PNG, up to 16 MB.')}finally{wait(false)}
  }}/></label>
- {image&&<><p>Crop out personal details before selecting. Scanning sends this image through Forkcast to OpenAI. Forkcast does not store it. Provider safety logs may retain it. Requires a private scan grant.</p>
- <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button>
+ {image&&<><p>Remove personal details first. Scanning sends this image through Forkcast to OpenAI. Forkcast does not store it. Provider safety logs may retain it. Requires a private scan grant.</p>
+ {trimming?<><Trim image={image} disabled={working} apply={jpeg=>{preview(jpeg);trim(false)}}/><button onClick={()=>trim(false)}>Cancel trim</button></>:<>
+ <button disabled={working} onClick={()=>trim(true)}>Trim photo</button>
+ <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button></>}
  <button disabled={working} onClick={discard}>Remove photo</button></>}
  {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
- <button disabled={working||busy} className="secondary" onClick={()=>{say('');edit(0)}}>Enter items manually</button>
+ <button disabled={trimming||working||busy} className="secondary" onClick={()=>{say('');edit(0)}}>Enter items manually</button>
  </>}
- {image&&(!receipt||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
+ {image&&!trimming&&(!receipt||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
  </section>
  {version===null&&receipt&&<><Summary b={receipt.bill}/>{receipt.owner===actor?<button className="secondary" onClick={()=>{set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>:<p>Only the person who published can correct this check.</p>}</>}
  {version!==null&&<form onSubmit={async e=>{
@@ -72,6 +98,10 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  }}>
  <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
  <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>
+ {source&&<details open><summary>Original readings · check quantities</summary>
+ <p>Missing quantities start at one. Verify any counts printed in item names.</p>
+ {source.items.map((i,n)=><p key={n}>{i.quantity||'?'} × {i.name} · {i.line_price}</p>)}
+ <p>Printed total · {source.total}</p></details>}
  {d.items.map((i,index)=><div key={i.id} className="line">
  {(['name','qty','unit','gross','discount'] as const).map((k,j)=><label key={k}>{['Item','Qty','Unit price','Line price','Discount'][j]}
  <input required inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={i[k]} onChange={e=>update(i,k,e.target.value)}/></label>)}
@@ -80,9 +110,9 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  </div>)}
  <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button></section>
  <section className="panel"><h3>Reconcile</h3>
- {charges.length>0&&<><p>Enter these readings in the appropriate fields below or on the item above. Omit duplicates.</p>
- {charges.map((x,i)=><p key={i}>{x.label} · {x.amount}</p>)}
- <label><input required type="checkbox"/> I classified the charges and discounts</label></>}
+ {source&&<><p>Verify each reading. Move discounts to their items where appropriate and omit duplicates.</p>
+ {source.charges.map((x,i)=><p key={i}>{x.label} · {x.amount}</p>)}
+ <label><input required type="checkbox"/> I verified quantities, charges and discounts</label></>}
  {(Object.keys(fields) as (keyof typeof fields)[]).map(k=><label key={k}>{fields[k]}<input inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/></label>)}
  <label><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/> Tax already in item prices</label>
  <p role="status">Calculated subtotal ${money(t.subtotal)||'—'} · Total ${money(t.total)||'—'}</p>

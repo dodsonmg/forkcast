@@ -45,3 +45,6 @@ Production migration 20261221025604 (poll_stages) and meal function v4 passed [h
 
 ## Receipt recognition
 The [receipt test folder](tests/receipts/README.md) contains the review dashboard, fixture attribution, recognition-only metrics and rerun instructions. CI checks lost text matches separately from the app tests. Human representativeness review remains pending.
+
+### Receipt checks on the development branch
+Keep scan secrets unset. The browser test exercises real disabled scan preflight without transmitting an image, verifies the trimmed canvas JPEG, then replays one frozen extraction in the browser. All meal publication, conflict, isolation and deletion requests use disposable Supabase. The replay does not exercise a live authorized provider. Also test mobile image selection, trim controls, missing quantities, tax-inclusive pricing and a stale correction from a second tab before release. Never use private photos in CI.

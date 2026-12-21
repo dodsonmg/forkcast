@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {photo} from '../../supabase/functions/meal/scan';
 import {test,expect} from '@playwright/test';
 test('six independent participants, conflict, refresh, offline and deletion',async({browser,baseURL})=>{
  const contexts=await Promise.all(Array.from({length:6},()=>browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})));
@@ -124,8 +126,33 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
+ await button(a,"Trim photo").click();
+ await a.getByLabel(/Remove top/).fill("10");
+ await button(a,"Apply trim").click();
+ const denied=a.waitForResponse(r=>r.url().endsWith('/meal/scan')&&r.request().method()==='POST');
  await button(a,'Send to OpenAI and scan').click();
+ const response=await denied;
+ expect(response.status()).toBe(403);
+ expect((await response.json()).error).toBe('disabled');
+ expect(response.request().postDataJSON().payload).toEqual({});
  await expect(a.getByText(/Scan unavailable/)).toBeVisible();
+ // Replay only the frozen AI result after testing real disabled transport.
+ const {items,charges,total}=JSON.parse(readFileSync('tests/receipts/vision.json','utf8'))['usd-03'].parsed;
+ let jpegAccepted=false;
+ await a.route('**/meal/scan',route=>{
+  const image=route.request().postDataJSON().payload.image;
+  if(image)jpegAccepted=photo(image);
+  return route.fulfill({json:image?{items,charges,total}:{allowed:true},headers:{'Access-Control-Allow-Origin':'http://127.0.0.1:4173'}});
+ });
+ await button(a,'Send to OpenAI and scan').click();
+ await expect(a.getByLabel('Qty').first()).toHaveValue('2');
+ expect(jpegAccepted).toBe(true);
+ await expect(a.getByLabel('Unit price').first()).toHaveValue('12.00');
+ await expect(a.getByLabel('Check discount')).toHaveValue('6.00');
+ await expect(button(a,'Publish check')).toBeEnabled();
+ a.once('dialog',d=>d.accept());
+ await button(a,'Discard draft').click();
+ await a.unroute('**/meal/scan');
  await button(a,'Enter items manually').click();
  await a.getByLabel('Item',{exact:true}).fill('Tea');
  await a.getByLabel('Qty').fill('2');

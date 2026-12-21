@@ -25,3 +25,11 @@ it('drops raw provider text and rejects invalid extraction without live requests
  expect(await recognize('sample','',fake({...s,text:'private'}))).toEqual({...s,cost:360})
  await expect(recognize('sample','',fake({...s,text:'',items:[{}]}))).rejects.toThrow()
 })
+it('keeps printed amounts for review and flags multiple tax readings',()=>{
+ const scan={items:[{name:'2 BURGERS',quantity:'',line_price:'30.00'}],total:'26.00',charges:[
+  {label:'Coupon',amount:'-6.00'},{label:'SUBTOTAL',amount:'24.00'},{label:'Tax',amount:'2.00'}]}
+ const d=readScan(scan)
+ expect(valid(bill(d))).toBe(true)
+ expect(d.items[0]).toMatchObject({name:'2 BURGERS',qty:'1',gross:'30.00'})
+ expect(readScan({...scan,charges:[...scan.charges,{label:'Tax',amount:'1'}]}).tax).toBe('')
+})

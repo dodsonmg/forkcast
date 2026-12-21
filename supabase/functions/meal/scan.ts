@@ -14,6 +14,8 @@ export function photo(s:string){
     const h=word(i+5),w=word(i+7)
     if(frame||len<11||!w||!h||Math.max(w,h)>2048)return false
     frame=true
+   }else if(marker===0xffe2){
+    if(!b.startsWith('ICC_PROFILE\x00',i+4))return false
    }else if(![0xffe0,0xffdb,0xffc4,0xffdd].includes(marker))return false
    i+=2+len
   }

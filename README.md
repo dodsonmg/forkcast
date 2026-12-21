@@ -50,4 +50,4 @@ The [review dashboard](tests/receipts/README.md#rapidocr-comparison) compares tw
 An [optional vision benchmark](tests/receipts/README.md#optional-openai-comparison) runs separately from Forkcast and Supabase.
 
 ### v0.5 development
-Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Hosted scans require separate operator approval and are disabled by default. Claims and allocation follow in v0.6.
+Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Trim headers and footers before scanning. The app checks for a grant before uploading. Hosted scans require separate operator approval and are disabled by default. Claims and allocation follow in v0.6.

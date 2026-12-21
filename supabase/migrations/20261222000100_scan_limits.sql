@@ -37,3 +37,12 @@ language sql security invoker set search_path='' as $$
 $$;
 revoke all on function public.reserve_scan(uuid,uuid),public.settle_scan(uuid,integer) from public,anon,authenticated;
 grant execute on function public.reserve_scan(uuid,uuid),public.settle_scan(uuid,integer) to service_role;
+
+-- Non-spending preflight. Recheck under the reservation lock on dispatch.
+create function public.scan_allowed(actor_id uuid) returns boolean
+language sql stable security invoker set search_path='' as $$
+ select exists(select from forkcast_private.scan_grants g where g.actor=actor_id
+  and g.until_at>now() and g.remaining>0);
+$$;
+revoke all on function public.scan_allowed(uuid) from public,anon,authenticated;
+grant execute on function public.scan_allowed(uuid) to service_role;

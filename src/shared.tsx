@@ -173,10 +173,14 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   if(!done)throw Error();
  }}
  scan={async(image,signal)=>{
+  async function request(payload:object){
   const r=await fetch(endpoint+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),
-   body:JSON.stringify({action:'scan',event_token:current.credential.event,participant_token:current.credential.participant,payload:{image,id:crypto.randomUUID()}})});
+   body:JSON.stringify({action:'scan',event_token:current!.credential.event,participant_token:current!.credential.participant,payload})});
   if(!r.ok)throw Error();
   return r.json();
+  }
+  if((await request({})).allowed!==true)throw Error();
+  return request({image,id:crypto.randomUUID()});
  }}/></div>
  <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()} · Only the check publisher can edit receipt items.</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button></>:<>
  <section className="hero"><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}<button className="secondary" disabled={saving} onClick={onLocal}>Local meals & example tools</button></>}

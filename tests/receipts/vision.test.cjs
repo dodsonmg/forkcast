@@ -19,3 +19,12 @@ test('text hits alone cannot satisfy paired items or the printed total',()=>{
  assert.equal(report.totalCorrect,false);
  assert.equal(report.unmatchedRows,1);
 });
+test('frozen public predictions reproduce all benchmark scores',()=>{
+ const vision=require('./vision.json')
+ const fixtures=require('./fixtures.json')
+ assert.equal(Object.keys(vision).length,fixtures.length)
+ for(const fixture of fixtures){
+  const r=vision[fixture.id]
+  assert.deepEqual(metrics(fixture,r.parsed),r.summary)
+ }
+})

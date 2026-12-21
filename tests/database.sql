@@ -46,11 +46,12 @@ begin
  if has_table_privilege('anon','forkcast_private.receipts','SELECT') or has_function_privilege('authenticated','public.reserve_scan(uuid,uuid)','EXECUTE') then raise exception 'receipt privileges'; end if;
  z:=public.forkcast_event('get',a,b);
  insert into forkcast_private.scan_grants values((z->>'you')::uuid,now()+interval '1 hour',2);
+ if not public.scan_allowed((z->>'you')::uuid) then raise exception 'preflight failed'; end if;
  if not public.reserve_scan((z->>'you')::uuid,eid) or public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'scan concurrency'; end if;
  perform public.settle_scan(eid,1000);
  if public.reserve_scan((z->>'you')::uuid,eid) then raise exception 'scan replay'; end if;
  delete from forkcast_private.scan_grants where actor=(z->>'you')::uuid;
- if public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'revoked grant'; end if;
+ if public.scan_allowed((z->>'you')::uuid) or public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'revoked grant'; end if;
  z:=public.forkcast_event('publishReceipt',a,b,'{"version":0,"bill":{"items":[]}}');
  if z->'receipt'->>'version' is distinct from '1' then raise exception 'receipt publish'; end if;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;

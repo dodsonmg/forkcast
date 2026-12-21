@@ -17,6 +17,22 @@ export function bill(d:ReturnType<typeof draft>):Bill{
  return {items,discount:cents(d.discount),taxIncluded:d.taxIncluded,subtotal:cents(d.subtotal),tax:cents(d.tax),service:cents(d.service),gratuity:cents(d.gratuity),total:cents(d.total)}
 }
 export type Scan={items:{name:string,quantity:string,line_price:string}[],charges:{label:string,amount:string}[],total:string}
+// Preserve every source row for review. A missing printed quantity is
+// provisionally one, never inferred from an item name or silently merged.
 export function readScan(s:Scan){
- return {...draft(),items:s.items.map(i=>row(i.name,i.quantity,i.line_price)),total:s.total}
+ const d={...draft(),items:s.items.map(i=>row(i.name,i.quantity||'1',i.line_price)),total:s.total}
+ const labels:Record<string, keyof typeof fields>={
+  subtotal:'subtotal',tax:'tax','sales tax':'tax','service charge':'service',
+  gratuity:'gratuity','gratuity included':'gratuity',coupon:'discount',discount:'discount'
+ }
+ const seen=new Set<string>()
+ for(const c of s.charges){
+  const label=c.label.trim().toLowerCase()
+  if(!Object.hasOwn(labels,label))continue
+  const k=labels[label]
+  const value=cents(k==='discount'?c.amount.replace(/^-/,''):c.amount)
+  d[k]=seen.has(k)?'':money(value)
+  seen.add(k)
+ }
+ return d
 }

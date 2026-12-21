@@ -91,7 +91,7 @@ function show(r){
  const v=r.vision,s=v.summary;
  $('extraction').hidden=result(r)!==v;
  $('structure').textContent=JSON.stringify({...v.parsed,text:undefined},null,2);
- $('comparison').textContent='AI · '+s.pairs+'/'+s.expectedPairs+' item-price pairs · '+s.unmatchedRows+' unmatched rows · total '+(s.totalCorrect?'correct':'incorrect')+' · '+v.ms+' ms · estimated $'+v.cost.toFixed(6)+' — Text matches · AI '+count(v)+' vs RapidOCR '+count(r.rapid)+' vs Tesseract '+count(r)+' of '+Object.keys(r.fields).length+' matches';
+ $('comparison').textContent='AI · '+s.pairs+'/'+s.expectedPairs+' item-price pairs · '+s.unmatchedRows+' unmatched rows · total '+v.parsed.total+(s.totalCorrect?' matched':' differs from '+r.total)+' · '+v.ms+' ms · estimated $'+v.cost.toFixed(6)+' — Text matches · AI '+count(v)+' vs RapidOCR '+count(r.rapid)+' vs Tesseract '+count(r)+' of '+Object.keys(r.fields).length+' matches';
  const entries=Object.entries(result(r).fields);$('score').textContent='Reference matches · '+entries.filter(([,v])=>v.found).length+' / '+entries.length;
  $('fields').replaceChildren();
  for(const [k,v] of entries){const d=document.createElement('div');d.className='row';d.innerHTML='<small></small><span></span><b></b>';d.firstChild.textContent=k;d.children[1].textContent=v.expected;d.lastChild.className=v.found?'good':'miss';d.lastChild.textContent=v.found?'Hit':'Miss';$('fields').append(d)}
