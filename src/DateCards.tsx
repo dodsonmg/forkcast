@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {pollBounds,rankDates,validDay,type DateOption} from './datePoll';
+import {dateSummary,pollBounds,rankDates,validDay,type DateOption} from './datePoll';
 import {formatDate,type Choice} from './model';
 
 type Props={
@@ -16,6 +16,7 @@ export function DateCards({meal,busy,pending,save,confirm}:Props){
  const [day,setDay]=useState('');
  const [status,setStatus]=useState<Record<string,string>>({});
  const rows=rankDates(meal.options);
+ const {summary,voters}=dateSummary(rows);
  const duplicate=rows.some(r=>r.date===day);
  async function submit(date:string,choice?:Choice){
   const key=choice?date:'proposal';
@@ -30,6 +31,10 @@ export function DateCards({meal,busy,pending,save,confirm}:Props){
   }
  }
  return <>
+  <div className="panel tally" role="status" aria-label="Date results">
+   <strong>{summary}</strong>
+   <small>{voters} {voters===1?'voter':'voters'} · Refresh meal for updates</small>
+  </div>
   <form className="panel" onSubmit={e=>{e.preventDefault();if(validDay(day)&&!duplicate)void submit(day)}}>
    <label>Suggest a date<input type="date" {...pollBounds()} required value={day}
     disabled={status.proposal==='Saving…'} onChange={e=>{setDay(e.target.value);setStatus({...status,proposal:''})}}/></label>
@@ -37,7 +42,7 @@ export function DateCards({meal,busy,pending,save,confirm}:Props){
    <div role="status">{duplicate?'Already in the poll.':status.proposal}</div>
   </form>
 
-  <p className="muted">Votes save automatically. Refresh for updates.</p>
+  <p className="muted">Votes save automatically.</p>
   {rows.map(row=>{
    const mine=row.votes.find(v=>v.participantId===meal.you)?.choice;
    const confirmed=row.date===meal.date;

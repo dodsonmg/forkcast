@@ -1,4 +1,4 @@
-import type {Choice} from './model';
+import {formatDate,type Choice} from './model';
 
 export type DateOption = {date:string; votes: {participantId:string; choice:Choice}[]};
 export function rankDates(options: readonly DateOption[]) {
@@ -20,4 +20,13 @@ export function validDay(day:string, now = new Date()) {
  const {min,max} = pollBounds(now);
  const parsed = new Date(day+'T00:00:00Z');
  return day>=min && day<=max && Number.isFinite(+parsed) && parsed.toISOString().slice(0,10)===day;
+}
+
+export function dateSummary(rows:ReturnType<typeof rankDates>){
+ const leaders=rows.filter(row=>row.leading).map(row=>formatDate(row.date));
+ const voters=new Set(rows.flatMap(row=>row.votes.map(vote=>vote.participantId))).size;
+ const summary=leaders.length
+  ? (leaders.length===1?'Leading · ':'Tie · ')+leaders.join(' / ')
+  : voters?'No leading date yet':'No votes yet';
+ return {summary,voters};
 }

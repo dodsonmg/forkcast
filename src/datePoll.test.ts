@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {rankDates,type DateOption} from './datePoll';
+import {dateSummary,rankDates,type DateOption} from './datePoll';
 import type {Choice} from './model';
 const option=(date:string,...choices:Choice[]):DateOption=>({date,votes:choices.map((choice,i)=>({participantId:String(i),choice}))});
 describe('shared date poll',()=>{
@@ -35,4 +35,9 @@ it('uses whole UTC calendar days including leap years',()=>{
 });
 it('distinguishes unanswered from No',()=>{
  expect(rankDates([option('2027-01-01'),option('2027-01-02','No')]).map(r=>r.counts.No)).toEqual([0,1]);
+});
+it('counts each voter once and distinguishes all No from no responses',()=>{
+ expect(dateSummary(rankDates([]))).toEqual({summary:'No votes yet',voters:0});
+ const rows=rankDates([option('2027-01-01','No'),option('2027-01-02','No')]);
+ expect(dateSummary(rows)).toEqual({summary:'No leading date yet',voters:1});
 });

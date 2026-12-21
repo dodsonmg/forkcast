@@ -31,6 +31,9 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await button(a,'Save details').click();
  await expect(a.getByText('Saved for everyone.')).toBeVisible();
  await Promise.all(pages.map(p=>button(p,'Dates').click()));
+ const dateResult=a.getByRole('status',{name:'Date results'});
+ const label=(value:string)=>new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(value));
+ await expect(dateResult).toContainText('No votes yet');
  await add(a,first);
  await add(b,second);
  await Promise.all(pages.map(refresh));
@@ -45,6 +48,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await Promise.all(pages.map((p,i)=>vote(p,i%2?second:first,['Yes','Maybe','No'][Math.floor(i/2)])));
  await refresh(a);
  await expect(a.getByText('Leading',{exact:true})).toHaveCount(2);
+ await expect(dateResult).toContainText('Tie · '+label(first)+' / '+label(second));
+ await expect(dateResult).toContainText('6 voters');
  const row=card(a,first);
  for(const name of ['Yes 1','Maybe 1','No 1'])await expect(row.getByRole('button',{name})).toBeVisible();
  await row.getByText('See votes').click();
@@ -58,6 +63,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await vote(a,first,'No');
  await expect(row.getByRole('button',{name:'No 2'})).toBeVisible();
  await expect(a.getByText('Leading',{exact:true})).toHaveCount(1);
+ await expect(dateResult).toContainText('Leading · '+label(second));
+ await expect(dateResult).not.toContainText(label(first));
  await a.reload();
  await a.getByRole('button',{name:/Shared test/}).click();
  await expect(a.getByLabel('Confirmed date')).toHaveValue(manual);

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- Show the leading date or all tied dates and a count of distinct voters in the same green panel as Places.
+
 ## 0.4.0
 - Add restaurant suggestions, autosaved partial rankings, instant-runoff rounds and ties.
 - Allow restaurant confirmation independently of voting and date selection.

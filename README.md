@@ -32,3 +32,6 @@ Choose **Unconfirm** on a selected date or **Unconfirm date** on Overview. All v
 Suggest a restaurant, then tap **＋ Rank** on as many choices as you like. Use the arrows to move favorites up and **−** to take one off your ballot. Each change saves automatically. Other participants can refresh their meal to see the updated count. Ordered ballots are shared without participant labels for counting. In small groups preferences may still be inferred.
 
 **Results** shows the instant-runoff rounds and any tie. A recommendation never confirms a restaurant. Anyone can confirm or unconfirm from either view, or enter a restaurant on Overview without voting. **Manage suggestions** removes an option from everyone's rankings after confirmation. It leaves the separately confirmed restaurant intact.
+
+## v0.4.1
+Dates and Places share a green results panel. Dates counts each voter once across all dates and shows every tied leader. A confirmed date stays separate from the poll result.

@@ -23,7 +23,7 @@
 .app-version button{font-size:14px;padding:6px 9px;white-space:nowrap}
 
 .places,.place-summary{overflow-wrap:anywhere}
-.places .tally{background:#e5ebdd;border-color:#cbd8c3}
+.panel.tally{overflow-wrap:anywhere;background:#e5ebdd;border-color:#cbd8c3}
 .tally small{display:block;margin-top:4px}
 .round{font-size:14px;border-top:1px solid #b9c9b2;margin-top:12px;padding-top:10px}
 .count,.suggest,.preference{display:flex;align-items:center;gap:6px}

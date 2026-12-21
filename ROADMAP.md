@@ -6,6 +6,7 @@
 - v0.3: collaborative date voting with participant votes, ties and manual confirmation.
 - v0.3.1: in-app refresh, compact date voting and date unconfirmation.
 - v0.4: shared Places, ranked ballots and instant-runoff results implemented.
+- v0.4.1: matching date and restaurant results panels.
 - v0.5: receipt OCR and review.
 - v0.6: allocation and financial calculations.
 - v0.7: security, reliability and usability hardening.
