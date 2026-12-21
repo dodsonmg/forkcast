@@ -18,10 +18,43 @@ function read():Saved[]{try{const v=JSON.parse(localStorage.getItem(STORAGE)||'[
 function preferred(){try{return localStorage.getItem(NAME)||''}catch{return ''}}
 class ApiError extends Error{constructor(public code:string){super(({duplicate_place:'Already suggested. Refresh to see the latest list.',places_full:'A meal can have up to 30 suggestions.',invalid_place:'That suggestion changed. Refresh and try again.',not_found:'This meal has been closed or expired.',unauthorized:'Your participant identity is no longer valid.',conflict:'Someone changed this meal. Refresh before saving again.',rate_limited:'Too many requests. Try again shortly.',invalid_details:'Check the date and restaurant. Dates may be up to 29 days in the past or two years ahead.',invalid_name:'Please enter a valid name.',meal_full:'This meal has reached its participant limit.'} as Record<string,string>)[code]||'Could not contact the meal service. Please retry.')}}
 async function api(action:string,credential:Credential,payload:object={}):Promise<EventData>{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,event_token:credential.event,participant_token:credential.participant,payload}),signal:AbortSignal.timeout(15000)});const data=await r.json();if(!r.ok||data.error)throw new ApiError(data.error||'server_error');return data}
+// Read only the meal fragment. Never navigate to the pasted address.
+export function invitationToken(input:string,app:URL){
+ try{
+  const url=new URL(input.trim());
+  const path=(u:URL)=>u.pathname.replace(/\/(index\.html)?$/,'');
+  if(url.origin!==app.origin||path(url)!==path(app)||url.username||url.password)return '';
+  return inviteFromHash(url.hash);
+ }catch{return ''}
+}
+
+function JoinByLink({onJoin,onCancel}:{onJoin:(event:string)=>void;onCancel:()=>void}){
+ const [link,setLink]=useState('');
+ const [invalid,setInvalid]=useState(false);
+ return <section className="panel">
+  <h1>Join a meal</h1>
+  <p>Copy the invitation from Messages and paste it here. This app remembers meals separately from your browser.</p>
+  <form onSubmit={e=>{
+   e.preventDefault();
+   const event=invitationToken(link,new URL(location.href));
+   if(event)onJoin(event);
+   else setInvalid(true);
+  }}>
+   <label>Invitation link<input type="text" inputMode="url" autoCapitalize="none" autoComplete="off"
+    spellCheck={false} required value={link} placeholder="Paste the Forkcast link"
+    aria-invalid={invalid} onChange={e=>{setLink(e.target.value);setInvalid(false)}}/></label>
+   {invalid&&<p role="alert">Paste the complete Forkcast invitation link, including the #meal part.</p>}
+   <button className="primary" disabled={!link.trim()}>Continue</button>
+   <button className="secondary" type="button" onClick={onCancel}>Cancel</button>
+  </form>
+ </section>
+}
+
 export function SharedMeals({onLocal}:{onLocal:()=>void}){
  const [saved,setSaved]=useState<Saved[]>(read);
  const [active,setActive]=useState('');
  const [invite,setInvite]=useState(()=>inviteFromHash(location.hash));
+ const [joining,setJoining]=useState(false);
  const [creating,setCreating]=useState(false);
  const [name,setName]=useState(preferred);
  const [draft,setDraft]=useState({name:'',date:'',place:''});
@@ -40,11 +73,11 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  function remember(entry:Saved){persist([entry,...saved.filter(s=>s.credential.event!==entry.credential.event)])}
  function remove(event:string){persist(saved.filter(s=>s.credential.event!==event));if(active===event)setActive('')}
  function open(entry:Saved,t:typeof tab='Overview'){setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place});setTab(t)}
- function clearInvite(){setInvite('');history.replaceState(null,'',location.pathname+location.search)}
+ function clearInvite(){setJoining(false);setInvite('');history.replaceState(null,'',location.pathname+location.search)}
  function fail(e:unknown){setMessage(e instanceof ApiError?e.message:'Connection or local storage error. Please retry.')}
  async function run(work:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setMessage('');try{await work()}catch(e){fail(e)}finally{lock.current=false;setBusy(false)}}
  async function refresh(entry:Saved,show=true){try{const data=await api('get',entry.credential);const next={credential:entry.credential,data};remember(next);if(show)setDraft({name:data.name,date:data.date,place:data.place});else open(next);if(show){setRefreshCount(n=>n+1);setMessage('Meal refreshed.')}}catch(e){if(e instanceof ApiError&&e.code==='not_found')remove(entry.credential.event);throw e}}
- useEffect(()=>{const handler=()=>{setInvite(inviteFromHash(location.hash));setCreating(false);pending.current=null};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
+ useEffect(()=>{const handler=()=>{setJoining(false);setInvite(inviteFromHash(location.hash));setCreating(false);pending.current=null};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
  useEffect(()=>{if(!invite)return;const entry=saved.find(s=>s.credential.event===invite);if(entry){clearInvite();void run(()=>refresh(entry,false))}},[invite]);
  function start(t:'Overview'|'Split'){pending.current=null;setStartTab(t);setCreating(true);setActive('');setMessage('')}
  async function submit(){const display=name.trim();if(!display)return;await run(async()=>{const credential=pending.current??{event:invite||token(),participant:token()};pending.current=credential;const data=await api(invite?'join':'create',credential,{display_name:display,name:'New Meal — '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});const entry={credential,data};remember(entry);localStorage.setItem(NAME,display);pending.current=null;setCreating(false);clearInvite();open(entry,invite?'Overview':startTab)})}
@@ -99,7 +132,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  function refreshApp(){
   if(saving)return;
   if(!navigator.onLine){setMessage('Reconnect to refresh Forkcast.');return}
-  if((current||creating||invite)&&!confirm('Reload Forkcast? Saved meals stay on this device. Unsaved changes will be discarded.'))return;
+  if((current||creating||invite||joining)&&!confirm('Reload Forkcast? Saved meals stay on this device. Unsaved changes will be discarded.'))return;
   const url=new URL(location.href);
   url.searchParams.set('refresh',Date.now().toString());
   location.replace(url.href);
@@ -107,10 +140,14 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v0.4.1</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
  <div className="banner">Shared meals · Vote on dates, rank restaurants or set details on Overview.</div>
  {saving&&current&&tab==='Places'?<p role="status" className="panel places-status">Saving or refreshing…</p>:message&&<p role="status" className={current&&tab==="Places"?"panel places-status":"panel"}>{message}</p>}
- {invite||creating?<section className="panel"><h1>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
+ {joining?<JoinByLink onCancel={()=>setJoining(false)} onJoin={event=>{
+   pending.current=null;
+   setJoining(false);
+   setInvite(event);
+ }}/> :invite||creating?<section className="panel"><h1>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label>{current.data.date&&<button type="button" className="textbutton" disabled={saving} onClick={()=>void save('')}>Unconfirm date</button>}<label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value})}/></label><button className="primary" disabled={saving}>Save details</button></form></section>{!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><button className="primary" disabled={saving} onClick={()=>void share()}>Share meal</button><details className="manage-places"><summary>Invitation link</summary><input readOnly aria-label="Invitation link" value={inviteUrl(current.credential.event)} onFocus={e=>e.target.select()}/><p className="muted">Anyone with this link can join. Only share with your group.</p></details></>:tab==='Places'&&current.data.places?<Places key={current.data.id} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={place=>void save(undefined,place)}/>:tab==='Dates'&&current.data.options?<DateCards key={current.data.id+refreshCount} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:<section className="panel"><h2>{tab==='Places'?'Restaurant ranking':tab==='Dates'?'Date polling unavailable':'Split a check'}</h2><p>{tab==='Split'?'Receipt scanning and allocations are planned for a later release.': 'Collaborative voting is planned for the next release. You can already confirm the meal details on Overview.'}</p><button className="secondary" onClick={()=>setTab('Overview')}>Back to overview</button></section>}
  <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()} · Everyone has equal permissions.</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button></>:<>
- <section className="hero"><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}<button className="secondary" disabled={saving} onClick={onLocal}>Local meals & example tools</button></>}
+ <section className="hero"><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}<button className="secondary" disabled={saving} onClick={onLocal}>Local meals & example tools</button></>}
  <footer>Forkcast · A little easier together.</footer></main>
 }

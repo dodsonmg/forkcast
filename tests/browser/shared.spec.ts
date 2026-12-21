@@ -183,3 +183,39 @@ test('app refresh bypasses the cached document and retains local identity',async
  await page.getByRole('button',{name:'Close and delete meal'}).click();
  await expect(page.getByText('Meal closed for everyone.')).toBeVisible();
 });
+
+test('pasted invitations join once and reopen in the same app',async({browser,baseURL,page})=>{
+ const guest=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await page.goto(baseURL!);
+  await page.getByRole('button',{name:/Create meal/}).click();
+  await page.getByLabel('Your name').fill('Host');
+  await page.getByRole('button',{name:'Create meal'}).click();
+  await page.getByText('Invitation link',{exact:true}).click();
+  const link=await page.getByLabel('Invitation link').inputValue();
+  const openForm=()=>guest.getByRole('button',{name:'Join a meal'}).click();
+  const paste=async(value:string)=>{
+   await guest.getByLabel('Invitation link').fill(value);
+   await guest.getByRole('button',{name:'Continue'}).click();
+  };
+  await guest.goto(baseURL!);
+  await openForm();
+  await paste('https://example.org/other');
+  await expect(guest.getByRole('alert')).toBeVisible();
+  await guest.getByRole('button',{name:'Cancel'}).click();
+  await openForm();
+  await paste(link);
+  await guest.getByLabel('Your name').fill('Guest');
+  await guest.getByRole('button',{name:'Join meal'}).click();
+  await expect(guest.getByText('Guest (you)')).toBeVisible();
+  expect(new URL(guest.url()).hash).toBe('');
+  await guest.reload();
+  await openForm();
+  await paste(link);
+  await expect(guest.getByText('Guest (you)')).toBeVisible();
+  await expect(guest.getByText('Participants · 2')).toBeVisible();
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Close and delete meal'}).click();
+  await expect(page.getByText('Meal closed for everyone.')).toBeVisible();
+ }finally{await guest.close()}
+});

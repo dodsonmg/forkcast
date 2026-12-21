@@ -35,3 +35,5 @@ On two phones try a suggestion from each device, opposite first choices, moving 
 
 Production migration 20261221021327 (places) and meal function v3 use the SQL and API tested in [run #51](https://github.com/dodsonmg/forkcast/actions/runs/50710876621). A ten-request hosted test confirmed two participants could suggest, rank, retrieve, confirm and remove options. The synthetic meal was closed.
 The [post-migration health check](https://github.com/dodsonmg/forkcast/actions/runs/50712812337) passed.
+
+For iOS acceptance, copy a link from Messages and paste it into Join a meal in the standalone Home Screen app. Join, relaunch and paste again. Verify the participant count stays unchanged. Test a malformed link and Cancel.

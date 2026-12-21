@@ -35,3 +35,5 @@ Suggest a restaurant, then tap **＋ Rank** on as many choices as you like. Use 
 
 ## v0.4.1
 Dates and Places share a green results panel. Dates counts each voter once across all dates and shows every tied leader. A confirmed date stays separate from the poll result.
+
+On iPhone, long-press the invitation in Messages and choose Copy. Open Forkcast from the Home Screen, tap **Join a meal**, paste and continue. A saved meal reopens automatically. Otherwise enter your display name. Browser and Home Screen storage may be separate. Joining again in a different installation creates a separate participant and does not transfer votes.
