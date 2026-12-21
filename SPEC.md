@@ -2,7 +2,7 @@
 Working specification • receipt planning revision
 
 ## 1. Purpose and scope
-Build a mobile-first, account-free web app for small groups planning meals and splitting checks. Each meal is an independent temporary event accessible by a cryptographically random share URL. Three tools—Dates, Places, Split—are independent, not sequential. A device-local Home lists joined events. No email invitations, contacts, payments, permanent profiles, or real-time collaboration requirement.
+Build a mobile-first web app for the owner and invited friends with account-free participation in small groups planning meals and splitting checks. Each meal is an independent temporary event accessible by a cryptographically random share URL. Three tools—Dates, Places, Split—are independent, not sequential. A device-local Home lists joined events. No email invitations, contacts, payments, permanent profiles, or real-time collaboration requirement.
 
 ## 2. User journeys
 - Create Meal: one tap creates an event with editable default name (“New Meal — [date]”), opens meal overview.
@@ -12,7 +12,7 @@ Build a mobile-first, account-free web app for small groups planning meals and s
 - Overview: show confirmed date, restaurant, current results; rename, share (copy URL), access Dates/Places/Split, return Home, close/delete event.
 - Dates: any participant can add date-only options, choose Yes/Maybe/No per option, edit vote; autosave with saving/error feedback; see counts and expandable voter names; highlight highest Yes count, Maybe as tiebreak; anyone can manually confirm a date. Manual date entry skips polling.
 - Places: any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; up/down arrows reorder ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
-- Split: one person photographs/uploads receipt; browser OCR (Tesseract.js), deterministic parser, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. On confirmation upload only corrected structured receipt to backend; original photo is not shared or retained server-side. Other participants see clean item selection interface, not photo. Participants record quantities consumed or mark shared items; shared line costs divided equally among sharers; show provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
+- Split: one person photographs/uploads receipt; authorized owner-funded receipt recognition or manual entry, deterministic financial validation, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. Only confirmed structured receipt data is published to the meal. For hosted recognition, disclose the provider and obtain consent before transmitting the image through the protected backend. Other participants see clean item selection interface, not photo. Participants record quantities consumed or mark shared items; shared line costs divided equally among sharers; show provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
 
 ## 3. Financial and receipt rules
 - Treat repeated identical products as one line with quantity, avoiding competing claims to distinct units.
@@ -34,7 +34,7 @@ Build a mobile-first, account-free web app for small groups planning meals and s
 - Polling/refetch on opening, saving or manual refresh; no persistent realtime subscription required. Concurrent edits must not silently overwrite unrelated data; use per-participant writes for votes and allocations and version checks for shared receipt edits.
 - Explicit Close/Delete prompts for confirmation and immediately deletes event and related server data.
 - Automatic expiry: 30 days after scheduled meal date if set, otherwise 30 days after creation. Ensure changing/clearing date recalculates expiry; define safe handling of dates in past and long-term future. Scheduled cleanup job required.
-- Apply basic input validation, size limits, upload restrictions and rate limiting; avoid exposing backend admin secrets in browser. Receipt images stay client-side in V1.
+- Apply basic input validation, size limits, upload restrictions and rate limiting; avoid exposing backend admin secrets in browser. Keep images local unless the scanner explicitly chooses authorized hosted recognition. Follow the access, retention and budget requirements in [the receipt plan](RECEIPTS.md).
 
 ## 5. Suggested data entities
 Event(id, access_token_hash, name, confirmed_date?, confirmed_restaurant?, created_at, expires_at, deleted_at?)
@@ -78,7 +78,7 @@ Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/
 - Collaborative receipt photo sharing, corrections by multiple people and conflict-safe shared editing.
 - Payer tracking, reimbursements and Venmo/payment links.
 - Organizer-only administrative permissions.
-- Vision-LLM receipt extraction as an optional substitute for local OCR.
+- Public paid scanning, user-supplied provider keys and multi-tenant billing.
 - Cross-device identity recovery and personal Home sync.
 - Restaurant search/maps integration.
 

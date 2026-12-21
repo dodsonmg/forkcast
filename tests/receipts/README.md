@@ -32,3 +32,17 @@ Real photos were selected for relevant line items, repeated units, discounts, li
 The 15 cord-* JPEGs and associated reference labels are adapted from [CORD v2, NAVER CLOVA / Clova AI](https://huggingface.co/datasets/naver-clova-ix/cord-v2/tree/7f0115a4b758a71d6473b8d085751692da2fef98), test split, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [original project and citation](https://github.com/clovaai/cord). Each ID suffix is the zero-based test row. Images were cropped around food and total rows, resized to at most 1200 pixels wide and re-encoded. Selected labels come from gt_parse menu names, prices and total_price. Preserve attribution with copies.
 
 The five usd-* PNGs are original synthetic Forkcast test cases rendered from controlled text. No real customer, card or venue details are used. The fixtures are outside the app's public directory and excluded from the production bundle.
+
+## RapidOCR comparison
+
+Choose Recognition engine in the dashboard. Both engines use the same source images and score.cjs. Review decisions belong to the image across engines. RapidOCR found 122/149 reference values including 9/15 totals on the real crops, and 49/50 including all five totals on the synthetic set. The first three real crops scored 5/7, 6/13 and 5/5 versus 1/7, 5/13 and 1/5 for Tesseract. Some lines are reordered, so the match count overstates usable item extraction.
+
+Reproduce in an isolated Python 3.12 environment from this directory.
+
+```sh
+python -m pip install rapidocr-onnxruntime==1.4.4 onnxruntime==1.32.0 opencv-python==5.1.0.95
+python rapid.py > rapid.candidate.json
+diff -u rapid.json rapid.candidate.json
+```
+
+Inspect changes before replacing rapid.json. Run npm run dashboard to regenerate. This optional CPU benchmark uses bundled models. It does not demonstrate iPhone compatibility. CI recomputes the Tesseract baseline and verifies frozen RapidOCR input hashes without installing Python or making paid API calls.

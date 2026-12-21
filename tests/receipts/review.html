@@ -32,6 +32,9 @@ footer{margin-top:16px}a{color:#226249}details{margin-top:10px}summary{cursor:po
 <header><div class="logo">Forkcast<span> ✦</span></div><div class="actions"><a href="./index.html" download="Forkcast-receipts.html" style="font-size:13px">Offline copy</a><button id="load">Import review</button><input type="file" accept=".json" hidden id="file"><button class="primary" id="export">Export review ↓</button></div></header>
 <h1>Receipt review</h1>
 <p class="muted">Which checks look like yours? Compare the photo with the raw scan, then mark each sample for the regression set.</p>
+<div class="actions" style="margin-top:14px"><label for="engine">Recognition engine</label>
+<select id="engine"><option value="rapid">RapidOCR · CPU</option><option value="base">Tesseract.js · original</option></select>
+<small id="comparison"></small></div>
 <div class="stats" id="stats"></div>
 <div class="layout"><aside><select id="filter" aria-label="Filter receipts"><option value="all">All receipts</option><option value="real">Real photos</option><option value="usd">US synthetic</option><option value="miss">Total missed</option><option value="pending">Unreviewed</option><option value="Keep">Keep</option><option value="Edge case">Edge case</option><option value="Skip">Skip</option></select><select id="mobile" aria-label="Select receipt"></select><div id="list"></div></aside>
 <article id="detail">
@@ -44,13 +47,13 @@ footer{margin-top:16px}a{color:#226249}details{margin-top:10px}summary{cursor:po
 <div class="line"><small role="status" id="saved"></small><button id="pending">Next unreviewed →</button></div></div>
 </article></div>
 <footer>15 real Indonesian receipt crops from <a href="https://huggingface.co/datasets/naver-clova-ix/cord-v2">CORD v2</a> by NAVER CLOVA / Clova AI, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cropped, resized and re-encoded. Five US dollar checks were generated for Forkcast.
-<details><summary>How to read this baseline</summary><p>Tesseract.js 6.0.1 · English · single block. A hit means the reference text occurred somewhere in the scan. Names ignore case and punctuation. Amounts require matching digits and separators, excluding currency symbols. Each occurrence counts once. This does not establish row assignment, total identification or arithmetic accuracy. Source labels may contain errors. Use notes to flag them. Review choices are stored only in this browser. Export a JSON copy to share or keep your decisions.</p></details>
+<details><summary>How to read this baseline</summary><p>RapidOCR 1.4.4 uses its default models on a CPU. Tesseract.js 6.0.1 uses English in single-block mode. Both use the same scoring rules. A hit means the reference text occurred somewhere in the scan. Names ignore case and punctuation. Amounts require matching digits and separators, excluding currency symbols. Each occurrence counts once. This does not establish row assignment, total identification or arithmetic accuracy. Source labels may contain errors. Use notes to flag them. Review choices are stored only in this browser. Export a JSON copy to share or keep your decisions.</p></details>
 </footer></main>
 <dialog id="light"><button id="close">Close ×</button><img alt="Full size receipt" id="big"></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), key='forkcast.ocr.review.1',choices=['Keep','Edge case','Skip'];
-const real=r=>r.id.startsWith('cord'),seen=r=>r.fields.Total.found;
+const real=r=>r.id.startsWith('cord'),result=r=>$('engine').value==='rapid'?r.rapid:r,seen=r=>result(r).fields.Total.found;
 let reviews={},selected=data[0],filtered=[];
 try{reviews=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
 const review=r=>reviews[r.id]||{};
@@ -82,9 +85,11 @@ function show(r){
  const i=filtered.indexOf(r);
  $('prev').disabled=i===0;$('next').disabled=i===filtered.length-1;
  $('meta').textContent=r.id+'  /  '+(real(r)?'Photograph · Indonesia':'Synthetic · USD')+'  /  '+(i+1)+' of '+filtered.length;
- $('title').textContent=r.title;$('photo').src=r.src;$('photo').alt=r.title;$('raw').textContent=r.text.trim()||'No text recognized.';
+ $('title').textContent=r.title;$('photo').src=r.src;$('photo').alt=r.title;$('raw').textContent=result(r).text.trim()||'No text recognized.';
  $('total').textContent=(seen(r)?'Total seen · ':'Total missed · ')+r.total;$('total').className='tag '+(seen(r)?'good':'miss');
- const entries=Object.entries(r.fields);$('score').textContent='Reference matches · '+entries.filter(([,v])=>v.found).length+' / '+entries.length;
+ const count=x=>Object.values(x.fields).filter(v=>v.found).length;
+ $('comparison').textContent='This check · RapidOCR '+count(r.rapid)+' vs Tesseract '+count(r)+' of '+Object.keys(r.fields).length+' matches';
+ const entries=Object.entries(result(r).fields);$('score').textContent='Reference matches · '+entries.filter(([,v])=>v.found).length+' / '+entries.length;
  $('fields').replaceChildren();
  for(const [k,v] of entries){const d=document.createElement('div');d.className='row';d.innerHTML='<small></small><span></span><b></b>';d.firstChild.textContent=k;d.children[1].textContent=v.expected;d.lastChild.className=v.found?'good':'miss';d.lastChild.textContent=v.found?'Hit':'Miss';$('fields').append(d)}
  $('fields').scrollTop=$('raw').scrollTop=0;
@@ -97,6 +102,7 @@ function show(r){
 function persist(){try{localStorage.setItem(key,JSON.stringify(reviews));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Export to keep your review'}}
 function save(patch){reviews[selected.id]={...review(selected),...patch};persist()}
 $('note').oninput=e=>save({note:e.target.value});
+$('engine').onchange=()=>{$('filter').value='all';show(selected)};
 $('filter').onchange=()=>show(selected);
 $('mobile').onchange=e=>show(data.find(r=>r.id===e.target.value));
 function step(r){show(r);$('detail').scrollIntoView({block:'start'});const pick=document.querySelector('[aria-current=true]');if(pick)$('list').scrollTop=pick.offsetTop-120}

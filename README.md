@@ -44,3 +44,5 @@ Dates and Places advance independently. Anyone can suggest options and then star
 Manual entry on Overview still skips polling. Clearing a manual choice with no options returns to suggestions. Unconfirming a date restores the original 30-day expiry, so change the date directly for older meals.
 
 See the [receipt plan](RECEIPTS.md) for upcoming Split functionality and the [OCR review dashboard](tests/receipts/README.md) for sample checks.
+
+The [review dashboard](tests/receipts/README.md#rapidocr-comparison) compares two local engines. Owner-funded recognition is planned and disabled.
