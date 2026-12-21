@@ -151,7 +151,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   url.searchParams.set('refresh',Date.now().toString());
   location.replace(url.href);
  }
- return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v0.5.0-dev</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
+ return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v0.5.0</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
  <div className="banner">Shared meals · Vote on dates, rank restaurants or set details on Overview.</div>
  {saving&&current&&tab==='Places'?<p role="status" className="panel places-status">Saving or refreshing…</p>:message&&<p role="status" className={current&&tab==="Places"?"panel places-status":"panel"}>{message}</p>}
  {joining?<JoinByLink onCancel={()=>setJoining(false)} onJoin={event=>{

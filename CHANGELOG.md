@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 - Report disabled scanning before uploading, trim photos locally and prefill clearly labeled USD charges for review.
 - Add private photo review, manual USD item entry, owner-only corrections, reconciliation and guarded scan reservations.
 - Record the 20-image GPT-4.1 mini comparison and include structured predictions in the review dashboard.

@@ -48,3 +48,5 @@ The [receipt test folder](tests/receipts/README.md) contains the review dashboar
 
 ### Receipt checks on the development branch
 Keep scan secrets unset. The browser test exercises real disabled scan preflight without transmitting an image, verifies the trimmed canvas JPEG, then replays one frozen extraction in the browser. All meal publication, conflict, isolation and deletion requests use disposable Supabase. The replay does not exercise a live authorized provider. Also test mobile image selection, trim controls, missing quantities, tax-inclusive pricing and a stale correction from a second tab before release. Never use private photos in CI.
+
+Production v0.5.0 uses migrations 20261221230758 (receipts) and 20261221230804 (scan_limits) with meal function v6. Check the participant ID under Split → Scan access before granting scans.

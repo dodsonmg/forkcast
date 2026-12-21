@@ -75,6 +75,7 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  return <div className="check"><section className="panel"><h2>Split a check</h2>
  {notice&&<p role="alert">{notice}</p>}
  {!receipt&&version===null&&<>
+ <details><summary>Scan access</summary><p>To request access, share this participant ID with the operator. It applies only to this meal on this device.</p><code style={{overflowWrap:"anywhere",userSelect:"all"}}>{actor}</code></details>
  <label>Scan receipt · camera or photo<input type="file" accept="image/*" disabled={working} onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return
   e.target.value='';trim(false);wait(true);say('');preview('')

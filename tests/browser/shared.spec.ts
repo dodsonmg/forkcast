@@ -124,6 +124,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(height).toBeLessThanOrEqual(620);
  await button(a,'Split').click();
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
+ await a.getByText("Scan access",{exact:true}).click();
+ await expect(a.locator(".check code")).toHaveText(/^[0-9a-f-]{36}$/);
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
  await button(a,"Trim photo").click();
