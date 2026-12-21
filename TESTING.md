@@ -27,3 +27,8 @@ Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation 
 Feature run [#44](https://github.com/dodsonmg/forkcast/actions/runs/50694125349) passed all layers. Supabase assigned the tested shared_dates SQL version 20261220232550. The migration filename now matches the hosted ledger. The meal function is version 2 with custom capability checks. [Hosted health](https://github.com/dodsonmg/forkcast/actions/runs/50694601887) passed after migration. A separate synthetic seven-request poll check verified creation, joining, proposing, voting, reading back the other participant's choice, confirmation and deletion.
 
 Pages publishes only the frontend after main passes CI. Check automatic smoke and the live version after promotion. For rollback, revert the frontend first, then restore the earlier function if needed. Preserve the additive tables and repair database issues with forward migrations.
+
+## v0.4 Places checks
+Use the same disposable setup as v0.3. The six-session test continues through Places with independent ballots, transfers, exhaustion, ties, removal, confirmation, offline retry and reload. API tests include duplicate, forged, foreign, stale and simultaneous ballots. SQL checks enforce isolation and cleanup.
+
+On two phones try a suggestion from each device, opposite first choices, moving a second choice up and unranking it. Refresh both and compare Results. Confirm a nonleader, unconfirm and manually enter a restaurant. Remove one suggestion and verify other choices and Dates are unchanged. Check long names, tap targets and readability in Safari.

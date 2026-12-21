@@ -5,7 +5,7 @@
 - v0.2.1: local test stack, migration archive and CI gates; verified and promoted to main. Pages deployment and hosted smoke passed in run #40.
 - v0.3: collaborative date voting with participant votes, ties and manual confirmation.
 - v0.3.1: in-app refresh, compact date voting and date unconfirmation.
-- v0.4: collaborative ranked restaurant voting.
+- v0.4: shared Places, ranked ballots and instant-runoff results implemented.
 - v0.5: receipt OCR and review.
 - v0.6: allocation and financial calculations.
 - v0.7: security, reliability and usability hardening.

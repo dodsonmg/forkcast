@@ -89,6 +89,65 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(height).toBeLessThanOrEqual(620);
  await button(a,'Split').click();
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
+ // Independent partial rankings across all six existing identities.
+ await Promise.all(pages.map(p=>button(p,'Places').click()));
+ const suggest=async(p:typeof a,name:string)=>{
+  await p.getByLabel('Suggest a restaurant').fill(name);
+  await button(p,'Add').click();
+  await expect(button(p,name+' ＋ Rank')).toBeVisible();
+ };
+ await suggest(a,'Orchard');
+ await suggest(b,'Bistro');
+ await suggest(a,'Terrace');
+ const reloadPlaces=async(p:typeof a)=>{
+  await button(p,'Refresh meal').click();
+  await expect(p.getByText('Meal refreshed.')).toBeVisible();
+  await expect(button(p,'My Ranking')).toBeVisible();
+ };
+ await Promise.all(pages.map(reloadPlaces));
+ const choose=async(p:typeof a,name:string)=>{
+  await button(p,name+' ＋ Rank').click();
+  await expect(button(p,'Unrank '+name)).toBeVisible();
+ };
+ await Promise.all(pages.map((p,i)=>choose(p,i<3?'Orchard':i<5?'Bistro':'Terrace')));
+ const last=pages[5];
+ await choose(last,'Bistro');
+ await button(last,'Move Bistro up').click();
+ await expect(last.getByText('1. Bistro',{exact:true})).toBeVisible();
+ await button(last,'Move Bistro down').click();
+ await expect(last.getByText('2. Bistro',{exact:true})).toBeVisible();
+ await reloadPlaces(a);
+ await button(a,'Results').click();
+ await expect(a.getByText('Tie · Bistro / Orchard')).toBeVisible();
+ await expect(a.getByText('Round 2')).toBeVisible();
+ await contexts[5].setOffline(true);
+ await button(last,'Unrank Bistro').click();
+ await expect(last.getByText('Connection or local storage error. Please retry.')).toBeVisible();
+ await expect(button(last,'Unrank Bistro')).toBeVisible();
+ await contexts[5].setOffline(false);
+ await button(last,'Unrank Bistro').click();
+ await expect(button(last,'Bistro ＋ Rank')).toBeVisible();
+ await reloadPlaces(a);
+ await expect(a.getByText('Leading · Orchard',{exact:true})).toBeVisible();
+ await expect(a.getByText(/5 active · 1 exhausted/)).toBeVisible();
+ await button(a,'Bistro Confirm').click();
+ await expect(button(a,'Bistro Unconfirm')).toBeVisible();
+ await b.reload();
+ await b.getByRole('button',{name:/Shared test/}).click();
+ await expect(b.getByLabel('Confirmed restaurant')).toHaveValue('Bistro');
+ await expect(b.getByLabel('Confirmed date')).toHaveValue('');
+ await button(b,'Places').click();
+ await expect(button(b,'Unrank Orchard')).toBeVisible();
+ await button(b,'Bistro Unconfirm').click();
+ await expect(button(b,'Bistro Confirm')).toBeVisible();
+ await b.getByText('Manage suggestions').click();
+ b.once('dialog',d=>d.accept());
+ await button(b,'Remove Orchard').click();
+ await expect(b.getByText('Suggestion removed.')).toBeVisible();
+ await expect(button(b,'Unrank Orchard')).toHaveCount(0);
+ await reloadPlaces(a);
+ await expect(a.getByText('Leading · Bistro',{exact:true})).toBeVisible();
+ expect(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  b.once('dialog',d=>d.accept());await b.getByRole('button',{name:'Close and delete meal'}).click();await expect(b.getByText('Meal closed for everyone.')).toBeVisible();
  await a.getByRole('button',{name:'Refresh meal'}).click();await expect(a.getByText('This meal has been closed or expired.')).toBeVisible();
  }finally{await Promise.all(contexts.map(c=>c.close()))}

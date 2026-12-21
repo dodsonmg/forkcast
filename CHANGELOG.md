@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+- Add restaurant suggestions, autosaved partial rankings, instant-runoff rounds and ties.
+- Allow restaurant confirmation independently of voting and date selection.
+
 - Compact shared date cards, constrain mobile date inputs and allow unconfirming without losing votes.
 ## 0.3.1
 - Add Refresh app to request a fresh copy of Forkcast while retaining saved meals and participant identities.

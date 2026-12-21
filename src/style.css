@@ -21,3 +21,16 @@
 @media(max-width:360px){.poll-head button{font-size:12px;padding:3px}.poll-head h3{font-size:13px}}
 .app-version{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px}
 .app-version button{font-size:14px;padding:6px 9px;white-space:nowrap}
+
+.places,.place-summary{overflow-wrap:anywhere}
+.places .tally{background:#e5ebdd;border-color:#cbd8c3}
+.tally small{display:block;margin-top:4px}
+.round{font-size:14px;border-top:1px solid #b9c9b2;margin-top:12px;padding-top:10px}
+.count,.suggest,.preference{display:flex;align-items:center;gap:6px}
+.count{justify-content:space-between;padding-top:4px}
+.suggest input{margin:0;flex:1}
+.suggest{margin-top:6px}
+.preference{padding:5px 5px 5px 10px;background:white;border:1px solid #e0e0d7;margin:6px 0;border-radius:12px}
+.preference span{flex:1;min-width:0;font-weight:600}
+.preference button{width:44px;padding:0;font-size:20px}
+.places-status{position:sticky;top:6px;z-index:2;box-shadow:0 3px 10px #234c391a}
