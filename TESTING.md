@@ -1,6 +1,6 @@
 # Testing Forkcast
 
-Routine CI must use disposable local Supabase; no linked project or production credentials. Migrations through 20261220232550 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
+Routine CI must use disposable local Supabase; no linked project or production credentials. Migrations through 20261221021327 are applied on production. Browser tests use isolated storage contexts and the actual local Edge Function, not mocked responses.
 
 ## Local setup
 Install Docker, Supabase CLI, Node 22, and PostgreSQL client. Run `npm install`, `npm test`, `npm run build` and `supabase start`. The CLI starts the Edge runtime automatically. Run psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f tests/database.sql; npm run test:api; npx playwright install chromium; npm run test:e2e. Run supabase stop afterward. Local database password is the standard disposable CLI default.
@@ -32,3 +32,6 @@ Pages publishes only the frontend after main passes CI. Check automatic smoke an
 Use the same disposable setup as v0.3. The six-session test continues through Places with independent ballots, transfers, exhaustion, ties, removal, confirmation, offline retry and reload. API tests include duplicate, forged, foreign, stale and simultaneous ballots. SQL checks enforce isolation and cleanup.
 
 On two phones try a suggestion from each device, opposite first choices, moving a second choice up and unranking it. Refresh both and compare Results. Confirm a nonleader, unconfirm and manually enter a restaurant. Remove one suggestion and verify other choices and Dates are unchanged. Check long names, tap targets and readability in Safari.
+
+Production migration 20261221021327 (places) and meal function v3 use the SQL and API tested in [run #51](https://github.com/dodsonmg/forkcast/actions/runs/50710876621). A ten-request hosted test confirmed two participants could suggest, rank, retrieve, confirm and remove options. The synthetic meal was closed.
+The [post-migration health check](https://github.com/dodsonmg/forkcast/actions/runs/50712812337) passed.
