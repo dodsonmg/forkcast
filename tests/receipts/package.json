@@ -1,0 +1,13 @@
+{
+  "name": "forkcast-receipt-review",
+  "private": true,
+  "scripts": {
+    "test": "node check.cjs",
+    "baseline": "node check.cjs --record",
+    "dashboard": "node build.cjs"
+  },
+  "dependencies": {
+    "tesseract.js": "6.0.1",
+    "@tesseract.js-data/eng": "1.0.0"
+  }
+}

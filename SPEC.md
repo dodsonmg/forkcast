@@ -1,5 +1,5 @@
 # Meal Planner Web App — Codex Implementation Specification
-Version: Draft 0.1 | 20 December 2026
+Working specification • receipt planning revision
 
 ## 1. Purpose and scope
 Build a mobile-first, account-free web app for small groups planning meals and splitting checks. Each meal is an independent temporary event accessible by a cryptographically random share URL. Three tools—Dates, Places, Split—are independent, not sequential. A device-local Home lists joined events. No email invitations, contacts, payments, permanent profiles, or real-time collaboration requirement.
@@ -21,7 +21,10 @@ Build a mobile-first, account-free web app for small groups planning meals and s
 - Tip entry accepts fixed amount or percentage of pretax subtotal; tax and tip allocated in proportion to each participant's item subtotal.
 - Use integer cents for monetary calculations and deterministic remainder allocation so participant totals sum exactly to bill total.
 - Flag under/overallocated quantities, missing participants, receipt/subtotal mismatches. Mark totals provisional until reconciled.
-- Define how discounts, service fees, and tax-inclusive receipts are handled during implementation review; do not silently guess.
+- Apply item discounts to their items, then distribute check-wide discounts proportionally. Allocate tax and tip by discounted pretax share. Keep service charges distinct. Ask the scanner to classify ambiguous charges, discounts, gratuity and tax-inclusive pricing before confirmation. Never count included charges twice.
+- A participant may claim for a household. Allow a single unit of a multi-quantity line to be shared equally while other units are claimed individually. Count each shared unit once. Keep provisional amounts visible until all discrepancies resolve.
+- The scanner reviews the private draft and publishes only confirmed structured fields. Allow later corrections with version checks, warn before affecting claims, retain unaffected claims by stable line ID and flag incompatible claims for review.
+- Split entry prioritizes Scan receipt (camera or existing image). Enter items manually opens the same editor. Split evenly is a secondary shortcut using the total including tax, additional tip and headcount. Apply deterministic penny rounding. No receipt required.
 
 ## 4. Persistence and security
 - Backend: Supabase or Firebase (final choice at implementation kickoff); backend owns event data and enforces access checks.
@@ -42,7 +45,7 @@ RestaurantOption(id, event_id, name)
 RestaurantRanking(event_id, participant_id, ordered_option_ids)
 Receipt(id, event_id, version, subtotal_cents, tax_cents, included_gratuity_cents, other_fee_cents, additional_tip_cents, status)
 ReceiptLine(id, receipt_id, description, quantity, line_total_cents)
-Allocation(receipt_line_id, participant_id, quantity_or_shared_flag)
+Allocation(receipt_line_id, participant_id, quantity, shared_unit_id?)
 Exact schema to be finalized with database choice and reconciliation rules.
 
 ## 6. Voting definitions
@@ -80,4 +83,4 @@ Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/
 - Restaurant search/maps integration.
 
 ## 10. Build guidance
-Deliver in small, reviewable increments: (1) shell and mock-data UI, (2) event/link/participant persistence, (3) date poll, (4) restaurant ranking and tabulation, (5) receipt OCR/review, (6) allocation/calculation, (7) cleanup/security/hardening. Include tests with each increment. Do not start implementation until this specification and open financial edge cases are reviewed.
+Deliver in small, reviewable increments: (1) shell and mock-data UI, (2) event/link/participant persistence, (3) date poll, (4) restaurant ranking and tabulation, (5) receipt OCR/review, (6) allocation/calculation, (7) cleanup/security/hardening. Include tests with each increment. See [the receipt implementation plan](RECEIPTS.md) for sequencing and acceptance tests.

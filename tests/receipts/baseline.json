@@ -1,0 +1,938 @@
+{
+  "cord-006": {
+    "image": "9ac322ca271ac5f62e215b5bbcc0a97bdd2ca0b499159323d23f7bc78c36bd9f",
+    "reference": "5ae96d590388a3542501b6a9a605684b16b4fc95bfc6bfc31e954bc65c8f3b41",
+    "text": "my — ae\n2 2HOCO CUS 'ARD PASTRY 24\n1 IEDBEAN BI’EAD 7\nTOTAL 46,000\na a0 BN NNN\n",
+    "fields": {
+      "Total": {
+        "expected": "46,000",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "EGG TART",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "13,000",
+        "found": false
+      },
+      "Item 2": {
+        "expected": "CHOCO CUS ARD PASTRY",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "24,000",
+        "found": false
+      },
+      "Item 3": {
+        "expected": "REDBEAN BREAD",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "9,000",
+        "found": false
+      }
+    }
+  },
+  "cord-014": {
+    "image": "0fecac774baf956f6771df61e7f7963784f8a5082b57730c2b77a165b345e726",
+    "reference": "77e138a09dad6800eadfb1780970fb19164e85bec7f86ad42ee133cfe863fb15",
+    "text": "Tred Roger =\ngs 1 RedVelvel Cheese Slo 38,000 “\nSR 1 Chicken Raked Rice 55,000 1 ;\n\nGEN\" 1 Fish nn Chips 45,000 Eo\n- 1 Hushiroom Soup 345,000 Ee\n1 Chanonile 25,000 is\n1 Iced Tea 20,000 bl\nSUBTOTAL 238,000 p\nService ; 17,850\nFB1 . 25,585 4\nTOTAL 281,433 §\n",
+    "fields": {
+      "Total": {
+        "expected": "281,435",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "RedVelvet Cheese Slc",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "38,000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Chicken Baked Rice",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "55,000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Fish n Chips",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "65,000",
+        "found": false
+      },
+      "Item 4": {
+        "expected": "Mushroom Soup",
+        "found": false
+      },
+      "Price 4": {
+        "expected": "35,000",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "Chamomile",
+        "found": false
+      },
+      "Price 5": {
+        "expected": "25,000",
+        "found": true
+      },
+      "Item 6": {
+        "expected": "Iced Tea",
+        "found": true
+      },
+      "Price 6": {
+        "expected": "20,000",
+        "found": true
+      }
+    }
+  },
+  "cord-015": {
+    "image": "ea90c511addf51bfa94d60edb0af3307b65bd8e9946babac4f6e07fc3856f3c5",
+    "reference": "4326ffa5c468de946416ce4b9b2c1f84ec5387e5dd1cce2b8a1dfab391d0922a",
+    "text": "ER\n1 Carame] Small 38.000\now BI\n",
+    "fields": {
+      "Total": {
+        "expected": "63.000",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "Lemon Tea (L)",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "25.000",
+        "found": false
+      },
+      "Item 2": {
+        "expected": "Caramel Small",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "38.000",
+        "found": true
+      }
+    }
+  },
+  "cord-017": {
+    "image": "8170be14471c2c6a3dd340bc5f5a41c6d3f467f1eb22cbfe6e6b4737653049ce",
+    "reference": "3177befcf01f772d73b3a52de2c95fd2aafef92ecf400a8088f30309145bd468",
+    "text": "Goblin's Mace 1 25,000\n\nMozarella Hot ~~ 2 38,000\n\nDog\n\nChill Pepper 1 14000\n\nCroquette\n\nCheese 1 14,000\n\nCroquette\n\nPlastik Amook 1 0\nPlastik Puth 1 0\nTake Away :\n\nSubtotal 91,000\nDiscount ©\nTOTAL Rp. 91,000\nDebit 91,000\n",
+    "fields": {
+      "Total": {
+        "expected": "Rp. 91,000",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "Goblin's Mace",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "25,000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Mozarella Hot Dog",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "38,000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Chili Pepper Croquette",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "14,000",
+        "found": true
+      },
+      "Item 4": {
+        "expected": "Cheese Croquette",
+        "found": false
+      },
+      "Price 4": {
+        "expected": "14,000",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "Plastik Amook",
+        "found": true
+      },
+      "Price 5": {
+        "expected": "0",
+        "found": true
+      },
+      "Item 6": {
+        "expected": "Plastik Putih Take Away",
+        "found": false
+      },
+      "Price 6": {
+        "expected": "0",
+        "found": true
+      }
+    }
+  },
+  "cord-020": {
+    "image": "77a6c6037d491b972e45145a134f37ff6f519d790d3cb91290e74fda9102876d",
+    "reference": "5e9a1dcf32ccc6d01e758fe892b0ba9671515b18cbf8209bc4e576bc3bfa2057",
+    "text": "",
+    "fields": {
+      "Total": {
+        "expected": "377,859",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "cashew nuts chkn",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "64,500",
+        "found": false
+      },
+      "Item 2": {
+        "expected": "garlic pepper beef",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "79,500",
+        "found": false
+      },
+      "Item 3": {
+        "expected": "red curry beef",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "69,500",
+        "found": false
+      },
+      "Item 4": {
+        "expected": "phad thai",
+        "found": false
+      },
+      "Price 4": {
+        "expected": "64,500",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "steamed rice",
+        "found": false
+      },
+      "Price 5": {
+        "expected": "47,600",
+        "found": false
+      }
+    }
+  },
+  "cord-022": {
+    "image": "57091cde17b35fba243050a12aa757eef0edd143edd6a00554a65c9611f0702e",
+    "reference": "0518f97d63059fa9563f776df40ae2ed9a049874a4704fb461e9959a813a2a4a",
+    "text": ": \"2 [HD] SOFT STEMMED CHEESEC 20,000 n\n2 [MD] SOFT STEAMED CHOCCCA 20,000\nTOTAL 40,000\nNACL ANG AOA\n",
+    "fields": {
+      "Total": {
+        "expected": "40,000",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "[MD] SOFT STEAMED CHEESEC",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "20,000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "[MD] SOFT STEAMED CHOCOCA",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "20,000",
+        "found": true
+      }
+    }
+  },
+  "cord-029": {
+    "image": "9b1902c90fcb42840051b8333a87c9d7b0d06cf4c1cf53861f7ee3ace9f7d66c",
+    "reference": "6779c1af93da0d7bad2d5c15ecd78ee9b6d2b65fabc253a883430a40885e37db",
+    "text": "COLD OCHA at 10.848\nBCA FROMO ak 54,455\n-ABURA UDON SPICY al 0\n-KAKE UDON 1 0\nSKEWERED SHUMAIL al AL rd\nSKEWERED TOFU ROLL al 12,72%\n=BI TEMPURA ab 13,636\nE UDON (KIDS) af 28,182\n© 145,\n",
+    "fields": {
+      "Total": {
+        "expected": "145,900",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "COLD OCHA",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "10,909",
+        "found": false
+      },
+      "Item 2": {
+        "expected": "BCA PROMO",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "54,455",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "SKEWERED SHUMAI",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "12,727",
+        "found": false
+      },
+      "Item 4": {
+        "expected": "SKEWERED TOFU ROLL",
+        "found": true
+      },
+      "Price 4": {
+        "expected": "12,727",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "EBI TEMPURA",
+        "found": false
+      },
+      "Price 5": {
+        "expected": "13,636",
+        "found": true
+      },
+      "Item 6": {
+        "expected": "KITSUNE UDON (KIDS)",
+        "found": false
+      },
+      "Price 6": {
+        "expected": "28,182",
+        "found": true
+      }
+    }
+  },
+  "cord-031": {
+    "image": "2262ccfad03d2106f4f90be7386884fc7b38d791bc8370bc869d4cc48866c308",
+    "reference": "1cc76e8852dca8fdfe3b299784c0751e9ba21459dd596ebce06d2f9ad12be618",
+    "text": "1 SALMON PESTO 85,500\n1 SALMON PESTO 85,500\nDisc -100%(ITMOB) -85,500\nSUBTTL 85,500\nSVC CHG 6% 10,260\nPB1 10% 18,126\nTOTAL 113,886\n",
+    "fields": {
+      "Total": {
+        "expected": "113,886",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "SALMON PESTO",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "85,500",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "SALMON PESTO",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "85,500",
+        "found": true
+      }
+    }
+  },
+  "cord-033": {
+    "image": "b802c05ff2557d0a0d91f4c4176000853da8196cd343d1636763431943dfe762",
+    "reference": "6706489bd5e8eae88cfe218aa98125b1a7777d914ed7c2a1863c28b08f3bc46a",
+    "text": "1 GRILLED BABY POTATO (R 50,500\n\n1 HOT TUNA 67,000\n\n1 HOT 67,000\n\nDisc ~100%(1TM0B) -67,000\n\noo BIE 117,500\nbi . 11,070\n",
+    "fields": {
+      "Total": {
+        "expected": "148,127",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "GRILLED BABY POTATO (R",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "50,500",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "HOT TUNA",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "67,000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "HOT TUNA",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "67,000",
+        "found": true
+      }
+    }
+  },
+  "cord-035": {
+    "image": "3bf11497fd93b501f597bbd11c9ddfe6acf0b082b1d812014f7cafc4d1161c10",
+    "reference": "0a7e04d45b7b3ac35500c31d3a95b527a66e97622d2ea4da2502deb37b896fc0",
+    "text": "2 TWIST DONUT 18,000\n1 BANANA DONUT 11,000\n1 CREAMCHEESE BREAD 13,000\n1 FRANKFRUT SAUSAGE ROLL 12,000\n\nTOTAL 5¢,000\nrACY 1A ONN\n",
+    "fields": {
+      "Total": {
+        "expected": "54,000",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "TWIST DONUT",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "18,000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "BANANA DONUT",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "11,000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "CREAMCHEESE BREAD",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "13,000",
+        "found": true
+      },
+      "Item 4": {
+        "expected": "FRANKFRUT SAUSAGE ROLL",
+        "found": true
+      },
+      "Price 4": {
+        "expected": "12,000",
+        "found": true
+      }
+    }
+  },
+  "cord-038": {
+    "image": "21b73d10cc6ae6355026db9e421f1aa5c50104b2f3b282785dca339c75c81753",
+    "reference": "20cf9d905cda510f50c8661d79bd2924a409367dfe8392bfe148f6ec3d470198",
+    "text": "L Ur FISH Filet Qarnic Hi }\n§ \\ for Hix i { 1%\n",
+    "fields": {
+      "Total": {
+        "expected": "664,329",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "XLB Org Pork 10x",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "78,000",
+        "found": false
+      },
+      "Item 2": {
+        "expected": "Sicito Babi",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "65,000",
+        "found": false
+      },
+      "Item 3": {
+        "expected": "Hotplate Tahu",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "58,000",
+        "found": false
+      },
+      "Item 4": {
+        "expected": "DF Fish Fillet Garlc",
+        "found": false
+      },
+      "Price 4": {
+        "expected": "108,000",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "LM Pork Belly",
+        "found": false
+      },
+      "Price 5": {
+        "expected": "88,000",
+        "found": false
+      },
+      "Item 6": {
+        "expected": "Siew Mai",
+        "found": false
+      },
+      "Price 6": {
+        "expected": "38,800",
+        "found": false
+      },
+      "Item 7": {
+        "expected": "Kwan Yin Cup",
+        "found": false
+      },
+      "Price 7": {
+        "expected": "50,000",
+        "found": false
+      },
+      "Item 8": {
+        "expected": "Herbal Jelly",
+        "found": false
+      },
+      "Price 8": {
+        "expected": "38,000",
+        "found": false
+      },
+      "Item 9": {
+        "expected": "Onde-Onde",
+        "found": false
+      },
+      "Price 9": {
+        "expected": "38,000",
+        "found": false
+      }
+    }
+  },
+  "cord-041": {
+    "image": "476c28fe0acabadb85afc5f74851f5c74e5d2cd937fa831a76b1e2b28a12e4f2",
+    "reference": "a1fe81d8c2e2277e3dfcf399571d564fc4cc7e39e42b498c3c1d80c7f405b7dd",
+    "text": "Chicken Maryland 47613.00\nCappucino (Hot/Iced) 3030390\nNaga Lychee Juice 34632.\nCafe Latte 30303.60\nHot Chocolate Marshmallo 30303.00\nChicken Cesar Salad 43790.00\nMineral Water 1298700\nMineral Water 12987.\nLychee/Peach/Lenon/Mango 2474.00\nChicken Maryland 47619.00\nSubtotal 316017.00\nService Charge 5% + 45982 .08\nToT 365000.00\n",
+    "fields": {
+      "Total": {
+        "expected": "365000.00",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "Chicken Maryland",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "47619.00",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Cappucino (Hot/Iced)",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "30303.00",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Naga Lychee Juice",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "34632.00",
+        "found": false
+      },
+      "Item 4": {
+        "expected": "Cafe Latte",
+        "found": true
+      },
+      "Price 4": {
+        "expected": "30303.00",
+        "found": false
+      },
+      "Item 5": {
+        "expected": "Hot Chocolate Marshmallo",
+        "found": true
+      },
+      "Price 5": {
+        "expected": "30303.00",
+        "found": false
+      },
+      "Item 6": {
+        "expected": "Chicken Cesar Salad",
+        "found": true
+      },
+      "Price 6": {
+        "expected": "43290.00",
+        "found": false
+      },
+      "Item 7": {
+        "expected": "Mineral Water",
+        "found": true
+      },
+      "Price 7": {
+        "expected": "12987.00",
+        "found": false
+      },
+      "Item 8": {
+        "expected": "Mineral Water",
+        "found": true
+      },
+      "Price 8": {
+        "expected": "12987.00",
+        "found": false
+      },
+      "Item 9": {
+        "expected": "Lychee/Peach/Lemon/Mango",
+        "found": false
+      },
+      "Price 9": {
+        "expected": "25974.00",
+        "found": false
+      },
+      "Item 10": {
+        "expected": "Chicken Maryland",
+        "found": true
+      },
+      "Price 10": {
+        "expected": "47619.00",
+        "found": false
+      }
+    }
+  },
+  "cord-045": {
+    "image": "b6a16a3cfdcaf72d634f275db17a2592d23ef789c9b4be525916042d47bddc0a",
+    "reference": "a4093f33d73fb0ed5e13d2189eea249121650d31ea3c60c5659df211cc3c37d8",
+    "text": "Ee ae =). 25.000\nL 1 Mike & Ike Original 28.000\n- 1 Mike & Berry 28.000\n\n1 Roti Keju Manis. 7.000\n» TOTAL 8, on\nERE corey\n",
+    "fields": {
+      "Total": {
+        "expected": "88,000",
+        "found": false
+      },
+      "Item 1": {
+        "expected": "Lemon Tea (L).",
+        "found": false
+      },
+      "Price 1": {
+        "expected": "25.000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Mike & Ike Original",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "28.000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Mike & Berry",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "28.000",
+        "found": true
+      },
+      "Item 4": {
+        "expected": "Roti Keju Manis.",
+        "found": true
+      },
+      "Price 4": {
+        "expected": "7.000",
+        "found": true
+      }
+    }
+  },
+  "cord-052": {
+    "image": "4c8322a8f6ae5322c362b748647b351fe21bc9d94e24589b7440f14c0fe3dddb",
+    "reference": "3275ea7a24ce71fef2d8bb44fc4b4e00e877ed13da2e641002c8bbad69df7263",
+    "text": "& ww,\nEe |! 20.000 20.000\nTHAI ICED TEA\n1 820.000 20.000\nSUB-TOTAL 40 000\nRADIOL 40.000\n",
+    "fields": {
+      "Total": {
+        "expected": "40.000",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "THAI ICED TEA",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "20.000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "THAI ICED TEA",
+        "found": false
+      },
+      "Price 2": {
+        "expected": "20.000",
+        "found": true
+      }
+    }
+  },
+  "cord-028": {
+    "image": "b412d2c4a69822f27e75bfdd646e1e67fee8b4d979294734d4626592313cb069",
+    "reference": "16a83de4fe888893dda1a8573d6f9ee9530d65e8b97e7642fa99ede8b6700461",
+    "text": "SAMGYOPSAL 2 194,000\nSUL LUNG TANG 1 75,000\nMAKOL| 1 100,000\npeanE ee 5s000n)\nService 18,450\nVAT 38,745\nDiscount 0\nTAL 426,195\n",
+    "fields": {
+      "Total": {
+        "expected": "426,195",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "SAMGYOPSAL",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "194,000",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "SUL LUNG TANG",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "75,000",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "MAKOLI",
+        "found": false
+      },
+      "Price 3": {
+        "expected": "100,000",
+        "found": true
+      }
+    }
+  },
+  "usd-01": {
+    "image": "94979749114dc136eb0b468a12cf91cfb2e7c24fbecf8ed627fb1e9a24904a35",
+    "reference": "e667dd09ccdb482e93798c14751c4d2ac8af1d8a36e3376c7dc87c10a7683a48",
+    "text": "TABLE 1 / SAMPLE CHECK\nPancakes 10.50\nCoffee 3.00\nFresh fruit 6.50\nSubtotal 20.00\nSales tax 1.60\nTOTAL $21.60\n\nThank you\n",
+    "fields": {
+      "Total": {
+        "expected": "21.60",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "Pancakes",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "10.50",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Coffee",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "3.00",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Fresh fruit",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "6.50",
+        "found": true
+      },
+      "Subtotal": {
+        "expected": "20.00",
+        "found": true
+      },
+      "Sales tax": {
+        "expected": "1.60",
+        "found": true
+      }
+    }
+  },
+  "usd-02": {
+    "image": "ad47b3a3ea2457a938ac4f218365641be9194c250bf68302ade408b934a8f0f7",
+    "reference": "1f4542ef780b118edfe44b3003887aadfaebb1d309fa547f0d4f3a16eda8df3e",
+    "text": "TABLE 2 / SAMPLE CHECK\n2 BURGERS 30.00\nFRIES 6.00\nICED TEA 4.00\nSUBTOTAL 40.00\nSALES TAX 3.20\nGRATUITY INCLUDED 7.20\nTOTAL $50.40\nThank you\n",
+    "fields": {
+      "Total": {
+        "expected": "50.40",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "2 BURGERS",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "30.00",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "FRIES",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "6.00",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "ICED TEA",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "4.00",
+        "found": true
+      },
+      "SUBTOTAL": {
+        "expected": "40.00",
+        "found": true
+      },
+      "SALES TAX": {
+        "expected": "3.20",
+        "found": true
+      },
+      "GRATUITY INCLUDED": {
+        "expected": "7.20",
+        "found": true
+      }
+    }
+  },
+  "usd-03": {
+    "image": "465aca6ec867890bb3f9dbc8ca3359824639aac455b32d9ce18abb5a71ccc3bd",
+    "reference": "fd4f987eb1b89741a40824b75c3de8d12da1687001f8d8840c08c1d038d2ea7e",
+    "text": "TABLE 3 / SAMPLE CHECK\n2 House pizza 24.00\nCaesar salad 8.00\nRoot beer 4.00\nCoupon -6.00\nSubtotal 30.00\nTax 2.40\nTOTAL $32.40\nThank you\n",
+    "fields": {
+      "Total": {
+        "expected": "32.40",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "2 House pizza",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "24.00",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Caesar salad",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "8.00",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Root beer",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "4.00",
+        "found": true
+      },
+      "Coupon": {
+        "expected": "-6.00",
+        "found": true
+      },
+      "Subtotal": {
+        "expected": "30.00",
+        "found": true
+      },
+      "Tax": {
+        "expected": "2.40",
+        "found": true
+      }
+    }
+  },
+  "usd-04": {
+    "image": "a882dcd312bff489d6f4ff90aba27d3b64d063b239e0d3125eb5af713fafa81f",
+    "reference": "22fdcf1b85910c756a2d0216973d413e02ca071b86b9e6eee0c37e757a44ab1d",
+    "text": "TABLE 4 / SAMPLE CHECK\nPork ramen 16.00\nTofu ramen 14.00\nGyoza 10.00\nSubtotal 40.00\nService charge 2.00\nTax 3.20\nTOTAL $45.20\nThank you\n",
+    "fields": {
+      "Total": {
+        "expected": "45.20",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "Pork ramen",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "16.00",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Tofu ramen",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "14.00",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Gyoza",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "10.00",
+        "found": true
+      },
+      "Subtotal": {
+        "expected": "40.00",
+        "found": true
+      },
+      "Service charge": {
+        "expected": "2.00",
+        "found": true
+      },
+      "Tax": {
+        "expected": "3.20",
+        "found": true
+      }
+    }
+  },
+  "usd-05": {
+    "image": "c9447b233193a440cd37960d07b8a6d5519744ea577f8ff3a77c543d8e330a50",
+    "reference": "874c5bb0ad41f8c324a645d8f8b8c793deda3286fa5b7f80338f19665a7028d7",
+    "text": "TABLE5 / SAMPLE CHECK\nLatte 4.75\nLatte 4.75\nTea 3.50\nAlmond croissant 5.00\nSubtotal 18.00\nTax 1.44\nTOTAL $19.44\nThank you\n",
+    "fields": {
+      "Total": {
+        "expected": "19.44",
+        "found": true
+      },
+      "Item 1": {
+        "expected": "Latte",
+        "found": true
+      },
+      "Price 1": {
+        "expected": "4.75",
+        "found": true
+      },
+      "Item 2": {
+        "expected": "Latte",
+        "found": true
+      },
+      "Price 2": {
+        "expected": "4.75",
+        "found": true
+      },
+      "Item 3": {
+        "expected": "Tea",
+        "found": true
+      },
+      "Price 3": {
+        "expected": "3.50",
+        "found": true
+      },
+      "Item 4": {
+        "expected": "Almond croissant",
+        "found": true
+      },
+      "Price 4": {
+        "expected": "5.00",
+        "found": true
+      },
+      "Subtotal": {
+        "expected": "18.00",
+        "found": true
+      },
+      "Tax": {
+        "expected": "1.44",
+        "found": true
+      }
+    }
+  }
+}

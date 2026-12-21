@@ -1,0 +1,556 @@
+[
+  {
+    "id": "cord-006",
+    "title": "Bakery • fold",
+    "file": "images/cord-006.jpg",
+    "total": "46,000",
+    "items": [
+      [
+        "EGG TART",
+        "13,000"
+      ],
+      [
+        "CHOCO CUS ARD PASTRY",
+        "24,000"
+      ],
+      [
+        "REDBEAN BREAD",
+        "9,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-014",
+    "title": "Dining • small print",
+    "file": "images/cord-014.jpg",
+    "total": "281,435",
+    "items": [
+      [
+        "RedVelvet Cheese Slc",
+        "38,000"
+      ],
+      [
+        "Chicken Baked Rice",
+        "55,000"
+      ],
+      [
+        "Fish n Chips",
+        "65,000"
+      ],
+      [
+        "Mushroom Soup",
+        "35,000"
+      ],
+      [
+        "Chamomile",
+        "25,000"
+      ],
+      [
+        "Iced Tea",
+        "20,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-015",
+    "title": "Cinema café • skew",
+    "file": "images/cord-015.jpg",
+    "total": "63.000",
+    "items": [
+      [
+        "Lemon Tea (L)",
+        "25.000"
+      ],
+      [
+        "Caramel Small",
+        "38.000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-017",
+    "title": "Hot dogs • faint",
+    "file": "images/cord-017.jpg",
+    "total": "Rp. 91,000",
+    "items": [
+      [
+        "Goblin's Mace",
+        "25,000"
+      ],
+      [
+        "Mozarella Hot Dog",
+        "38,000"
+      ],
+      [
+        "Chili Pepper Croquette",
+        "14,000"
+      ],
+      [
+        "Cheese Croquette",
+        "14,000"
+      ],
+      [
+        "Plastik Amook",
+        "0"
+      ],
+      [
+        "Plastik Putih Take Away",
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "cord-020",
+    "title": "Thai dinner • low light",
+    "file": "images/cord-020.jpg",
+    "total": "377,859",
+    "items": [
+      [
+        "cashew nuts chkn",
+        "64,500"
+      ],
+      [
+        "garlic pepper beef",
+        "79,500"
+      ],
+      [
+        "red curry beef",
+        "69,500"
+      ],
+      [
+        "phad thai",
+        "64,500"
+      ],
+      [
+        "steamed rice",
+        "47,600"
+      ]
+    ]
+  },
+  {
+    "id": "cord-022",
+    "title": "Dessert • quantities",
+    "file": "images/cord-022.jpg",
+    "total": "40,000",
+    "items": [
+      [
+        "[MD] SOFT STEAMED CHEESEC",
+        "20,000"
+      ],
+      [
+        "[MD] SOFT STEAMED CHOCOCA",
+        "20,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-029",
+    "title": "Udon • promotion",
+    "file": "images/cord-029.jpg",
+    "total": "145,900",
+    "items": [
+      [
+        "COLD OCHA",
+        "10,909"
+      ],
+      [
+        "BCA PROMO",
+        "54,455"
+      ],
+      [
+        "SKEWERED SHUMAI",
+        "12,727"
+      ],
+      [
+        "SKEWERED TOFU ROLL",
+        "12,727"
+      ],
+      [
+        "EBI TEMPURA",
+        "13,636"
+      ],
+      [
+        "KITSUNE UDON (KIDS)",
+        "28,182"
+      ]
+    ]
+  },
+  {
+    "id": "cord-031",
+    "title": "Salmon • discount",
+    "file": "images/cord-031.jpg",
+    "total": "113,886",
+    "items": [
+      [
+        "SALMON PESTO",
+        "85,500"
+      ],
+      [
+        "SALMON PESTO",
+        "85,500"
+      ]
+    ]
+  },
+  {
+    "id": "cord-033",
+    "title": "Tuna • service fee",
+    "file": "images/cord-033.jpg",
+    "total": "148,127",
+    "items": [
+      [
+        "GRILLED BABY POTATO (R",
+        "50,500"
+      ],
+      [
+        "HOT TUNA",
+        "67,000"
+      ],
+      [
+        "HOT TUNA",
+        "67,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-035",
+    "title": "Bakery • mixed items",
+    "file": "images/cord-035.jpg",
+    "total": "54,000",
+    "items": [
+      [
+        "TWIST DONUT",
+        "18,000"
+      ],
+      [
+        "BANANA DONUT",
+        "11,000"
+      ],
+      [
+        "CREAMCHEESE BREAD",
+        "13,000"
+      ],
+      [
+        "FRANKFRUT SAUSAGE ROLL",
+        "12,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-038",
+    "title": "Dim sum • long bill",
+    "file": "images/cord-038.jpg",
+    "total": "664,329",
+    "items": [
+      [
+        "XLB Org Pork 10x",
+        "78,000"
+      ],
+      [
+        "Sicito Babi",
+        "65,000"
+      ],
+      [
+        "Hotplate Tahu",
+        "58,000"
+      ],
+      [
+        "DF Fish Fillet Garlc",
+        "108,000"
+      ],
+      [
+        "LM Pork Belly",
+        "88,000"
+      ],
+      [
+        "Siew Mai",
+        "38,800"
+      ],
+      [
+        "Kwan Yin Cup",
+        "50,000"
+      ],
+      [
+        "Herbal Jelly",
+        "38,000"
+      ],
+      [
+        "Onde-Onde",
+        "38,000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-041",
+    "title": "Café • thin paper",
+    "file": "images/cord-041.jpg",
+    "total": "365000.00",
+    "items": [
+      [
+        "Chicken Maryland",
+        "47619.00"
+      ],
+      [
+        "Cappucino (Hot/Iced)",
+        "30303.00"
+      ],
+      [
+        "Naga Lychee Juice",
+        "34632.00"
+      ],
+      [
+        "Cafe Latte",
+        "30303.00"
+      ],
+      [
+        "Hot Chocolate Marshmallo",
+        "30303.00"
+      ],
+      [
+        "Chicken Cesar Salad",
+        "43290.00"
+      ],
+      [
+        "Mineral Water",
+        "12987.00"
+      ],
+      [
+        "Mineral Water",
+        "12987.00"
+      ],
+      [
+        "Lychee/Peach/Lemon/Mango",
+        "25974.00"
+      ],
+      [
+        "Chicken Maryland",
+        "47619.00"
+      ]
+    ]
+  },
+  {
+    "id": "cord-045",
+    "title": "Snacks • tilted",
+    "file": "images/cord-045.jpg",
+    "total": "88,000",
+    "items": [
+      [
+        "Lemon Tea (L).",
+        "25.000"
+      ],
+      [
+        "Mike & Ike Original",
+        "28.000"
+      ],
+      [
+        "Mike & Berry",
+        "28.000"
+      ],
+      [
+        "Roti Keju Manis.",
+        "7.000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-052",
+    "title": "Tea • repeated lines",
+    "file": "images/cord-052.jpg",
+    "total": "40.000",
+    "items": [
+      [
+        "THAI ICED TEA",
+        "20.000"
+      ],
+      [
+        "THAI ICED TEA",
+        "20.000"
+      ]
+    ]
+  },
+  {
+    "id": "cord-028",
+    "title": "Barbecue • VAT",
+    "file": "images/cord-028.jpg",
+    "total": "426,195",
+    "items": [
+      [
+        "SAMGYOPSAL",
+        "194,000"
+      ],
+      [
+        "SUL LUNG TANG",
+        "75,000"
+      ],
+      [
+        "MAKOLI",
+        "100,000"
+      ]
+    ]
+  },
+  {
+    "id": "usd-01",
+    "title": "Diner • sales tax",
+    "file": "images/usd-01.png",
+    "total": "21.60",
+    "items": [
+      [
+        "Pancakes",
+        "10.50"
+      ],
+      [
+        "Coffee",
+        "3.00"
+      ],
+      [
+        "Fresh fruit",
+        "6.50"
+      ]
+    ],
+    "charges": [
+      [
+        "Subtotal",
+        "20.00"
+      ],
+      [
+        "Sales tax",
+        "1.60"
+      ]
+    ]
+  },
+  {
+    "id": "usd-02",
+    "title": "Grill • automatic tip",
+    "file": "images/usd-02.png",
+    "total": "50.40",
+    "items": [
+      [
+        "2 BURGERS",
+        "30.00"
+      ],
+      [
+        "FRIES",
+        "6.00"
+      ],
+      [
+        "ICED TEA",
+        "4.00"
+      ]
+    ],
+    "charges": [
+      [
+        "SUBTOTAL",
+        "40.00"
+      ],
+      [
+        "SALES TAX",
+        "3.20"
+      ],
+      [
+        "GRATUITY INCLUDED",
+        "7.20"
+      ]
+    ]
+  },
+  {
+    "id": "usd-03",
+    "title": "Pizza • discount",
+    "file": "images/usd-03.png",
+    "total": "32.40",
+    "items": [
+      [
+        "2 House pizza",
+        "24.00"
+      ],
+      [
+        "Caesar salad",
+        "8.00"
+      ],
+      [
+        "Root beer",
+        "4.00"
+      ]
+    ],
+    "charges": [
+      [
+        "Coupon",
+        "-6.00"
+      ],
+      [
+        "Subtotal",
+        "30.00"
+      ],
+      [
+        "Tax",
+        "2.40"
+      ]
+    ]
+  },
+  {
+    "id": "usd-04",
+    "title": "Noodles • service fee",
+    "file": "images/usd-04.png",
+    "total": "45.20",
+    "items": [
+      [
+        "Pork ramen",
+        "16.00"
+      ],
+      [
+        "Tofu ramen",
+        "14.00"
+      ],
+      [
+        "Gyoza",
+        "10.00"
+      ]
+    ],
+    "charges": [
+      [
+        "Subtotal",
+        "40.00"
+      ],
+      [
+        "Service charge",
+        "2.00"
+      ],
+      [
+        "Tax",
+        "3.20"
+      ]
+    ]
+  },
+  {
+    "id": "usd-05",
+    "title": "Café • duplicate items",
+    "file": "images/usd-05.png",
+    "total": "19.44",
+    "items": [
+      [
+        "Latte",
+        "4.75"
+      ],
+      [
+        "Latte",
+        "4.75"
+      ],
+      [
+        "Tea",
+        "3.50"
+      ],
+      [
+        "Almond croissant",
+        "5.00"
+      ]
+    ],
+    "charges": [
+      [
+        "Subtotal",
+        "18.00"
+      ],
+      [
+        "Tax",
+        "1.44"
+      ]
+    ]
+  }
+]

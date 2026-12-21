@@ -1,0 +1,34 @@
+# Forkcast receipt review
+
+These are candidate fixtures for v0.5. The dashboard runs offline and keeps decisions in browser storage. No photos, notes or decisions are sent to Forkcast. Never commit private checks, card details or personal review exports.
+
+## Reproduce the baseline
+
+From this folder with Node 22 or newer, run these commands.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run dashboard
+```
+
+Open `dist/index.html` directly, or serve only that folder with `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist`. Keep a copy of the HTML and export review JSON before changing devices. Import validates image hashes. A review is a set of human decisions, separate from the OCR baseline. Choose Keep for representative cases, Edge case for useful stress tests, Skip for irrelevant checks. Flag incorrect labels in notes. The pending filter advances when a decision is made.
+
+## Results and limits
+
+| Source | Total appeared | Reference matches |
+|---|---:|---:|
+| Indonesian restaurant, café and bakery photos | 7/15 | 70/149 |
+| Synthetic US checks | 5/5 | 50/50 |
+
+Tesseract.js 6.0.1, English 4.0.0 model, single block, Node 24 on Linux. Dependencies and model are local after install. We compare normalized item name phrases and exact signed amount tokens, with currency symbols ignored and punctuation retained in amounts. Each match consumes one occurrence. Synthetic checks also cover named adjustments by value. Results measure text presence only. Subtotals can match totals by coincidence, names can cross lines, amounts can be on the wrong row, and source labels can be wrong. Missing text is recorded as a failure. No parser, line assignment, reconciliation or field accuracy is implied.
+
+`npm test` reruns recognition, checks input hashes and fails on lost reference hits. Raw text drift is reported. Improvements do not silently replace the baseline. Review changes against the images, then use `npm run baseline` only when intentionally updating expectations. Inspect and commit the diff, then rebuild the dashboard. The Pages workflow also runs this suite before deployment.
+
+Real photos were selected for relevant line items, repeated units, discounts, lighting, tilt and legibility. Crops remove most surrounding context. They cannot measure full-page detection or American tax and tipping conventions. Add permission-cleared US phone photos with whole checks, handwritten tips, glare and long receipts before judging mobile readiness.
+
+## Credits and license
+
+The 15 cord-* JPEGs and associated reference labels are adapted from [CORD v2, NAVER CLOVA / Clova AI](https://huggingface.co/datasets/naver-clova-ix/cord-v2/tree/7f0115a4b758a71d6473b8d085751692da2fef98), test split, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [original project and citation](https://github.com/clovaai/cord). Each ID suffix is the zero-based test row. Images were cropped around food and total rows, resized to at most 1200 pixels wide and re-encoded. Selected labels come from gt_parse menu names, prices and total_price. Preserve attribution with copies.
+
+The five usd-* PNGs are original synthetic Forkcast test cases rendered from controlled text. No real customer, card or venue details are used. The fixtures are outside the app's public directory and excluded from the production bundle.

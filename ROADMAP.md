@@ -9,7 +9,7 @@
 - v0.4.1: matching date and restaurant results panels and pasted invitations on Home.
 - v0.4.2: independent shared stages for Dates and Places.
 - Overview cleanup: keep date reopening controls on Dates.
-- v0.5: receipt OCR and review.
-- v0.6: allocation and financial calculations.
+- v0.5: [receipt OCR, manual entry, review and publication](RECEIPTS.md).
+- v0.6: household and shared claims, proportional charges, reconciliation and split evenly.
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.

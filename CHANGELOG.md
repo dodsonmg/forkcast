@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Document receipt and allocation rules and add an OCR review dashboard with reproducible sample checks.
 - Remove the separate Unconfirm date button from Overview. Reopening remains available in Dates.
 
 ## 0.4.2

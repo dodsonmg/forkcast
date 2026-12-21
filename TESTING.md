@@ -42,3 +42,6 @@ For iOS acceptance, copy a link from Messages and paste it into Join a meal in t
 Across two sessions, add options, start voting and try a stale suggestion. Refresh to see the new stage. Verify that viewing Results leaves the other session voting. Confirm a nonleader and check the read-only summary and collapsed results. Reopen voting and suggestions and check votes persist. Repeat for Places while Dates is in another stage. Confirm directly with no options and reopen suggestions.
 
 Production migration 20261221025604 (poll_stages) and meal function v4 passed [hosted health](https://github.com/dodsonmg/forkcast/actions/runs/50717663787). A separate 12-request synthetic check verified independent stages, voting, confirmation, reopening, ballot retention and deletion.
+
+## Receipt recognition
+The [receipt test folder](tests/receipts/README.md) contains the review dashboard, fixture attribution, recognition-only metrics and rerun instructions. CI checks lost text matches separately from the app tests. Human representativeness review remains pending.

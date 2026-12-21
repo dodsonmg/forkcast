@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forkcast · Receipt review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#18382e;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1370px;margin:auto;padding:0 4vw 28px}header,.line,.actions,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid #d5ddd3}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1.3px}.logo span{color:#b25125}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(30px,4vw,46px)/1.2 Georgia,serif;letter-spacing:-1px;margin:20px 0 5px}h2{font-size:21px;line-height:1.3}h3{font-size:15px}
+small,.muted,footer{font-size:13px;color:#53685f}
+button,select,textarea,.import{font:inherit;font-size:14px;color:inherit;min-height:42px;border:1px solid #cad4ca;background:white;border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:600}
+button:hover,.import:hover{background:#edf2e9}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #de834b}button:disabled{opacity:.45;cursor:auto}.primary,button[aria-pressed=true]{background:#164d3b;color:white;border-color:#164d3b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.stat{padding:13px 18px;border-radius:13px;background:#e6ede1}.stat b{display:block;font-size:23px;letter-spacing:-.8px}.stat:last-child{background:#f6e7d6}
+.layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:18px;align-items:start}
+aside,article{border-radius:16px;background:white;border:1px solid #dfe2da;min-width:0}
+aside{padding:12px;position:sticky;top:10px}#filter{width:100%;margin-bottom:10px}#list{max-height:65vh;overflow:auto}
+.pick{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 6px;border:1px solid transparent;margin-bottom:3px;font-size:13px}
+.pick img{width:52px;height:48px;object-fit:cover;border-radius:5px}.pick small{display:block;font-size:11px;font-weight:500}.pick[aria-current=true]{background:#edf3ea;border-color:#769986}
+article{padding:20px}.kicker{font-size:11px;letter-spacing:1.3px;font-weight:700;text-transform:uppercase;margin-bottom:5px}
+.photo{display:grid;place-items:center;border-radius:12px;background:#eeeee9;margin:16px 0 8px;padding:12px;width:100%;border:none;cursor:zoom-in}
+.photo img{display:block;max-width:100%;max-height:355px;object-fit:contain}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.compare>div{min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8f5;padding:12px;font:14px/1.6 monospace;border-radius:9px;margin:9px 0 0;max-height:410px;overflow:auto}
+.fields{max-height:410px;overflow:auto;margin-top:9px}.row{border-top:1px solid #ebece8;gap:6px;font-size:13px;padding:6px 0;flex-wrap:nowrap;overflow-wrap:anywhere}.row small{min-width:62px;max-width:82px;font-size:12px}.row b{margin-left:auto;font-size:11px;letter-spacing:.3px}
+.good{color:#236547}.miss{color:#a94012}
+.review{margin-top:18px;padding-top:14px;border-top:1px solid #dee4dc}.review .actions{margin:10px 0;gap:6px}textarea{width:100%;cursor:text;font-weight:400;resize:vertical;min-height:64px}
+footer{margin-top:16px}a{color:#226249}details{margin-top:10px}summary{cursor:pointer;font-weight:650}dialog{max-width:96vw;max-height:95vh;border:0;border-radius:12px;padding:12px}dialog img{display:block;max-width:none}dialog button{position:sticky;top:0;left:0}dialog::backdrop{background:#10261fbb}
+#mobile{display:none}.tag{font-size:12px;border-radius:20px;background:#edf2e9;padding:5px 10px;font-weight:650}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:8px}aside{position:static;display:flex;gap:7px;padding:8px}#filter{width:40%;margin:0}#mobile{display:block;width:58%}#list{display:none}.stats{grid-template-columns:1fr 1fr;gap:7px}.stat{padding:8px 12px}.stat b{font-size:19px}article{padding:13px}header{padding:12px 0}.compare{grid-template-columns:1fr}.actions{gap:5px}button,select,textarea{font-size:14px;padding:8px}.photo img{max-height:290px}textarea{font-size:16px}}
+</style>
+<main>
+<header><div class="logo">Forkcast<span> ✦</span></div><div class="actions"><a href="./index.html" download="Forkcast-receipts.html" style="font-size:13px">Offline copy</a><button id="load">Import review</button><input type="file" accept=".json" hidden id="file"><button class="primary" id="export">Export review ↓</button></div></header>
+<h1>Receipt review</h1>
+<p class="muted">Which checks look like yours? Compare the photo with the raw scan, then mark each sample for the regression set.</p>
+<div class="stats" id="stats"></div>
+<div class="layout"><aside><select id="filter" aria-label="Filter receipts"><option value="all">All receipts</option><option value="real">Real photos</option><option value="usd">US synthetic</option><option value="miss">Total missed</option><option value="pending">Unreviewed</option><option value="Keep">Keep</option><option value="Edge case">Edge case</option><option value="Skip">Skip</option></select><select id="mobile" aria-label="Select receipt"></select><div id="list"></div></aside>
+<article id="detail">
+<div class="line"><div><div class="kicker" id="meta"></div><h2 id="title"></h2></div><div class="actions"><button id="prev" aria-label="Previous receipt">←</button><button id="next" aria-label="Next receipt">→</button></div></div>
+<button class="photo" id="zoom" aria-label="Enlarge receipt"><img id="photo" alt=""></button>
+<div class="line"><small>Tap image to enlarge</small><span id="total" class="tag"></span></div>
+<div class="compare"><div><h3>Raw OCR</h3><pre id="raw"></pre></div><div><h3 id="score"></h3><div class="fields" id="fields"></div></div></div>
+<div class="review"><h3>Does this belong in the test set?</h3><div class="actions" id="vote"></div>
+<label for="note" class="muted">Notes or reference corrections</label><textarea id="note" placeholder="What feels familiar or unusual?"></textarea>
+<div class="line"><small role="status" id="saved"></small><button id="pending">Next unreviewed →</button></div></div>
+</article></div>
+<footer>15 real Indonesian receipt crops from <a href="https://huggingface.co/datasets/naver-clova-ix/cord-v2">CORD v2</a> by NAVER CLOVA / Clova AI, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cropped, resized and re-encoded. Five US dollar checks were generated for Forkcast.
+<details><summary>How to read this baseline</summary><p>Tesseract.js 6.0.1 · English · single block. A hit means the reference text occurred somewhere in the scan. Names ignore case and punctuation. Amounts require matching digits and separators, excluding currency symbols. Each occurrence counts once. This does not establish row assignment, total identification or arithmetic accuracy. Source labels may contain errors. Use notes to flag them. Review choices are stored only in this browser. Export a JSON copy to share or keep your decisions.</p></details>
+</footer></main>
+<dialog id="light"><button id="close">Close ×</button><img alt="Full size receipt" id="big"></dialog>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), key='forkcast.ocr.review.1',choices=['Keep','Edge case','Skip'];
+const real=r=>r.id.startsWith('cord'),seen=r=>r.fields.Total.found;
+let reviews={},selected=data[0],filtered=[];
+try{reviews=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+const review=r=>reviews[r.id]||{};
+const statusOf=r=>review(r).decision||'Unreviewed';
+function stats(){
+ const realRows=data.filter(real),usd=data.filter(r=>!real(r)),n=data.filter(r=>review(r).decision).length;
+ $('stats').replaceChildren();
+ for(const [label,value] of [['Reviewed',n+' / '+data.length],['Marked Keep',data.filter(r=>statusOf(r)==='Keep').length],['Photo totals seen',realRows.filter(seen).length+' / '+realRows.length],['Synthetic totals seen',usd.filter(seen).length+' / '+usd.length]]){
+ const cell=document.createElement('div');cell.className='stat';cell.innerHTML='<small></small><b></b>';cell.firstChild.textContent=label;cell.lastChild.textContent=value;$('stats').append(cell)}
+}
+function menu(){
+ const f=$('filter').value;
+ filtered=data.filter(r=>f==='all'||(f==='real'&&real(r))||(f==='usd'&&!real(r))||(f==='pending'&&!review(r).decision)||(f==='miss'&&!seen(r))||statusOf(r)===f);
+ if(!filtered.includes(selected))selected=filtered[0];
+ $('list').replaceChildren();$('mobile').replaceChildren();
+ for(const r of filtered){
+ const btn=document.createElement('button');btn.className='pick';btn.setAttribute('aria-current',r===selected);
+ btn.innerHTML='<img alt=""><span></span>';btn.firstChild.src=r.src;
+ btn.lastChild.textContent=r.title.split(' • ')[0];const sub=document.createElement('small');sub.textContent=r.id+' · '+statusOf(r);btn.lastChild.append(sub);
+ btn.onclick=()=>show(r);$('list').append(btn);
+ const o=new Option(r.id+' · '+r.title,r.id);o.selected=r===selected;$('mobile').add(o);
+ }
+ if(!filtered.length){$('list').textContent='No matches';$('mobile').add(new Option('No matches'))}
+ $('detail').hidden=!selected;
+}
+function show(r){
+ selected=r;stats();menu();if(!selected)return;
+ r=selected;
+ const i=filtered.indexOf(r);
+ $('prev').disabled=i===0;$('next').disabled=i===filtered.length-1;
+ $('meta').textContent=r.id+'  /  '+(real(r)?'Photograph · Indonesia':'Synthetic · USD')+'  /  '+(i+1)+' of '+filtered.length;
+ $('title').textContent=r.title;$('photo').src=r.src;$('photo').alt=r.title;$('raw').textContent=r.text.trim()||'No text recognized.';
+ $('total').textContent=(seen(r)?'Total seen · ':'Total missed · ')+r.total;$('total').className='tag '+(seen(r)?'good':'miss');
+ const entries=Object.entries(r.fields);$('score').textContent='Reference matches · '+entries.filter(([,v])=>v.found).length+' / '+entries.length;
+ $('fields').replaceChildren();
+ for(const [k,v] of entries){const d=document.createElement('div');d.className='row';d.innerHTML='<small></small><span></span><b></b>';d.firstChild.textContent=k;d.children[1].textContent=v.expected;d.lastChild.className=v.found?'good':'miss';d.lastChild.textContent=v.found?'Hit':'Miss';$('fields').append(d)}
+ $('fields').scrollTop=$('raw').scrollTop=0;
+ $('vote').replaceChildren();
+ for(const choice of [...choices,'Clear']){const b=document.createElement('button');b.textContent=choice;b.setAttribute('aria-pressed',statusOf(r)===choice);
+ b.onclick=()=>{save({decision:choice==='Clear'?'':choice});show(r)};$('vote').append(b)}
+ $('note').value=review(r).note||'';
+ $('pending').disabled=!data.some(x=>!review(x).decision&&x!==r);
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(reviews));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Export to keep your review'}}
+function save(patch){reviews[selected.id]={...review(selected),...patch};persist()}
+$('note').oninput=e=>save({note:e.target.value});
+$('filter').onchange=()=>show(selected);
+$('mobile').onchange=e=>show(data.find(r=>r.id===e.target.value));
+function step(r){show(r);$('detail').scrollIntoView({block:'start'});const pick=document.querySelector('[aria-current=true]');if(pick)$('list').scrollTop=pick.offsetTop-120}
+$('next').onclick=()=>step(filtered[filtered.indexOf(selected)+1]);
+$('prev').onclick=()=>step(filtered[filtered.indexOf(selected)-1]);
+$('pending').onclick=()=>{const i=data.indexOf(selected);$('filter').value='all';step([...data.slice(i+1),...data.slice(0,i)].find(r=>!review(r).decision))};
+$('zoom').onclick=()=>{$('big').src=selected.src;$('light').showModal()};$('close').onclick=()=>$('light').close();
+$('export').onclick=()=>{
+ const payload={version:1,samples:data.map(r=>({id:r.id,image:r.image,decision:review(r).decision||'',note:review(r).note||''}))};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='forkcast-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(p.version!==1||p.samples.length!==data.length)throw Error();
+ const next={};for(const r of data){const v=p.samples.find(s=>s.id===r.id&&s.image===r.image);if(!v||![...choices,''].includes(v.decision)||typeof v.note!=='string')throw Error();next[r.id]={decision:v.decision,note:v.note}}
+ if(Object.keys(reviews).length&&!confirm('Replace the current review?'))return;
+ reviews=next;persist();show(selected)}catch{alert('Choose a review exported from this receipt set.')}finally{e.target.value=''}};
+show(selected)
+</script></html>

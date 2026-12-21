@@ -42,3 +42,5 @@ On iPhone, long-press the invitation in Messages and choose Copy. Open Forkcast 
 Dates and Places advance independently. Anyone can suggest options and then start voting for everyone. On the ballot, switch to Results to review counts and confirm any option. This switch only changes your view. Once confirmed, the group sees the choice with results collapsed. Reopen voting to clear the decision, or reopen suggestions from voting. Existing votes stay attached to their options. Refresh meal to see other people's changes.
 
 Manual entry on Overview still skips polling. Clearing a manual choice with no options returns to suggestions. Unconfirming a date restores the original 30-day expiry, so change the date directly for older meals.
+
+See the [receipt plan](RECEIPTS.md) for upcoming Split functionality and the [OCR review dashboard](tests/receipts/README.md) for sample checks.
