@@ -32,11 +32,9 @@ Offer a short, skippable cartoon walkthrough that people can reopen from Help. S
 3. Scan or enter a check, review the amounts and publish. Show publishers where to find Correct check and Replace check under View full receipt.
 4. Claim items, check the personal total and use Edit my items to fix a mistake.
 
-## Design discussion • shared items
+## v0.6.2 • shared items in development
 
-Explore dividing one unit, such as an appetizer, between diners. Preserve one-tap + and − for whole units without an extra prompt. Keep Split evenly separate for the entire check.
-
-Review a phone mockup before implementation. Compare a single Share an item action near Available with a secondary action on each row. Decide how diners join or leave a share, how to handle multiple identical items, and how rounding and unclaimed portions appear in totals.
+Batch equal splits of individual dishes with explicit claiming and undo. Keep one-tap whole claims and the separate Split evenly calculator.
 
 ## Planned • scan approval
 

@@ -23,7 +23,7 @@ Deno.serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>(scanning?2010000:49152)){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
-  if(!b||!['claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['splitItems','claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
   if(scanning!==(b.action==='scan'))return respond({error:'invalid_request'},400);
   if(scanning){
@@ -46,7 +46,11 @@ Deno.serve(async req=>{
    return respond(result);
   }
   if(size>8192&&b.action!=='publishReceipt')return respond({error:'request_too_large'},413);
-  if(b.action==='claim'&&(Object.keys(payload).length!==4||typeof payload.line!=='string'||!/^[a-f0-9-]{36}$/.test(payload.line)||
+  if(b.action==='splitItems'&&(Object.keys(payload).length!==2||!Number.isSafeInteger(payload.version)||payload.version<1||
+   !payload.splits||typeof payload.splits!=='object'||Array.isArray(payload.splits)||Object.keys(payload.splits).length>80||
+   Object.entries(payload.splits).some(([k,v])=>!/^[a-f0-9-]{36}:[1-9]\d{0,2}$/.test(k)||typeof v!=='number'||!Number.isInteger(v)||v<2||v>99)))
+   return respond({error:'invalid_request'},400);
+  if(b.action==='claim'&&(Object.keys(payload).length!==4||typeof payload.line!=='string'||!/^[a-f0-9-]{36}(?::[1-9]\d{0,2})?$/.test(payload.line)||
    !Number.isSafeInteger(payload.version)||payload.version<1||
    ![payload.qty,payload.previous].every(n=>Number.isInteger(n)&&n>=0&&n<=999)))return respond({error:'invalid_request'},400);
   if(b.action==='publishReceipt'&&(Object.keys(payload).some(k=>!['bill','version','tip','release','replace'].includes(k))||

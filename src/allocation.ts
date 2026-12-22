@@ -31,10 +31,24 @@ export function evenly(total:number,count:number){
  return distribute(total,Array(count).fill(1))
 }
 
-export function allocate(b:Bill,claims:Claim[],tip:number,people:string[]){
+export type Splits=Record<string,number>
+export function portions(b:Bill,splits:Splits){
+ return b.items.flatMap(item=>{
+  const keys=Object.keys(splits).filter(k=>k.startsWith(item.id+':')).sort()
+  const whole=item.qty-keys.length
+  if(whole<0)throw Error('Invalid split')
+  const discounts=distribute(item.discount,[whole,...keys.map(()=>1)])
+  const lines=keys.map((id,j)=>({...item,id,shared:true,qty:splits[id],gross:item.unit,discount:discounts[j+1]}))
+  if(whole)lines.unshift({...item,shared:false,qty:whole,gross:whole*item.unit,discount:discounts[0]})
+  return lines
+ })
+}
+
+export function allocate(b:Bill,claims:Claim[],tip:number,people:string[],splits:Splits={}){
+ const items=portions(b,splits)
  const actors=[...new Set(people)].sort()
  actors.push('') // provisional bucket
- const quantities=new Map(b.items.map(i=>[i.id,actors.map(()=>0)]))
+ const quantities=new Map(items.map(i=>[i.id,actors.map(()=>0)]))
  for(const c of claims){
   const q=quantities.get(c.line),index=actors.indexOf(c.actor)
   if(!q||index<0||!c.actor||q[index]||!Number.isInteger(c.qty)||c.qty<1)throw Error('Invalid claim')
@@ -42,12 +56,16 @@ export function allocate(b:Bill,claims:Claim[],tip:number,people:string[]){
  }
  const net=actors.map(()=>0)
  let left=0
- for(const item of b.items){
+ for(const item of items){
   const q=quantities.get(item.id)!
   const remaining=item.qty-q.reduce((a,b)=>a+b,0)
   if(remaining<0)throw Error('Too many claims')
   q[q.length-1]=remaining
   left+=remaining
+  if(item.shared){
+   distribute(item.gross-item.discount,q).forEach((amount,i)=>net[i]+=amount)
+   continue
+  }
   const discounts=distribute(item.discount,q)
   q.forEach((n,i)=>net[i]+=item.unit*n-discounts[i])
  }

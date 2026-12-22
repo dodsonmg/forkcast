@@ -1,5 +1,5 @@
 import type {Bill} from '../supabase/functions/meal/receipt'
-export type Published={claims?:import('./allocation').Claim[],tip?:number,version:number,owner:string,bill:Bill}
+export type Published={splits?:import("./allocation").Splits,claims?:import('./allocation').Claim[],tip?:number,version:number,owner:string,bill:Bill}
 export const money=(n:number)=>Number.isSafeInteger(n)?(n/100).toFixed(2):''
 export function cents(raw:string){
  const fraction=/^\$?\.(\d{1,2})$/.exec(raw.trim())

@@ -139,18 +139,18 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   document.addEventListener('visibilitychange',sync)
   return ()=>{cancelled=true;clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
  },[current,tab,saving,invite,creating,joining])
- async function claim(line:string,previous:number,qty:number){
+ async function mutateCheck(action:'claim'|'splitItems',payload:object){
   if(!current?.data.receipt||lock.current||saving)throw Error('Wait for the current save.')
   const version=current.data.receipt.version
   lock.current=true;setBusy(true)
   try{
-   const data=await api('claim',current.credential,{version,line,previous,qty})
+   const data=await api(action,current.credential,{version,...payload})
    mergeSplit(current,data)
   }catch(error){
    const code=error instanceof ApiError?error.code:''
    try{mergeSplit(current,await api('get',current.credential))}
    catch{setSplitOffline(true);throw Error('Could not verify this change. Reconnect and refresh the meal.')}
-   throw Error(code==='claimed'?'That item was just claimed.':code==='conflict'?'The check changed. Review the refreshed quantities.':'Save uncertain. Check your refreshed items.')
+   throw Error(code==='claimed'?(action==='claim'?'That item was just claimed.':'An item has been claimed. Check the latest items before splitting.'):code==='conflict'?'The check changed. Review the refreshed quantities.':'Save uncertain. Check your refreshed items.')
   }finally{lock.current=false;setBusy(false)}
  }
  const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place};
@@ -212,7 +212,8 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value})}/></label><button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><button className="primary" disabled={saving} onClick={()=>void share()}>Share meal</button><details className="manage-places"><summary>Invitation link</summary><input readOnly aria-label="Invitation link" value={inviteUrl(current.credential.event)} onFocus={e=>e.target.select()}/><p className="muted">Anyone with this link can join. Only share with your group.</p></details></>:tab==='Places'&&current.data.places?<Places key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={place=>void save(undefined,place)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt key={current.data.id} receipt={current.data.receipt} actor={current.data.you} busy={saving}
- people={current.data.participants} change={claim} offline={splitOffline}
+ people={current.data.participants} change={(line,previous,qty)=>mutateCheck('claim',{line,previous,qty})}
+ split={(version,splits)=>mutateCheck('splitItems',{version,splits})} offline={splitOffline}
  publish={async(version,bill,tip,replace,release)=>{
   let done=false,changed=false;
   await run(async()=>{

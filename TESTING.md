@@ -69,3 +69,6 @@ After the soup coupon, individual totals before check-wide charges are $10, $15,
 Production v0.6.0 uses receipt_claims migration 20261222030907 and meal Edge Function v11. [Release verification](https://github.com/dodsonmg/forkcast/actions/runs/51039916717) passed build, Pages and hosted smoke. A separate nine-request synthetic test verified publication, two participant claims, rejection of excess quantity, tip persistence, deletion and loss of access after deletion.
 
 Production v0.6.1 (f9a2a97) uses meal v12 with the existing claims schema. [Production CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51149433570) passed. Live CSS and JavaScript matched the build byte for byte. Half-glass extraction used synthetic regression data. The user reported that v0.6.1 regression testing passed. Publisher controls worked but were hard to find under View full receipt.
+
+## v0.6.2 sharing
+Run the item_shares migration before deploying the meal function and frontend. Refresh all participating devices before using shares. Older versions cannot display fractional claims. No paid scan needed. At 320px split two pizzas into two and three shares, leave one whole, cancel and retry. Verify zero initial claims, release before undo, and confirm a concurrent claim blocks a conflicting batch. API and browser regressions exercise these cases.

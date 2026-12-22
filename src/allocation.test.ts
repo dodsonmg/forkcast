@@ -41,3 +41,19 @@ it('reconciles every cent over a range of quantities and discounts',()=>{
   expect(amounts.reduce((a,b)=>a+b)).toBe(3179)
  }
 })
+it('shares individual units with deterministic spare cents and no implicit claimant',()=>{
+ const check={...bill,items:[{...item,unit:1000,gross:3000}],subtotal:3000,total:3000}
+ const splits={'x:1':3,'x:2':2}
+ const actors=['c','a','b']
+ const allocateShares=(claims:typeof a[])=>allocate(check,claims,0,actors,splits)
+ expect(allocateShares([]).pending.total).toBe(3000)
+ const third=actors.map(actor=>({actor,line:'x:1',qty:1}))
+ expect(allocateShares(third).rows.map(r=>r.total)).toEqual([334,333,333])
+ const full=[...third,{...a,line:'x:2'},b]
+ expect(allocateShares(full).rows.map(r=>r.total)).toEqual([1334,1333,333])
+ expect(allocateShares(full).left).toBe(0)
+ expect(()=>allocateShares([a])).toThrow()
+ expect(()=>allocateShares([{...a,line:'x:2',qty:3}])).toThrow()
+ const discounted={...check,items:[{...check.items[0],discount:300}],subtotal:2700,tax:270,total:2970}
+ expect(allocate(discounted,full,540,actors,splits).rows.map(r=>r.total)).toEqual([1560,1560,390])
+})

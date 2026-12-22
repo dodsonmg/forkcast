@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2 (unreleased)
+- Batch equal item splits, reversible until claimed. Each diner claims shares explicitly.
+
 ## 0.6.1
 - Completed user acceptance testing. Recorded feedback on finding the receipt editing controls.
 - Distinguish claimed items from available items with separate labeled sections.

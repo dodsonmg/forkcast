@@ -6,7 +6,7 @@ import {combineItems} from './check'
 import {approvalId} from './device'
 import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
-type Props={people:People,change:Change,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+type Props={people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
  return <section className="panel"><h3>Shared check · USD</h3>
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
@@ -83,7 +83,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
  </div></details>
 }
 
-export function Receipt({receipt,actor,busy,publish,scan,change,people,offline}:Props){
+export function Receipt({receipt,actor,busy,publish,scan,change,split,people,offline}:Props){
  const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
@@ -144,7 +144,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,people,offline}:
  {image&&!trimming&&(!receipt||replacement!==null||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
  </section>
  {version===null&&replacement===null&&<>
- {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} busy={busy} offline={offline}/>
+ {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} split={split} busy={busy} offline={offline}/>
  <details className="panel full-check"><summary>View full receipt</summary>
  <Summary b={receipt.bill}/>
  {receipt.owner===actor?<div className="check-tools"><button className="secondary" onClick={()=>{setTip({mode:'amount',input:money(receipt.tip??0)});set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
@@ -157,7 +157,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,people,offline}:
   const replacing=replacement!==null
   const release=!!receipt?.claims?.length
   const warning=replacing?'Replace this check and clear all claims for everyone?':release?
-   'Update the shared check? Prices and totals may change. Renamed, removed or repriced items and quantities reduced below existing claims will release those claims.':'Publish reviewed amounts to everyone? Only you can edit this check.'
+   'Update the shared check? Prices and totals may change. Renamed, removed or repriced items and quantity changes affecting shared units or exceeding available quantities will release those claims.':'Publish reviewed amounts to everyone? Only you can edit this check.'
   if(!confirm(warning))return
   try{
    if(await publish(version,replacing||version===0?combineItems(b):b,tip,replacing,release))discard()
