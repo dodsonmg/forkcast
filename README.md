@@ -2,7 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.7.0 • in development
+## v0.7.0 • released
 
 Open Help for a four-step comic guide. Meal screens check for changes every ten seconds while visible and idle. Unsaved Overview edits retain their original version. In Places, drag a ranked name or use its arrows.
 

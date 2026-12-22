@@ -81,3 +81,5 @@ Production v0.6.4 (24f3564) passed [CI, Pages and hosted smoke](https://github.c
 
 ## v0.7.0
 Exercise Help during name entry. Close and reopen it, then follow an invitation directly. Try dragging a ranked name and moving it back with arrows. In a second session check suggestions, stage changes and confirmations after ten seconds without refreshing. Verify a pending Overview edit stays intact and stale saves are rejected.
+
+Production v0.7.0 (fd577a1) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51192817873). Live JavaScript, CSS and guide artwork matched the tested build. Physical device acceptance remains open.

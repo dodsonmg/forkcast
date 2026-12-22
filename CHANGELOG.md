@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.7.0
 - Add a four-step illustrated guide, automatic meal updates and drag controls alongside ranking arrows.
 
 ## 0.6.4

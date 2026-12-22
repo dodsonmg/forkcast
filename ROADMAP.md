@@ -17,17 +17,17 @@
 - v0.6.1 • mobile receipt alignment, half-glass scan handling, clearer claim lists and group totals and simpler published check controls (released).
 - v0.6.3 • faster numeric entry in Split (released).
 - v0.6.4 • whole and shared labels, exact personal line costs and subtotal (released).
-- v0.7.0 • in testing • stick-figure Help, automatic updates and draggable restaurant rankings.
+- v0.7.0 • released • stick-figure Help, automatic updates and draggable restaurant rankings.
 - v0.8 • device enrollment, scan authorization and access management.
 - v0.9 • security, accessibility, reliability and group testing.
 - v1.0: release after acceptance testing.
 
-## In testing • Dates and Places
+## Released in v0.7.0 • Dates and Places
 
 - Automatically refresh suggestions, votes, results and confirmations while viewing the meal. Preserve unsaved edits and the current tab.
 - Let diners drag restaurant tiles up and down to rank them. Keep the arrows as an accessible alternative.
 
-## In testing • illustrated introduction and help
+## Released in v0.7.0 • illustrated introduction and help
 
 Offer a short, skippable cartoon walkthrough that people can reopen from Help. Show both the host and invited diner. Let someone opening a meal link join directly.
 
