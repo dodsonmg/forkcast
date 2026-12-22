@@ -27,6 +27,12 @@ test('household claims, personal Done, reload, live updates and reversible recon
   await button(a,'Enter items manually').click()
   await a.getByLabel('Item',{exact:true}).fill('Pizza')
   await a.getByLabel('Qty').fill('3')
+  await a.getByLabel("Unit price").focus()
+  await expect(a.getByText("Enter a unit price in dollars.")).toBeVisible()
+  for(const [left,right] of [["Qty","Unit price"],["Line price","Discount"]]){
+   const top=(name:string)=>a.getByLabel(name,{exact:true}).evaluate(el=>el.getBoundingClientRect().top)
+   expect(await top(left)).toBeCloseTo(await top(right),0)
+  }
   await a.getByLabel('Unit price').fill('12')
   await a.getByLabel('Subtotal after discounts').fill('36')
   await a.getByLabel('Tax',{exact:true}).fill('3')

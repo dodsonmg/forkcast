@@ -2,6 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
+See the [roadmap](ROADMAP.md) for planned updates to Dates and Places.
 ## v0.1 local preview
 Run `npm install`, `npm test`, `npm run dev` or `npm run build`. Open the local URL. For deployment, set GitHub Pages source to GitHub Actions. Shared meals use Supabase. Browser storage contains meal credentials and cached snapshots. Clear via Close meal. Add to Home Screen via Safari; offline and icon compatibility are not yet verified.
 

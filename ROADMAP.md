@@ -17,6 +17,11 @@
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.
 
+## Planned • Dates and Places
+
+- Automatically refresh suggestions, votes, results and confirmations while viewing the meal. Preserve unsaved edits and the current tab.
+- Let diners drag restaurant tiles up and down to rank them. Keep the arrows as an accessible alternative.
+
 ## Deferred • shared items
 
 Consider letting several participants divide the cost of a single item, such as one appetizer. Keep share controls out of v0.6 so each row needs only a quantity selector. Split evenly remains available for the entire check.

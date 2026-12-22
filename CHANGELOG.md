@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1 (unreleased)
+- Keep receipt inputs aligned when price guidance wraps below a field.
+
 ## 0.6.0
 - Exercise a full six-diner check with simultaneous transfers and penny-level verification.
 - Add whole-unit household claims, live provisional amounts, group totals and automatic reconciliation.
