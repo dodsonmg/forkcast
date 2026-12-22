@@ -101,7 +101,11 @@ export function Claims({receipt,actor,people,change,split,busy,offline}:{
  const {bill,claims=[],tip=0,splits={}}=receipt
  const lines=portions(bill,splits).map(item=>{
   const owners=claims.filter(c=>c.line===item.id)
-  return {...item,name:item.shared&&bill.items.find(x=>x.id===item.id.split(':')[0])!.qty>1?item.name+' #'+item.id.split(':')[1]:item.name,mine:owners.find(c=>c.actor===actor)?.qty??0,left:item.qty-owners.reduce((n,c)=>n+c.qty,0)}
+  const [base,slot]=item.id.split(':')
+  const numbered=item.shared&&bill.items.some(x=>x.id===base&&x.qty>1)
+  const badge=item.shared?(numbered?'Shared #'+slot:'Shared'):
+   Object.keys(splits).some(id=>id.startsWith(base+':'))?'Whole':''
+  return {...item,badge,mine:owners.find(c=>c.actor===actor)?.qty??0,left:item.qty-owners.reduce((n,c)=>n+c.qty,0)}
  })
  let result
  try{result=allocate(bill,claims,tip,people.map(p=>p.id),splits)}catch{
@@ -118,7 +122,7 @@ export function Claims({receipt,actor,people,change,split,busy,offline}:{
  const groups=lines.filter(i=>i.mine>0)
  const available=lines.filter(i=>i.left>0)
  function control(i:typeof lines[number],delta:number){
-  const label=(delta>0?'Claim ':'Release ')+i.name+(i.shared?' share '+i.id.split(':')[1]:'')
+  const label=(delta>0?'Claim ':'Release ')+i.name+(i.badge?' '+i.badge:'')
   return <button type="button" aria-label={label} disabled={busy||!!saving} onClick={()=>adjust(i.id,i.mine,delta)}>{delta>0?'+':'−'}</button>
  }
  return <section className="panel claiming">
@@ -132,14 +136,19 @@ export function Claims({receipt,actor,people,change,split,busy,offline}:{
  <section className="claim-list yours" aria-labelledby="your-items"><h3 id="your-items">Your items</h3>
  {!groups.length&&<p>You haven’t claimed anything yet.</p>}
  {groups.map(i=><div className="claim-line" key={i.id}>
-  <div>{i.name}<small>{i.shared?i.mine+' of '+i.qty+' shares · '+price(i.unit,i.qty)+' each':i.mine+' × '+usd(i.unit)}{i.discount?' before discount':''}</small></div>
+  <div>{i.name} {i.badge&&<span className={i.shared?'badge shared':'badge'}>{i.badge}</span>}<small>{i.shared?i.mine+' of '+i.qty+' shares':i.mine+' × '+usd(i.unit)}{i.discount?' · discount applied':''}</small></div>
+  <b className="portion-cost">{usd(mine.lineCosts.get(i.id)!)}</b>
   {!done&&control(i,-1)}
  </div>)}
+ {groups.length>0&&<div className={done?'item-sum':'item-sum editing'}>
+  {mine.discount>0&&<div>Check discount <b>−{usd(mine.discount)}</b></div>}
+  <div>Subtotal <b>{usd(mine.subtotal)}</b></div>
+ </div>}
  </section>
  {!done&&<section className="claim-list available" aria-labelledby="available-items"><h3 id="available-items">Available</h3>
  {available.length===0?<p>All items claimed.</p>:<p>Tap + for each item you’re covering.</p>}
  {available.map(i=><div className="claim-line" key={i.id}>
-  <div>{i.name}<small>{i.shared?i.left+' of '+i.qty+' available · '+price(i.unit,i.qty)+' per share':i.left+' left · '+usd(i.unit)+' each'}{i.discount?' before discount':''}</small></div>
+  <div>{i.name} {i.badge&&<span className={i.shared?'badge shared':'badge'}>{i.badge}</span>}<small>{i.shared?i.left+' of '+i.qty+' available · '+price(i.unit,i.qty)+' per share':i.left+' left · '+usd(i.unit)+' each'}{i.discount?' before discount':''}</small></div>
   {control(i,1)}
  </div>)}
  {available.length>0&&<button className="secondary" disabled={busy||!!saving} onClick={()=>{say('');edit(true)}}>Share items</button>}

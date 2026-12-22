@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.4 (unreleased)
+- Label shared dishes and align personal portion costs above a subtotal with check discounts shown separately.
+
 ## 0.6.3
 - Select numeric values on first focus in receipt editing and Split evenly. Show muted zero defaults for optional discounts, charges and tips.
 

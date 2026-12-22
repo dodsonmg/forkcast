@@ -16,6 +16,7 @@
 - v0.6.0 • released • whole-item claims for individuals and households, publisher-set tip, proportional charges, automatic reconciliation, split evenly and six-diner regression coverage.
 - v0.6.1 • mobile receipt alignment, half-glass scan handling, clearer claim lists and group totals and simpler published check controls (released).
 - v0.6.3 • faster numeric entry in Split (released).
+- v0.6.4 • whole and shared labels, exact personal line costs and subtotal (in testing).
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.
 
@@ -46,7 +47,3 @@ Today, v0.5.4 supports operator-approved browser IDs across meals, with an expir
 - Let the owner approve trusted friends individually, opt devices into automatic renewal or issue expiring guest grants. Never renew revoked access.
 - Provide an owner-only dashboard for device approvals, immediate revocation, usage and spending limits. Keep receipt photos and credentials out of the dashboard.
 - Keep participation account-free. Verify link reuse prevention, expiry, renewal, revocation and concurrent budget enforcement before rollout.
-
-## Design discussion • reviewing shared dishes after a meal
-
-Compare fully expanded rows with keeping identical whole items grouped and labeling the split rows. Try “Pizza · Whole”, “Pizza · Shared #1” and “Pizza · Shared #2” in Your items and Available. Check whether a diner returning later can tell what they claimed and how much each portion contributed, without adding taps to ordinary claims.

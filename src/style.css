@@ -94,3 +94,11 @@
 .claim-list.yours .claim-line{border-color:#cfdfd2}
 .split-editor .claim-line strong{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
 input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
+.claim-line .badge{display:inline-block;background:#e0e6df;color:#304639;border-radius:6px;padding:1px 6px;font-size:.78rem;line-height:1.5;vertical-align:middle}
+.claim-line .badge.shared{background:#dce9fa;color:#204977}
+.portion-cost,.item-sum b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.item-sum{border-top:1px solid #aab9ae;padding:8px 0}
+.item-sum.editing{padding-right:52px}
+.item-sum>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.item-sum>div:last-child{font-weight:700}
+.item-sum b{margin-left:auto}

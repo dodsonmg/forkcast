@@ -55,6 +55,7 @@ export function allocate(b:Bill,claims:Claim[],tip:number,people:string[],splits
   q[index]=c.qty
  }
  const net=actors.map(()=>0)
+ const lineCosts=actors.map(()=>new Map<string,number>())
  let left=0
  for(const item of items){
   const q=quantities.get(item.id)!
@@ -62,12 +63,14 @@ export function allocate(b:Bill,claims:Claim[],tip:number,people:string[],splits
   if(remaining<0)throw Error('Too many claims')
   q[q.length-1]=remaining
   left+=remaining
-  if(item.shared){
-   distribute(item.gross-item.discount,q).forEach((amount,i)=>net[i]+=amount)
-   continue
-  }
-  const discounts=distribute(item.discount,q)
-  q.forEach((n,i)=>net[i]+=item.unit*n-discounts[i])
+  // Use the same cent allocation for the personal list and the check.
+  const amounts=item.shared
+   ?distribute(item.gross-item.discount,q)
+   :distribute(item.discount,q).map((discount,i)=>item.unit*q[i]-discount)
+  amounts.forEach((amount,i)=>{
+   net[i]+=amount
+   if(q[i])lineCosts[i].set(item.id,amount)
+  })
  }
  const discounts=distribute(b.discount,net)
  const bases=net.map((n,i)=>n-discounts[i])
@@ -77,7 +80,7 @@ export function allocate(b:Bill,claims:Claim[],tip:number,people:string[],splits
  const extra=distribute(tip,bases)
  const rows=actors.map((actor,i)=>{
   const subtotal=bases[i],total=subtotal+(b.taxIncluded?0:tax[i])+service[i]+gratuity[i]+extra[i]
-  return {actor,subtotal,discount:discounts[i],tax:tax[i],service:service[i],gratuity:gratuity[i],extra:extra[i],total}
+  return {actor,lineCosts:lineCosts[i],subtotal,discount:discounts[i],tax:tax[i],service:service[i],gratuity:gratuity[i],extra:extra[i],total}
  })
  if(rows.reduce((s,r)=>s+r.total,0)!==b.total+tip)throw Error('Check mismatch')
  const pending=rows.pop()!

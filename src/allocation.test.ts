@@ -57,3 +57,15 @@ it('shares individual units with deterministic spare cents and no implicit claim
  const discounted={...check,items:[{...check.items[0],discount:300}],subtotal:2700,tax:270,total:2970}
  expect(allocate(discounted,full,540,actors,splits).rows.map(r=>r.total)).toEqual([1560,1560,390])
 })
+
+it('shows exact line costs before the personal check discount, including spare cents',()=>{
+ const check={...bill,items:[{...item,unit:1000,gross:3000,discount:1}],subtotal:2699,discount:300,total:2699}
+ const actors=['a','b','c']
+ const claims=[...actors.map(actor=>({line:'x:1',actor,qty:1})),a]
+ const result=allocate(check,claims,0,actors,{'x:1':3})
+ expect(result.rows.map(r=>r.lineCosts.get('x:1'))).toEqual([334,333,333])
+ expect(result.rows[0].lineCosts.get('x')).toBe(1999)
+ for(const r of result.rows){
+  expect([...r.lineCosts.values()].reduce((sum,n)=>sum+n,0)-r.discount).toBe(r.subtotal)
+ }
+})
