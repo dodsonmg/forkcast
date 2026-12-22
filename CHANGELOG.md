@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Align receipt checkboxes beside their labels and distinguish the final review confirmation.
 - Document planned device enrollment, renewal and owner controls for paid scans.
 
 ## 0.5.4

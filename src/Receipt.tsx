@@ -162,8 +162,8 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  {bad&&<small>Enter dollars and cents, or 0 if none.</small>}</label>
  })}
  </div>
- {(b.service>0||d.serviceInSubtotal)&&<label><input type="checkbox" checked={d.serviceInSubtotal} onChange={e=>set({...d,serviceInSubtotal:e.target.checked})}/> Printed subtotal includes the service charge</label>}
- <label><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/> Tax already in item prices</label>
+ {(b.service>0||d.serviceInSubtotal)&&<label className="receipt-option"><input type="checkbox" checked={d.serviceInSubtotal} onChange={e=>set({...d,serviceInSubtotal:e.target.checked})}/><span>Printed subtotal includes the service charge</span></label>}
+ <label className="receipt-option"><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/><span>Tax already in item prices</span></label>
  <p role="status">Calculated subtotal ${money(printedSubtotal)||'—'} · Total ${money(t.total)||'—'}</p>
  {serviceMatches&&<p>The difference matches the service charge. If it appears before the subtotal, check the service charge box above.</p>}
  {d.serviceInSubtotal&&b.service>0&&<p>Shared check shows the item subtotal and service charge separately.</p>}
@@ -171,7 +171,7 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
   const diff=t[k]-b[k]
   return Number.isFinite(diff)&&diff!==0&&<p key={k}>Calculated {k} is ${money(Math.abs(diff))} {diff>0?'above':'below'} the printed {k}.</p>
  })}
- {source&&<label><input required type="checkbox"/> I verified quantities, charges and discounts</label>}
+ {source&&<label className="receipt-option confirmation"><input required type="checkbox"/><span>I verified quantities, charges and discounts</span></label>}
  {d.items.length===0&&<p>Add at least one item.</p>}
  {t.subtotal<0&&<p>The check discount exceeds the item subtotal.</p>}
  {b.taxIncluded&&b.tax>b.total&&<p>Included tax exceeds the printed total.</p>}

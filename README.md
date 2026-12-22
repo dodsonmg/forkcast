@@ -70,3 +70,5 @@ In the v0.6 plan, the receipt publisher sets one tip. Everyone can see their run
 Tap a receipt row to edit it. Check any unpriced extra against the original image. Remove it if the parent price already includes it. Correct check preserves the existing line IDs. Replace check starts a new draft with new IDs. Only the publisher can confirm replacement. The previous check remains available until that confirmation succeeds.
 
 The [scan approval roadmap](ROADMAP.md#planned--scan-approval) describes future enrollment and owner controls. Current approvals use the browser ID under Split → Scan access.
+
+Tap the box or its adjacent text to toggle a receipt option. The shaded confirmation row is required for scanned checks.

@@ -163,6 +163,18 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(a.getByLabel('Qty').first()).toHaveValue('2');
  expect(jpegAccepted).toBe(true);
  await expect(a.getByLabel('Unit price').first()).toHaveValue('12.00');
+ async function verifyCheckboxRow(name:string){
+  const box=a.getByRole('checkbox',{name,exact:true});
+  const label=box.locator('..').locator('span');
+  const [rect,caption]=await Promise.all([box.boundingBox(),label.boundingBox()]);
+  expect(rect!.x+rect!.width).toBeLessThan(caption!.x);
+  expect(Math.abs(rect!.y-caption!.y)).toBeLessThan(5);
+  await label.click();
+  await expect(box).toBeChecked();
+ }
+ await verifyCheckboxRow('I verified quantities, charges and discounts');
+ await verifyCheckboxRow('Tax already in item prices');
+ await a.getByLabel('Tax already in item prices').uncheck();
  await expect(a.getByLabel('Check discount')).toHaveValue('6.00');
  const review=a.locator('section').filter({has:a.getByRole('heading',{name:'Review items · USD'})});
  await expect(review.locator('details:not(.receipt-item)')).toContainText('Tax · 2.40');
@@ -193,7 +205,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByLabel('Printed total').fill('8.50');
  await expect(a.getByText(/difference matches the service charge/)).toBeVisible();
  await expect(button(a,'Publish check')).toBeDisabled();
- await a.getByLabel('Printed subtotal includes the service charge').check();
+ await verifyCheckboxRow('Printed subtotal includes the service charge');
  await expect(a.getByText('Calculated subtotal $8.00 · Total $8.50')).toBeVisible();
  await expect(button(a,'Publish check')).toBeEnabled();
  await button(b,'Split').click();

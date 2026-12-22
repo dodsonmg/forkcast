@@ -40,7 +40,9 @@
 .check .line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;padding:12px 0;border-top:1px solid #ccd6cc}
 .check .line label:first-child{grid-column:1/-1}
 .check input,.check label{min-width:0;max-width:100%}
-.check input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.check .receipt-option{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;min-height:46px;padding:11px 0;margin:0;line-height:1.4;cursor:pointer}
+.check .receipt-option input[type=checkbox]{width:22px;height:22px;margin:0;padding:0;accent-color:#234c39;cursor:pointer}
+.check .receipt-option.confirmation{background:#edf2e9;border-radius:12px;padding:12px;margin:12px 0 4px}
 .check button{margin-top:8px}
 .check p{overflow-wrap:anywhere}
 .photo{max-height:42vh;overflow:auto;margin:10px 0}
