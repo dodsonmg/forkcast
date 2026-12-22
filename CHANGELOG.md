@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 - Exercise a full six-diner check with simultaneous transfers and penny-level verification.
 - Add whole-unit household claims, live provisional amounts, group totals and automatic reconciliation.
 - Add a publisher-set extra tip, deterministic penny allocation and a standalone even split.
