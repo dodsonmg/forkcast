@@ -35,6 +35,7 @@ begin
     select (i->>'qty')::integer into units from jsonb_array_elements(receipt->'bill'->'items') i where i->>'id'=line;
     if units is null or split_part(entry.key,':',2)::integer>units then return jsonb_build_object('error','invalid_line'); end if;
     select count(*) into slots from jsonb_object_keys(payload->'splits') k where split_part(k,':',1)=line;
+    if slots>units then return jsonb_build_object('error','invalid_line'); end if;
     if slots+(select coalesce(sum(qty),0) from forkcast_private.claims where event_id=meal and line_id=line)>units then
      return jsonb_build_object('error','claimed');
     end if;
