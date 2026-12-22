@@ -2,6 +2,10 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
+## v0.6.3 • in development
+
+In Split, tap a number once to replace it or again to position the cursor. Optional charges and tips show a muted 0.00 by default. Clearing one resets it to zero. Required prices and totals still need an entry.
+
 ## v0.6.2 • released
 
 Choose **Share items** under Available. Set a count for each dish and **Save splits** once. Set it back to 1 to undo. Release claimed shares before changing their split. For identical dishes, each split applies to one unit. Saving assigns no shares. Use + to claim and − to release.

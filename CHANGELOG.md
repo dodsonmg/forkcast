@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3 (unreleased)
+- Select numeric values on first focus in receipt editing and Split evenly. Show muted zero defaults for optional discounts, charges and tips.
+
 ## 0.6.2
 - Batch equal item splits, reversible until claimed. Each diner claims shares explicitly.
 

@@ -1,3 +1,4 @@
+import {EntryInput} from './EntryInput'
 import {useState} from 'react'
 import {allocate,portions,evenly,type Tip} from './allocation'
 import {money,cents,type Published} from './check'
@@ -14,9 +15,9 @@ export function EvenSplit(){
  const high=parts.filter(v=>v===parts[0]).length
  return <details className="panel even"><summary>Split evenly</summary>
  <p>Quick calculation for this device. Include any existing gratuity in the check total.</p>
- <label>Check total with tax<input inputMode="decimal" value={total} onChange={e=>setTotal(e.target.value)}/></label>
- <label>Extra tip ($)<input inputMode="decimal" value={extra} onChange={e=>setExtra(e.target.value)}/></label>
- <label>People<input inputMode="numeric" value={count} onChange={e=>setCount(e.target.value)}/></label>
+ <label>Check total with tax<EntryInput inputMode="decimal" value={total} onValue={setTotal}/></label>
+ <label>Extra tip ($)<EntryInput inputMode="decimal" value={extra} zeroDefault onValue={setExtra}/></label>
+ <label>People<EntryInput inputMode="numeric" value={count} onValue={setCount}/></label>
  <div role="status">{parts.length?<><h3>{usd(sum)} total</h3>
  {high===n?<p>{usd(parts[0])} each</p>:<p>{high} × {usd(parts[0])} and {n-high} × {usd(parts[n-1])}</p>}</>:<p>Enter amounts and a headcount from 1 to 999.</p>}</div>
  </details>
@@ -28,7 +29,7 @@ export function TipInput({value,onChange,amount,base}:{value:Tip,onChange:(v:Tip
  <div>{(['amount','percent'] as const).map(mode=><button type="button" key={mode} aria-pressed={value.mode===mode}
   onClick={()=>{if(mode!==value.mode)onChange({mode,input:'0'})}}>{mode==='amount'?'Dollars':'Percent'}</button>)}</div>
  <label>{value.mode==='amount'?'Tip amount ($)':'Tip percentage (%)'}
- <input inputMode="decimal" value={value.input} onChange={e=>onChange({...value,input:e.target.value})}/></label>
+ <EntryInput inputMode="decimal" value={value.input} zeroDefault onValue={input=>onChange({...value,input})}/></label>
  {value.mode==='percent'&&<small>Based on the discounted pretax subtotal {money(base)&&usd(base)}.</small>}
  <p role="status">{Number.isFinite(amount)?'Extra tip · '+usd(amount):value.mode==='percent'?'Enter 0–100% and check the subtotal.':'Enter a dollar amount or 0.'}</p>
  </div>

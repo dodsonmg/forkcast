@@ -93,3 +93,4 @@
 .claim-list p{font-size:.9rem;margin:0 0 8px}
 .claim-list.yours .claim-line{border-color:#cfdfd2}
 .split-editor .claim-line strong{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}

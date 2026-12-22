@@ -1,3 +1,4 @@
+import {EntryInput} from './EntryInput'
 import {useState,useEffect,useRef} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
 import {Claims,EvenSplit,TipInput,type Change,type People} from './Claims'
@@ -75,7 +76,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
  {(['name','qty','unit','gross','discount'] as const).map((k,j)=>{
   const label=['Item','Qty','Unit price','Line price','Discount'][j]
   return <label key={k}>{label}
-   <input required aria-label={label} aria-invalid={!!errors[k]} aria-describedby={errors[k]?item.id+k:undefined} inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={item[k]} onChange={e=>update(item,k,e.target.value)}/>
+   <EntryInput required zeroDefault={k==='discount'} aria-label={label} aria-invalid={!!errors[k]} aria-describedby={errors[k]?item.id+k:undefined} inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={item[k]} onValue={value=>update(item,k,value)}/>
    {errors[k]&&<small id={item.id+k}>{errors[k]}</small>}
   </label>
  })}
@@ -179,7 +180,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
  <div className="charge-fields">
  {(Object.keys(fields) as (keyof typeof fields)[]).map(k=>{
  const bad=!Number.isSafeInteger(cents(d[k]))
- return <label key={k}>{fields[k]}<input aria-label={fields[k]} aria-invalid={bad} inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/>
+ return <label key={k}>{fields[k]}<EntryInput zeroDefault={k!=='subtotal'&&k!=='total'} aria-label={fields[k]} aria-invalid={bad} inputMode="decimal" required value={d[k]} onValue={value=>set({...d,[k]:value})}/>
  {bad&&<small>Enter dollars and cents, or 0 if none.</small>}</label>
  })}
  </div>

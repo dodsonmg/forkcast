@@ -15,6 +15,7 @@
 - v0.5.5 • clearer receipt options and a distinct review confirmation.
 - v0.6.0 • released • whole-item claims for individuals and households, publisher-set tip, proportional charges, automatic reconciliation, split evenly and six-diner regression coverage.
 - v0.6.1 • mobile receipt alignment, half-glass scan handling, clearer claim lists and group totals and simpler published check controls (released).
+- v0.6.3 • faster numeric entry in Split (in testing).
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.
 
