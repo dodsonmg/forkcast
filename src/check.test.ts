@@ -116,3 +116,16 @@ it('combines identical prices and discount rates only on fresh publication',asyn
  expect(result.items[0].gross).toBe(600)
  expect(b.items[0].qty).toBe(1)
 })
+it('separates half-glass sizes only with an unambiguous printed count',async()=>{
+ const scan=async(text:string)=>{
+  const items=[{name:'GL-WHITE',quantity:'1/2',line_price:'8.50'}]
+  const send=async()=>Response.json({usage:{input_tokens:500,output_tokens:100},output:[{content:[{text:JSON.stringify({...s,items,text})}]}]})
+  return readScan(await recognize('sample','',send)).items[0]
+ }
+ const line='2  1/2 GL-WHITE   8.50'
+ expect(await scan(line)).toMatchObject({qty:'2',name:'1/2 GL-WHITE',unit:'4.25',gross:'8.50'})
+ expect(await scan('1 1/2 GL-WHITE 8.50')).toMatchObject({qty:'1',unit:'8.50'})
+ for(const text of ['1/2 GL-WHITE 8.50','1 1/2 GL-WHITE 4.25',line+'\n1 1/2 GL-WHITE 8.50']){
+  expect(rowErrors(await scan(text)).qty).toBeTruthy()
+ }
+})
