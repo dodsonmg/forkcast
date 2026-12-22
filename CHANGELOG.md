@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.4 • development
+## 0.5.4
 - Add revocable browser scan grants alongside single-meal grants.
 - Show editable receipt summaries and field-specific feedback. Support confirmed publisher replacement.
 - Read both version labels from package.json and enforce stable version increments on main pushes.
