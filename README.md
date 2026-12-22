@@ -6,7 +6,7 @@ Mobile-first, account-free meal planning. Dates, Places and Split are independen
 
 When a receipt photo is ready, use **Trim**, **Change** or **Remove** below the preview. Only **Send to OpenAI and scan** sends the image for recognition.
 
-Use **Copy link** next to **Share meal** on Overview to copy an invitation without opening the share menu.
+Use **Copy link** next to **Share meal** on Overview or Split to copy an invitation without opening the share menu.
 
 Help highlights the names of controls to look for in the app.
 
