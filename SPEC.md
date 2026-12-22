@@ -18,11 +18,13 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Treat repeated identical products as one line with quantity, avoiding competing claims to distinct units.
 - Preserve original OCR text locally during review, identify uncertain lines and arithmetic mismatches; manual corrections take precedence.
 - Detect strings such as 'gratuity included', 'automatic gratuity', 'service charge'; prominently flag and request confirmation. Service charge is not automatically assumed to be a tip. If included gratuity confirmed, default additional tip to $0; never count included amount twice.
-- Tip entry accepts fixed amount or percentage of pretax subtotal; tax and tip allocated in proportion to each participant's item subtotal.
+- Only the receipt publisher sets the check-wide additional tip, as a fixed amount or a percentage of the discounted pretax subtotal. Keep this separate from the printed total. Reconcile participant totals to the printed total plus the additional tip.
 - Use integer cents for monetary calculations and deterministic remainder allocation so participant totals sum exactly to bill total.
-- Flag under/overallocated quantities, missing participants, receipt/subtotal mismatches. Mark totals provisional until reconciled.
+- Flag under/overallocated quantities, receipt/subtotal mismatches. Mark totals provisional until reconciled.
 - Apply item discounts to their items, then distribute check-wide discounts proportionally. Allocate tax and tip by discounted pretax share. Keep service charges distinct. Ask the scanner to classify ambiguous charges, discounts, gratuity and tax-inclusive pricing before confirmation. Never count included charges twice.
 - A participant may claim for a household. Use plus and minus controls for whole quantities only. Each unit belongs to one participant. Someone covering other diners can claim their items without adding them to the meal. Keep provisional amounts visible until all discrepancies resolve.
+- Autosave claims atomically. Show remaining quantities under Available and hide exhausted rows. Keep personal claims under Your items. A release restores availability. On a collision, refresh availability and explain the conflict without losing other claims.
+- “I’m done” opens a personal breakdown. “Edit my items” restores the controls. Closing a browser preserves saved claims. Reconcile automatically when quantities and amounts balance, even if some participants never claim anything or tap Done. Recalculate after edits.
 - The scanner reviews the private draft and publishes only confirmed structured fields. Allow later corrections with version checks, warn before affecting claims, retain unaffected claims by stable line ID and flag incompatible claims for review.
 - Split entry prioritizes Scan receipt (camera or existing image). Enter items manually opens the same editor. Split evenly is a secondary shortcut using the total including tax, additional tip and headcount. Apply deterministic penny rounding. No receipt required.
 

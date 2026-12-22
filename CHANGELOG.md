@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Document automatic reconciliation, claim conflicts and check-wide tipping for v0.6.
 - Limit planned v0.6 claims to whole quantities and defer splitting a single item among diners.
 - Recognize percentage-labeled tax rows and use the printed amount.
 - Review items and charges together and support printed subtotals that include service.

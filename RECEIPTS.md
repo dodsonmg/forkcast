@@ -24,6 +24,9 @@
 
 Add per-participant claims, whole quantities for households, correction warnings and provisional totals. Keep Split evenly secondary. No payments or payer tracking.
 
+- Race two participants for the last unit. Accept exactly one claim and show “That item was just claimed” to the other participant. Repeat with two available units and accept both claims.
+- Close a browser before Done. Verify that its saved claims count toward reconciliation. Release one unit after reconciliation and verify that it reappears and totals become provisional.
+- With discounted pretax amounts of $30 and $20, the publisher’s 20% tip and a fixed $10 tip both allocate $6 and $4. With gratuity already included, verify the default additional tip is zero.
 - For three $12 pizzas, A claims two for their household and B claims one. Expect $24 and $12 before charges. No other participant is required.
 - A $3 item discount on A’s $23 and a $3 check discount across A and B’s remaining $20 and $10 give $18 and $9. With $2.70 tax and $5.40 tip, expect $23.40 and $11.70.
 - $100 already including tax and gratuity, split three ways with no additional tip, gives $33.34, $33.33 and $33.33.

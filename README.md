@@ -63,3 +63,5 @@ Receipt amounts accept a leading decimal point. For example, `.4` and `.40` both
 Review items includes the scanned charges and editable totals. If the printed subtotal already includes service, enter both amounts as printed and check the service box. Published checks show the discounted item subtotal and the service charge separately.
 
 For tax labels such as `TAX 6%`, Forkcast uses the printed dollar amount. Verify missing, conflicting or multiple tax amounts manually.
+
+In the v0.6 plan, the receipt publisher sets one tip. Everyone can see their running total and edit their claims without waiting for others to tap Done.
