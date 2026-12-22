@@ -1,11 +1,26 @@
 import {useRef,useState} from 'react'
 
 const pages=[
- ['Invite your friends','Create a meal, enter your name and tap Share meal on Overview. Friends open the link and join by name. Already have a link? Use Join a meal to paste it here.'],
- ['Pick a day and a place','Suggest dates or restaurants, then start voting for everyone. Vote Yes, Maybe or No on dates. Rank your favorite places first. Anyone can confirm a choice in Results. Already decided? Enter it on Overview.'],
- ['Bring the check','Go straight to Split whenever you like. Enter items manually or scan with an approved device. Check quantities, charges and tip before publishing. To correct or replace your check, open View full receipt.'],
- ['Claim your share','Tap + for each item you’re covering. Sharing a dish? Use Share items, choose equal shares and save. Each person taps + to claim theirs. Tap I’m done for your breakdown or Edit my items to make changes. Totals can change until the check reconciles.']
-]
+ ['Invite your friends',<>
+  Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd>, tap <kbd>Share meal</kbd> to invite friends.
+  They can open the link or paste it into <kbd>Join a meal</kbd>.
+ </>],
+ ['Pick a day and a place',<>
+  Add suggestions in <kbd>Dates</kbd> or <kbd>Places</kbd>, then tap <kbd>Start voting</kbd> for everyone.
+  Vote <kbd>Yes</kbd>, <kbd>Maybe</kbd> or <kbd>No</kbd> on dates. Put your favorite restaurant first.
+  Anyone can confirm a choice in <kbd>Results</kbd>. Already decided? Enter it on <kbd>Overview</kbd>.
+ </>],
+ ['Bring the check',<>
+  Go straight to <kbd>Split</kbd> anytime. Choose <kbd>Enter items manually</kbd> or scan with an approved device.
+  Check quantities, charges and tip before you tap <kbd>Publish check</kbd>.
+  To correct or replace your check, open <kbd>View full receipt</kbd>.
+ </>],
+ ['Claim your share',<>
+  Tap <kbd>+</kbd> for each item you’re covering. Sharing a dish? Tap <kbd>Share items</kbd>, choose equal shares and tap <kbd>Save splits</kbd>.
+  Each person taps <kbd>+</kbd> to claim theirs. Tap <kbd>I’m done</kbd> for your breakdown or <kbd>Edit my items</kbd> to make changes.
+  Totals can change until the check reconciles.
+ </>]
+] as const
 
 export function Guide(){
  const modal=useRef<HTMLDialogElement>(null)

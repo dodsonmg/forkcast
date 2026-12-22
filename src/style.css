@@ -116,3 +116,4 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .rank-name::before{content:'';width:9px;height:18px;flex-shrink:0;background:radial-gradient(circle,#63826f 1.3px,transparent 1.5px) 0 0/4.5px 6px}
 .preference[data-drop=before]{box-shadow:0 -3px #287050}
 .preference[data-drop=after]{box-shadow:0 3px #287050}
+.guide kbd{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#eaf1eb;color:#194632;border-radius:4px;padding:0 .26em;font:600 .94em/1.4 system-ui,sans-serif}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1 (unreleased)
+- Highlight button and tab names throughout Help.
+
 ## 0.7.0
 - Add a four-step illustrated guide, automatic meal updates and drag controls alongside ranking arrows.
 
