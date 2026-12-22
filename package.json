@@ -1,6 +1,6 @@
 {
   "name": "forkcast",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run src",
     "test:e2e": "playwright test",
-    "test:api": "node tests/smoke.mjs && node tests/poll.mjs",
+    "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs",
     "test:smoke:live": "node tests/smoke.mjs --live"
   },
   "dependencies": {

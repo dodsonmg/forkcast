@@ -23,7 +23,7 @@ Deno.serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>(scanning?2010000:49152)){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
-  if(!b||!['scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
   if(scanning!==(b.action==='scan'))return respond({error:'invalid_request'},400);
   if(scanning){
@@ -46,7 +46,14 @@ Deno.serve(async req=>{
    return respond(result);
   }
   if(size>8192&&b.action!=='publishReceipt')return respond({error:'request_too_large'},413);
-  if(b.action==='publishReceipt'&&(Object.keys(payload).length!==2||!Number.isSafeInteger(payload.version)||!valid(payload.bill)))return respond({error:'invalid_receipt'},400);
+  if(b.action==='claim'&&(Object.keys(payload).length!==4||typeof payload.line!=='string'||!/^[a-f0-9-]{36}$/.test(payload.line)||
+   !Number.isSafeInteger(payload.version)||payload.version<1||
+   ![payload.qty,payload.previous].every(n=>Number.isInteger(n)&&n>=0&&n<=999)))return respond({error:'invalid_request'},400);
+  if(b.action==='publishReceipt'&&(Object.keys(payload).some(k=>!['bill','version','tip','release','replace'].includes(k))||
+   !Number.isSafeInteger(payload.version)||!valid(payload.bill)||
+   ('tip' in payload&&(!Number.isInteger(payload.tip)||payload.tip<0||payload.tip>99999999))||
+   ('release' in payload&&typeof payload.release!=='boolean')||('replace' in payload&&typeof payload.replace!=='boolean')))
+   return respond({error:'invalid_receipt'},400);
   if(b.action==='stage'&&(Object.keys(payload).length!==3||!['dates','places'].includes(payload.tool)||
     typeof payload.voting!=='boolean'||!Number.isSafeInteger(payload.version)))return respond({error:'invalid_request'},400);
   if(['suggest','removePlace','rank'].includes(b.action)){
@@ -71,7 +78,7 @@ Deno.serve(async req=>{
   if(payload.date){const d=new Date(payload.date+'T00:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==payload.date)return respond({error:'invalid_details'},400)}}
   const allowed=await rpc('forkcast_limit',{category:['create','join'].includes(b.action)?b.action:'other'});if(!allowed)return respond({error:'rate_limited'},429);
   const result=await rpc('forkcast_event',{action:b.action,event_token:b.event_token,participant_token:b.participant_token,payload});
-  const code=result.error==='not_found'?404:result.error==='unauthorized'?403:['stage_changed','conflict'].includes(result.error)?409:result.error?400:200;
+  const code=result.error==='not_found'?404:result.error==='unauthorized'?403:['stage_changed','conflict','claimed','confirm_release'].includes(result.error)?409:result.error?400:200;
   return respond(result,code);
  }catch{return respond({error:'server_error'},500)}
 });

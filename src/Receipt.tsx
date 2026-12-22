@@ -1,9 +1,12 @@
 import {useState,useEffect,useRef} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
+import {Claims,EvenSplit,TipInput,type Change,type People} from './Claims'
+import {noTip,tipCents} from './allocation'
+import {combineItems} from './check'
 import {approvalId} from './device'
 import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
-type Props={receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill)=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+type Props={people:People,change:Change,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
  return <section className="panel"><h3>Shared check · USD</h3>
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
@@ -80,7 +83,8 @@ function ItemEditor({item,index,scanned,update,remove}:{
  </div></details>
 }
 
-export function Receipt({receipt,actor,busy,publish,scan}:Props){
+export function Receipt({receipt,actor,busy,publish,scan,change,people,offline}:Props){
+ const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
  const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
@@ -90,11 +94,14 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  const controller=useRef<AbortController|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
  const b=bill(d),t=totals(b)
+ const base=b.subtotal-(b.taxIncluded?b.tax:0)
+ const tip=tipCents(tipInput,base)
+ const canPublish=valid(b)&&Number.isSafeInteger(tip)&&base>=0&&(b.subtotal>0||b.total+tip===0)
  const printedSubtotal=t.subtotal+(d.serviceInSubtotal?b.service:0)
  const serviceMatches=!d.serviceInSubtotal&&b.service>0&&b.subtotal===t.subtotal+b.service
  const stale=(receipt?.version??0)!==version
  function discard(){
-  replace(null);edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
+  setTip(noTip);replace(null);edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
  }
  async function recognize(){
   const c=new AbortController();controller.current=c;wait(true);say('')
@@ -136,12 +143,23 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  </>}
  {image&&!trimming&&(!receipt||replacement!==null||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
  </section>
- {version===null&&receipt&&replacement===null&&<><Summary b={receipt.bill}/>{receipt.owner===actor?<><button className="secondary" onClick={()=>{set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
- <button onClick={()=>{set(draft());replace(receipt.version)}}>Replace check</button></>:<p>Only the person who published can correct this check.</p>}</>}
+ {version===null&&replacement===null&&<>
+ {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} busy={busy} offline={offline}/>
+ <details className="panel"><summary>View full receipt</summary><Summary b={receipt.bill}/></details>{receipt.owner===actor?<><button className="secondary" onClick={()=>{setTip({mode:'amount',input:money(receipt.tip??0)});set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
+ <button onClick={()=>{setTip(noTip);set(draft());replace(receipt.version)}}>Replace check</button></>:<p>Only the person who published can correct this check.</p>}</>}
+ <EvenSplit/></>}
  {version!==null&&<form onSubmit={async e=>{
   e.preventDefault()
-  if(!valid(b)||busy||stale||!confirm(replacement!==null?'Replace the shared check for everyone? The previous check cannot be restored.':'Publish reviewed amounts to everyone? Only you can edit this check.'))return
-  try{await publish(version,b);discard()}catch{say('Could not publish. Refresh meal to check for changes or retry.')}
+  if(!canPublish||busy||stale)return
+  const replacing=replacement!==null
+  const release=!!receipt?.claims?.length
+  const warning=replacing?'Replace this check and clear all claims for everyone?':release?
+   'Update the shared check? Prices and totals may change. Renamed, removed or repriced items and quantities reduced below existing claims will release those claims.':'Publish reviewed amounts to everyone? Only you can edit this check.'
+  if(!confirm(warning))return
+  try{
+   if(await publish(version,replacing||version===0?combineItems(b):b,tip,replacing,release))discard()
+   else say('Claims changed. Refresh the meal and review before publishing again.')
+  }catch{say('Could not publish. Refresh meal to check for changes or retry.')}
  }}>
  <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
  <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>
@@ -171,12 +189,18 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
   const diff=t[k]-b[k]
   return Number.isFinite(diff)&&diff!==0&&<p key={k}>Calculated {k} is ${money(Math.abs(diff))} {diff>0?'above':'below'} the printed {k}.</p>
  })}
- {source&&<label className="receipt-option confirmation"><input required type="checkbox"/><span>I verified quantities, charges and discounts</span></label>}
+ <TipInput value={tipInput} onChange={setTip} amount={tip} base={base}/>
+ {b.gratuity>0&&<p>Gratuity of ${money(b.gratuity)} is already included. Any extra tip is added on top.</p>}
+ {b.service>0&&<p>Service is a separate charge. Check whether it covers gratuity.</p>}
+ {canPublish&&<p>Group total with tip · ${money(b.total+tip)}</p>}
+ {base<0&&<p>Included tax exceeds the item subtotal.</p>}
+ {b.subtotal===0&&b.total+tip>0&&<p>Charges need a positive item subtotal. Check discounts or use Split evenly.</p>}
+ {source&&<label className="receipt-option confirmation" ><input required type="checkbox"/><span>I verified quantities, charges and discounts</span></label>}
  {d.items.length===0&&<p>Add at least one item.</p>}
  {t.subtotal<0&&<p>The check discount exceeds the item subtotal.</p>}
  {b.taxIncluded&&b.tax>b.total&&<p>Included tax exceeds the printed total.</p>}
  {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
- <button className="primary" disabled={stale||!valid(b)}>{replacement!==null?'Publish replacement':'Publish check'}</button>
+ <button className="primary" disabled={stale||!canPublish}>{replacement!==null?'Publish replacement':'Publish check'}</button>
  <button type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
  </div>
 }

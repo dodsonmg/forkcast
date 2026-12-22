@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add whole-unit household claims, live provisional amounts, group totals and automatic reconciliation.
+- Add a publisher-set extra tip, deterministic penny allocation and a standalone even split.
 - Align receipt checkboxes beside their labels and distinguish the final review confirmation.
 - Document planned device enrollment, renewal and owner controls for paid scans.
 

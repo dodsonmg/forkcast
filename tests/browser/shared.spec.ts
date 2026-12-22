@@ -221,6 +221,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await button(a,'Publish check').click();
  await expect(button(a,'Correct check')).toBeVisible();
  await button(b,"Refresh meal").click();
+ await b.getByText('View full receipt',{exact:true}).click();
  await expect(b.getByText(/2 × Tea/)).toBeVisible();
  await expect(b.getByText('Service charge · $1.00')).toBeVisible();
  await expect(b.getByText('Printed total · $8.50')).toBeVisible();
@@ -229,6 +230,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(button(b,'Replace check')).toHaveCount(0);
  await button(a,'Replace check').click();
  await button(a,'Cancel replacement').click();
+ await a.getByText('View full receipt',{exact:true}).click();
  await expect(a.getByText(/2 × Tea/)).toBeVisible();
  await button(a,'Replace check').click();
  await button(a,'Enter items manually').click();
@@ -243,6 +245,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(b.getByText(/2 × Tea/)).toBeVisible();
  a.once('dialog',d=>d.accept());
  await button(a,'Publish replacement').click();
+ await a.getByText('View full receipt',{exact:true}).click();
  await expect(a.getByText(/1 × Replacement soup/)).toBeVisible();
  await button(b,'Refresh meal').click();
  await expect(b.getByText(/1 × Replacement soup/)).toBeVisible();

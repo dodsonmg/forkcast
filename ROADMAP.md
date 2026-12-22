@@ -13,7 +13,7 @@
 - Receipt editing refinement • support fractional prices, percentage-labeled tax, whole-check review and service-inclusive subtotals.
 - v0.5.4 • browser scan grants, compact receipt editing, validation, publisher replacement and release version checks.
 - v0.5.5 • clearer receipt options and a distinct review confirmation.
-- v0.6: whole-item claims for individuals and households, publisher-set tip, proportional charges, automatic reconciliation and split evenly.
+- v0.6.0 • development • whole-item claims for individuals and households, publisher-set tip, proportional charges, automatic reconciliation and split evenly.
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.
 

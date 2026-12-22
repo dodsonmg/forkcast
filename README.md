@@ -72,3 +72,6 @@ Tap a receipt row to edit it. Check any unpriced extra against the original imag
 The [scan approval roadmap](ROADMAP.md#planned--scan-approval) describes future enrollment and owner controls. Current approvals use the browser ID under Split → Scan access.
 
 Tap the box or its adjacent text to toggle a receipt option. The shaded confirmation row is required for scanned checks.
+
+### v0.6.0 • development
+Open Split on a published meal. Use + to cover whole units for yourself or your household and − to release one. Each change saves automatically. Your running total includes your share of the charges. I’m done shows a personal breakdown and Edit my items returns to claiming. A meal reconciles automatically when every unit is covered. The publisher sets the extra tip during review or via Correct check. Split evenly is a separate calculator on Home and Split that works without a receipt.

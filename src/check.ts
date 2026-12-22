@@ -1,5 +1,5 @@
 import type {Bill} from '../supabase/functions/meal/receipt'
-export type Published={version:number,owner:string,bill:Bill}
+export type Published={claims?:import('./allocation').Claim[],tip?:number,version:number,owner:string,bill:Bill}
 export const money=(n:number)=>Number.isSafeInteger(n)?(n/100).toFixed(2):''
 export function cents(raw:string){
  const fraction=/^\$?\.(\d{1,2})$/.exec(raw.trim())
@@ -63,4 +63,20 @@ export function rowErrors(i:Row){
  if(!errors.unit&&!errors.gross&&!errors.qty&&unit*Number(i.qty)!==gross)errors.gross='Match quantity × unit price.'
  if(!Number.isSafeInteger(discount)||discount>gross)errors.discount='Use 0 through the line price.'
  return errors
+}
+
+// Pool equivalent units only on initial publication or replacement.
+// Corrections preserve stable IDs, including independently claimed rows.
+export function combineItems(b:Bill):Bill{
+ const items:Bill['items']=[]
+ for(const item of b.items){
+  const match=items.find(i=>i.name.toLowerCase()===item.name.toLowerCase()&&i.unit===item.unit&&
+   i.discount*item.qty===item.discount*i.qty&&i.qty+item.qty<=999&&i.gross+item.gross<=99999999)
+  if(match){
+   match.qty+=item.qty
+   match.gross+=item.gross
+   match.discount+=item.discount
+  }else items.push({...item})
+ }
+ return {...b,items}
 }

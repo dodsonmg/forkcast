@@ -71,7 +71,13 @@ begin
  update forkcast_private.scan_devices set until_at=now() where approval_id=approval;
  if public.authorize_scan(owner_actor,device,null) then raise exception 'expired device'; end if;
  update forkcast_private.scan_devices set until_at=now()+interval '1 day' where approval_id=approval;
+ if has_table_privilege('anon','forkcast_private.claims','SELECT') or has_table_privilege('authenticated','forkcast_private.claims','INSERT') then raise exception 'claim access'; end if;
+ z:=public.forkcast_event('publishReceipt',a,b,'{"version":1,"bill":{"items":[{"id":"x","qty":1}]}}');
+ z:=public.forkcast_event('claim',a,b,'{"version":2,"line":"x","previous":0,"qty":1}');
+ if jsonb_array_length(z->'receipt'->'claims') is distinct from 1 then raise exception 'claim failed %',z->>'error'; end if;
+ if public.forkcast_event('claim',a,repeat('e',64),'{"version":2,"line":"x","previous":0,"qty":1}')->>'error' is distinct from 'claimed' then raise exception 'claim collision'; end if;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
+ if exists(select from forkcast_private.claims where event_id=eid) then raise exception 'claim cascade'; end if;
  if not public.authorize_scan(second_actor,device,gen_random_uuid()) or public.authorize_scan(second_actor,device,null)
   then raise exception 'cross-meal allowance'; end if;
  delete from forkcast_private.scan_devices where approval_id=approval;
@@ -82,6 +88,7 @@ begin
  if public.authorize_scan(second_actor,null,null) then raise exception 'expired meal scan'; end if;
  z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
  if not exists(select 1 from cron.job where jobname='forkcast-expire-meals' and active) then raise exception 'cleanup not scheduled'; end if;
+ if public.forkcast_event('claim',d,c,'{}')->>'error' is distinct from 'not_found' then raise exception 'expired claim'; end if;
  if public.forkcast_event('vote',d,c,jsonb_build_object('date',current_date,'choice','Yes'))->>'error' is distinct from 'not_found' then raise exception 'expired vote'; end if;
  delete from forkcast_private.events where expires_at<=now();
  if exists(select 1 from forkcast_private.participants where event_id=otherid) then raise exception 'expiry cascade failed'; end if;

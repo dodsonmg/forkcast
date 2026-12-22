@@ -63,3 +63,19 @@
 .receipt-item[open] summary::after{transform:rotate(180deg)}
 .check input[aria-invalid=true]{border-color:#a43f1c}
 .check .line small,.check .charge-fields small{display:block;color:#913714;font-size:13px;font-weight:500;grid-column:1/-1}
+.claiming .my-total{position:sticky;top:6px;z-index:2;background:#214c39;color:white;padding:12px 14px;border-radius:12px;box-shadow:0 3px 8px #112c1b18}
+.my-total div,.parts p,.claim-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.my-total strong{font-size:24px}
+.my-total small{color:#e6f2e8}
+.my-total p{margin:6px 0 0}
+.parts b,.my-total strong{font-variant-numeric:tabular-nums;flex-shrink:0}
+.parts p{margin:6px 0}
+.claim-line{padding:7px 0;border-top:1px solid #e2e5de}
+.claim-line div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.claim-line small{display:block;font-weight:400}
+.claiming .claim-line button{margin:0;font-size:22px;padding:0;min-width:44px;min-height:44px}
+.claiming h3,.tip-entry h3{margin:18px 0 6px}
+.tip-entry button[aria-pressed=true]{background:#234c39;color:white}
+.tip-entry button{margin:0 6px 8px 0}
+.tip-entry,.claiming details{border-top:1px solid #e2e5de;margin-top:12px}
+.even summary{padding:8px 0}

@@ -106,3 +106,13 @@ it('retains an explicitly priced upgrade and flags a missing price for review',(
  expect(rowErrors({...d.items[1],discount:'.45'})).toHaveProperty('discount')
  expect(rowErrors({...d.items[1],qty:'3',unit:''}).unit).toContain('divide evenly')
 })
+
+it('combines identical prices and discount rates only on fresh publication',async()=>{
+ const {combineItems}=await import('./check')
+ const b=bill(readScan({...s,items:['3','3','4','3'].map(line_price=>({name:'Tea',quantity:'1',line_price}))}))
+ b.items[3].discount=10
+ const result=combineItems(b)
+ expect(result.items.map(i=>i.qty)).toEqual([2,1,1])
+ expect(result.items[0].gross).toBe(600)
+ expect(b.items[0].qty).toBe(1)
+})

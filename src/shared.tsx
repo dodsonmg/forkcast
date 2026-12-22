@@ -7,6 +7,7 @@ import {formatDate,type Choice} from './model';
 import {Places} from './Places';
 import {runoff,type Poll} from './runoff';
 import {deviceToken} from './device'
+import {EvenSplit} from './Claims'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
 type Person={id:string;name:string};
@@ -108,6 +109,50 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   queue.current=request.catch(()=>{});
   return request;
  }
+ const [splitOffline,setSplitOffline]=useState(false)
+ function mergeSplit(entry:Saved,data:EventData){
+  if(entry.data.id!==data.id)return
+  remember({...entry,data:{...entry.data,receipt:data.receipt,participants:data.participants}})
+  setSplitOffline(false)
+ }
+ // Keep the shared check current without overwriting local overview or receipt edits.
+ useEffect(()=>{
+  if(!current||tab!=='Split'||saving||invite||creating||joining)return
+  const entry=current
+  let cancelled=false,reading=false
+  async function sync(){
+   if(reading||document.hidden||lock.current)return
+   reading=true
+   try{
+    const data=await api('get',entry.credential)
+    if(cancelled||lock.current)return
+    if(JSON.stringify([data.receipt,data.participants])!==JSON.stringify([entry.data.receipt,entry.data.participants]))mergeSplit(entry,data)
+    else setSplitOffline(false)
+   }catch(error){
+    if(cancelled||lock.current)return
+    if(error instanceof ApiError&&error.code==='not_found'){remove(entry.credential.event);fail(error)}
+    else setSplitOffline(true)
+   }finally{reading=false}
+  }
+  void sync()
+  const timer=setInterval(sync,10000)
+  document.addEventListener('visibilitychange',sync)
+  return ()=>{cancelled=true;clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
+ },[current,tab,saving,invite,creating,joining])
+ async function claim(line:string,previous:number,qty:number){
+  if(!current?.data.receipt||lock.current||saving)throw Error('Wait for the current save.')
+  const version=current.data.receipt.version
+  lock.current=true;setBusy(true)
+  try{
+   const data=await api('claim',current.credential,{version,line,previous,qty})
+   mergeSplit(current,data)
+  }catch(error){
+   const code=error instanceof ApiError?error.code:''
+   try{mergeSplit(current,await api('get',current.credential))}
+   catch{setSplitOffline(true);throw Error('Could not verify this change. Reconnect and refresh the meal.')}
+   throw Error(code==='claimed'?'That item was just claimed.':code==='conflict'?'The check changed. Review the refreshed quantities.':'Save uncertain. Check your refreshed items.')
+  }finally{lock.current=false;setBusy(false)}
+ }
  const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place};
  const dirty=JSON.stringify(draft)!==JSON.stringify(details);
  function changeStage(tool:'dates'|'places',voting:boolean){
@@ -164,15 +209,24 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value})}/></label><button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><button className="primary" disabled={saving} onClick={()=>void share()}>Share meal</button><details className="manage-places"><summary>Invitation link</summary><input readOnly aria-label="Invitation link" value={inviteUrl(current.credential.event)} onFocus={e=>e.target.select()}/><p className="muted">Anyone with this link can join. Only share with your group.</p></details></>:tab==='Places'&&current.data.places?<Places key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={place=>void save(undefined,place)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt key={current.data.id} receipt={current.data.receipt} actor={current.data.you} busy={saving}
- publish={async(version,bill)=>{
-  let done=false;
+ people={current.data.participants} change={claim} offline={splitOffline}
+ publish={async(version,bill,tip,replace,release)=>{
+  let done=false,changed=false;
   await run(async()=>{
-   const data=await api('publishReceipt',current.credential,{version,bill});
-   if(!data.receipt)throw Error();
-   remember({...current,data:{...current.data,receipt:data.receipt}});
-   done=true;
+   try{
+    const data=await api('publishReceipt',current.credential,{version,bill,tip,replace,release});
+    if(!data.receipt)throw Error();
+    mergeSplit(current,data)
+    done=true;
+   }catch(error){
+    if(error instanceof ApiError&&error.code==='confirm_release'){
+     mergeSplit(current,await api('get',current.credential))
+     changed=true
+    }else throw error
+   }
   });
-  if(!done)throw Error();
+  if(!done&&!changed)throw Error();
+  return done
  }}
  scan={async(image,signal)=>{
   const device_token=deviceToken();
@@ -187,6 +241,6 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   return request({image,id:crypto.randomUUID()});
  }}/></div>
  <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()} · Only the check publisher can edit receipt items.</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button></>:<>
- <section className="hero"><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}<button className="secondary" disabled={saving} onClick={onLocal}>Local meals & example tools</button></>}
+ <section className="hero"><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><EvenSplit/><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}<button className="secondary" disabled={saving} onClick={onLocal}>Local meals & example tools</button></>}
  <footer>Forkcast · A little easier together.</footer></main>
 }
