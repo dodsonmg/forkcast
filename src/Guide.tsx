@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react'
+import {useId,useRef,useState} from 'react'
 
 const pages=[
  ['Invite your friends',<>
@@ -22,25 +22,57 @@ const pages=[
  </>]
 ] as const
 
-export function Guide(){
+const splitPages=[
+ ['One pizza, two friends',<>
+  On <kbd>Split</kbd>, tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>. Your friend opens the link, joins by name and taps <kbd>Split</kbd>. Only one of you needs to enter the check.
+ </>],
+ ['Add the check',<>
+  Choose <kbd>Enter items manually</kbd> or, on an approved device, <kbd>Take or choose a photo</kbd>. Trim personal details before you send it. For this example, enter one $12 pizza and $1 tax.
+ </>],
+ ['Check the math',<>
+  The printed total is $13. Add a 20% tip on the $12 subtotal. That’s $2.40, bringing the group total to $15.40. Review the amounts and tap <kbd>Publish check</kbd>. Friends see the items, not the photo.
+ </>],
+ ['Divide the pizza',<>
+  Before anyone claims the pizza, tap <kbd>Share items</kbd>. Tap <kbd>+</kbd> once to make 2 shares, then <kbd>Save splits</kbd>. Both $6 halves are still available. No protractor required.
+ </>],
+ ['Take your half',<>
+  Under Available, each friend taps <kbd>+</kbd> once on the pizza. Your half moves to Your items. Tap <kbd>−</kbd> to give it back. To undo the split, release all shares first, then set the count back to 1 and save.
+ </>],
+ ['Each friend owes $7.70',<>
+  Tap <kbd>I’m done</kbd> to see your $6 half, $0.50 tax and $1.20 tip. Use <kbd>Edit my items</kbd> to fix a mistake. Totals can change until you see <strong>Check reconciled</strong>. Open <kbd>Group totals</kbd> to check everyone’s amounts.
+ </>]
+] as const
+
+export function Guide({direct=false}:{direct?:boolean}){
  const modal=useRef<HTMLDialogElement>(null)
+ const titleId=useId()
  const [step,setStep]=useState(0)
- const [title,body]=pages[step]
+ const [split,setSplit]=useState(direct)
+ const parentStep=useRef(0)
+ const slides=split?splitPages:pages
+ const [title,body]=slides[step]
+ function show(index:number,walkthrough=split){
+  setSplit(walkthrough)
+  setStep(index)
+  if(modal.current)modal.current.scrollTop=0
+ }
  return <>
-  <button className="help-link" onClick={()=>{setStep(0);modal.current?.showModal()}}>Help</button>
-  <dialog ref={modal} className="guide" aria-labelledby="guide-title">
-   <div className="guide-head">How Forkcast works
+  <button className="help-link" onClick={()=>{show(0,direct);modal.current?.showModal()}}>{direct?'How to split':'Help'}</button>
+  <dialog ref={modal} className="guide" aria-labelledby={titleId}>
+   <div className="guide-head">{split?'How to split a check':'How Forkcast works'}
     <button onClick={()=>modal.current?.close()}>Close</button>
    </div>
-   <div className="guide-art" aria-hidden="true" style={{backgroundPosition:(step%2*100)+'% '+(step<2?0:100)+'%'}}/>
+   <div className={split?'guide-art split-art':'guide-art'} aria-hidden="true"
+    style={{backgroundPosition:(step%2*100)+'% '+Math.floor(step/2)*(split?50:100)+'%'}}/>
    <div aria-live="polite" aria-atomic="true">
-    <small>Step {step+1} of {pages.length}</small>
-    <h2 id="guide-title">{title}</h2>
+    <small>Step {step+1} of {slides.length}</small>
+    <h2 id={titleId}>{title}</h2>
     <p>{body}</p>
    </div>
+   {!split&&<button className="help-link" onClick={()=>{parentStep.current=step;show(0,true)}}>How to split a check</button>}
    <div className="guide-controls">
-    {step>0&&<button onClick={()=>setStep(step-1)}>Back</button>}
-    <button className="primary" onClick={()=>step===pages.length-1?modal.current?.close():setStep(step+1)}>{step===pages.length-1?'Done':'Next'}</button>
+    {(step>0||(split&&!direct))&&<button onClick={()=>step?show(step-1):show(parentStep.current,false)}>Back</button>}
+    <button className="primary" onClick={()=>step===slides.length-1?modal.current?.close():show(step+1)}>{step===slides.length-1?'Done':'Next'}</button>
    </div>
   </dialog>
  </>

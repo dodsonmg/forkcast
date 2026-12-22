@@ -1,3 +1,4 @@
+import {Guide} from "./Guide"
 import {EntryInput} from './EntryInput'
 import {useState,useEffect,useRef} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
@@ -125,7 +126,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
   set({...d,items:d.items.map(x=>x===i?next:x)})
  }
  const photoPreview=image&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>
- return <div className="check"><section className="panel"><h2>Split a check</h2>
+ return <div className="check"><section className="panel"><div className="split-heading"><h2>Split a check</h2><Guide direct/></div>
  {notice&&<p role="alert">{notice}</p>}
  {(!receipt||replacement!==null)&&version===null&&<div className="scan-actions">
  <Access actor={actor}/>

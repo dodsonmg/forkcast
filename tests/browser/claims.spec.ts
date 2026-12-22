@@ -307,6 +307,17 @@ test('invite directly from Split without publishing or losing the draft',async({
   await button(page,'Enter items manually').click()
   const item=page.getByLabel('Item',{exact:true})
   await item.fill('Private draft')
+  await button(page,'How to split').click()
+  const dialog=page.getByRole('dialog')
+  const titles=['One pizza, two friends','Add the check','Check the math','Divide the pizza','Take your half','Each friend owes $7.70']
+  for(const [i,title] of titles.entries()){
+   await expect(dialog.getByRole('heading')).toHaveText(title)
+   await expect(dialog).toContainText('Step '+(i+1)+' of 6')
+   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+   await button(page,i===5?'Done':'Next').click()
+  }
+  await expect(dialog).toBeHidden()
+  await expect(item).toHaveValue('Private draft')
   await page.context().grantPermissions(['clipboard-read','clipboard-write'])
   await button(page,'Copy link').click()
   await expect(page.getByText('Link copied.',{exact:true})).toBeVisible()

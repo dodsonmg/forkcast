@@ -129,3 +129,8 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .photo-tools button{padding-inline:2px;font-size:.94rem}
 .scan-note{font-size:.9rem;line-height:1.45;margin:12px 0 0;color:#405448}
 .scan-actions input[type=file][hidden]{display:none}
+.split-heading{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.split-heading h2{margin:0}
+.split-heading .help-link,.guide>.help-link{font-size:.9rem;padding:0;margin:0}
+.guide>.help-link{display:block;margin:0 auto 6px}
+.guide-art.split-art{background-image:url('./split-guide.webp');background-size:200% 300%}
