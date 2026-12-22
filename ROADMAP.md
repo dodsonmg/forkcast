@@ -23,9 +23,20 @@
 - Automatically refresh suggestions, votes, results and confirmations while viewing the meal. Preserve unsaved edits and the current tab.
 - Let diners drag restaurant tiles up and down to rank them. Keep the arrows as an accessible alternative.
 
-## Deferred • shared items
+## Planned • illustrated introduction and help
 
-Consider letting several participants divide the cost of a single item, such as one appetizer. Keep share controls out of v0.6 so each row needs only a quantity selector. Split evenly remains available for the entire check.
+Offer a short, skippable cartoon walkthrough that people can reopen from Help. Show both the host and invited diner. Let someone opening a meal link join directly.
+
+1. Create a meal and share its link. Show a friend joining by name.
+2. Suggest and vote on dates and places, or go straight to Split.
+3. Scan or enter a check, review the amounts and publish. Show publishers where to find Correct check and Replace check under View full receipt.
+4. Claim items, check the personal total and use Edit my items to fix a mistake.
+
+## Design discussion • shared items
+
+Explore dividing one unit, such as an appetizer, between diners. Preserve one-tap + and − for whole units without an extra prompt. Keep Split evenly separate for the entire check.
+
+Review a phone mockup before implementation. Compare a single Share an item action near Available with a secondary action on each row. Decide how diners join or leave a share, how to handle multiple identical items, and how rounding and unclaimed portions appear in totals.
 
 ## Planned • scan approval
 

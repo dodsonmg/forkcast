@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.1
+- Completed user acceptance testing. Recorded feedback on finding the receipt editing controls.
 - Distinguish claimed items from available items with separate labeled sections.
 - Keep half-glass sizes in the description when the scan shows a separate count.
 - Separate the printed check and tip from the column of diner shares. Add a rule above the group total.
