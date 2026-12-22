@@ -75,3 +75,5 @@ Tap the box or its adjacent text to toggle a receipt option. The shaded confirma
 
 ### v0.6.0 • development
 Open Split on a published meal. Use + to cover whole units for yourself or your household and − to release one. Each change saves automatically. Your running total includes your share of the charges. I’m done shows a personal breakdown and Edit my items returns to claiming. A meal reconciles automatically when every unit is covered. The publisher sets the extra tip during review or via Correct check. Split evenly is a separate calculator on Home and Split that works without a receipt.
+
+The six-diner browser test verifies each personal breakdown and all six group views against independently calculated amounts. See TESTING.md for the example.

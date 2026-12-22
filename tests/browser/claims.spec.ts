@@ -92,3 +92,112 @@ test('household claims, personal Done, reload, live updates and reversible recon
   await expect(a.getByText('Meal closed for everyone.')).toBeVisible()
  }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
+
+test('six diners independently reconcile a discounted dinner with service, gratuity and a spare tax cent',async({browser,baseURL})=>{
+ const names=['Ada','Ben','Cal','Dee','Eli','Flo']
+ const dishes=['Soup','Salad','Sandwich','Pasta','Salmon','Steak']
+ const prices=['9','12','17','22','27','32']
+ // After the $2 soup coupon and a $3 tea each, diners have $10 through $35
+ // in $5 steps. Deduct 10%, add 8% tax plus one cent, 4% service, 18%
+ // included gratuity and 2% extra tip. The largest tax remainder is Flo's.
+ // Fixed oracle in cents, independent of the application's allocation code.
+ const expected=[
+  [900,72,36,162,18,1188],
+  [1350,108,54,243,27,1782],
+  [1800,144,72,324,36,2376],
+  [2250,180,90,405,45,2970],
+  [2700,216,108,486,54,3564],
+  [3150,253,126,567,63,4159],
+ ]
+ const usd=(n:number)=>'$'+(n/100).toFixed(2)
+ const contexts=await Promise.all(names.map((_,i)=>browser.newContext({
+  viewport:{width:i%2?390:320,height:844},isMobile:true,hasTouch:true
+ })))
+ try{
+  const pages=await Promise.all(contexts.map(c=>c.newPage()))
+  const host=pages[0]
+  await host.goto(baseURL!)
+  await host.getByRole('button',{name:'Create meal'}).click()
+  await host.getByLabel('Your name').fill(names[0])
+  await button(host,'Create meal').click()
+  await host.getByText('Invitation link',{exact:true}).click()
+  const link=await host.getByLabel('Invitation link').inputValue()
+  await Promise.all(pages.slice(1).map(async(p,i)=>{
+   await p.goto(link)
+   await p.getByLabel('Your name').fill(names[i+1])
+   await button(p,'Join meal').click()
+   await expect(button(p,'Split')).toBeVisible()
+  }))
+  await button(host,'Split').click()
+  await button(host,'Enter items manually').click()
+  for(const [i,name] of [...dishes,'Tea'].entries()){
+   if(i)await button(host,'Add item').click()
+   const row=host.locator('.receipt-item').nth(i)
+   await row.getByLabel('Item',{exact:true}).fill(name)
+   if(name==='Tea')await row.getByLabel('Qty').fill('6')
+   await row.getByLabel('Unit price').fill(prices[i]??'3')
+   if(name==='Soup')await row.getByLabel('Discount',{exact:true}).fill('2')
+  }
+  for(const [label,amount] of Object.entries({
+   'Check discount':'13.50','Subtotal after discounts':'121.50','Tax':'9.73',
+   'Service charge':'4.86','Gratuity on check':'21.87','Printed total':'157.96'
+  }))await host.getByLabel(label,{exact:true}).fill(amount)
+  await expect(host.getByText('Group total with tip · $157.96')).toBeVisible()
+  await button(host,'Percent').click()
+  await host.getByLabel('Tip percentage (%)').fill('2')
+  await expect(host.getByText('Group total with tip · $160.39')).toBeVisible()
+  host.once('dialog',d=>d.accept())
+  await button(host,'Publish check').click()
+  await expect(button(host,'Claim Soup')).toBeVisible()
+  await Promise.all(pages.slice(1).map(p=>button(p,'Split').click()))
+  // Wait for each real write before starting another wave. No mocked responses.
+  async function wave(actions:string[]){
+   await Promise.all(pages.map(async(p,i)=>{
+    const saved=p.waitForResponse(r=>r.url().endsWith('/meal')&&r.request().method()==='POST'&&r.request().postDataJSON().action==='claim')
+    await button(p,actions[i]).click()
+    expect((await saved).status()).toBe(200)
+    await expect(button(p,'Refresh meal')).toBeEnabled()
+   }))
+  }
+  await wave(dishes.map(d=>'Claim '+d))
+  await wave(names.map(()=>'Claim Tea'))
+  await Promise.all(pages.map(async p=>{
+   await expect(total(p)).toContainText('Check reconciled',{timeout:20000})
+   await expect(button(p,'Claim Tea')).toHaveCount(0)
+   await expect(button(p,'Release Tea')).toBeVisible()
+  }))
+  // Transfer dishes and drinks between pairs, then reverse the transfers.
+  await wave(names.map((_,i)=>i%2?'Release Tea':'Release '+dishes[i]))
+  await Promise.all(pages.map(p=>button(p,'Refresh meal').click()))
+  await Promise.all(pages.map(p=>expect(total(p)).toContainText('6 items remain')))
+  await wave(names.map((_,i)=>i%2?'Claim '+dishes[i-1]:'Claim Tea'))
+  await Promise.all(pages.map(p=>expect(total(p)).toContainText('Check reconciled',{timeout:20000})))
+  await wave(names.map((_,i)=>i%2?'Release '+dishes[i-1]:'Release Tea'))
+  await Promise.all(pages.map(p=>button(p,'Refresh meal').click()))
+  await Promise.all(pages.map(p=>expect(total(p)).toContainText('6 items remain')))
+  await wave(names.map((_,i)=>i%2?'Claim Tea':'Claim '+dishes[i]))
+  const amounts=await Promise.all(pages.map(async(p,i)=>{
+   await expect(total(p)).toContainText('Check reconciled',{timeout:20000})
+   await expect(total(p).locator('strong')).toHaveText(usd(expected[i][5]))
+   await expect(button(p,'Release '+dishes[i])).toBeVisible()
+   await expect(button(p,'Release Tea')).toBeVisible()
+   if(i%2)await button(p,'I’m done').click()
+   else await p.getByText('Your breakdown',{exact:true}).click()
+   const breakdown=p.locator('.claiming .parts').first()
+   await expect(breakdown).toBeVisible()
+   await expect(breakdown.locator('b')).toHaveText(expected[i].map(usd))
+   await p.getByText('Group totals · $160.39',{exact:true}).click()
+   const group=p.locator('.claiming .parts').last()
+   for(const [j,name] of names.entries()){
+    await expect(group.locator('p').filter({hasText:name}).locator('b')).toHaveText(usd(expected[j][5]))
+   }
+   await expect(group.getByText('Unclaimed')).toHaveCount(0)
+   expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+   return Number((await total(p).locator('strong').innerText()).replace(/[$.]/g,''))
+  }))
+  expect(amounts.reduce((a,b)=>a+b,0)).toBe(16039)
+  host.once('dialog',d=>d.accept())
+  await button(host,'Close and delete meal').click()
+  await expect(host.getByText('Meal closed for everyone.')).toBeVisible()
+ }finally{await Promise.all(contexts.map(c=>c.close()))}
+})

@@ -60,3 +60,8 @@ Production v0.5.4 uses device_scans migration 20261222020331 and meal Edge Funct
 
 ### v0.6 acceptance
 With two browsers, publish three $12 pizzas, $3 tax and a 20% extra tip. Claim two on one phone, tap I’m done, and claim one on the other. Verify $30.80 and $15.40 and automatic reconciliation within the refresh interval. Reopen and release one, close the tab and rejoin. Verify saved quantities and provisional status. Race the last unit. Only one claim may succeed. Check corrections and replacement with claims present. Verify that a $100 even split among three produces one $33.34 and two $33.33 amounts.
+
+### Six-diner regression
+Run the claims Playwright suite against disposable Supabase. Six isolated mobile contexts each claim an entrée and one of six identical teas. They exchange items and reverse the transfers in parallel. Three tap Done. Check reconciliation does not require the other three to finish.
+
+After the soup coupon, individual totals before check-wide charges are $10, $15, $20, $25, $30 and $35. A $13.50 discount leaves $121.50. Tax of $9.73, service of $4.86 and included gratuity of $21.87 bring the printed total to $157.96. The publisher adds $2.43. The independent expected totals are $11.88, $17.82, $23.76, $29.70, $35.64 and $41.59, including the spare tax cent in the last amount. Every group view must show the same amounts. No scan or paid provider is involved.
