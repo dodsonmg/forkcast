@@ -1,4 +1,4 @@
-import {photo,recognize} from './scan.ts';
+import {cleanPhoto,recognize} from './scan.ts';
 import {valid} from './receipt.ts';
 // Local Supabase uses an internal HTTP gateway; hosted Supabase uses HTTPS.
 const url=Deno.env.get('SUPABASE_URL')!;
@@ -35,9 +35,10 @@ Deno.serve(async req=>{
    if(Object.keys(payload).length===0){
     return await rpc('scan_allowed',{actor_id:meal.you})?respond({allowed:true}):respond({error:'unavailable'},403);
    }
-   if(typeof payload.id!=='string'||!/^([a-f0-9]{8}-)([a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(payload.id)||!photo(payload.image))return respond({error:'invalid_request'},400);
+   const image=cleanPhoto(payload.image);
+   if(typeof payload.id!=='string'||!/^([a-f0-9]{8}-)([a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(payload.id)||!image)return respond({error:'invalid_request'},400);
    if(!await rpc('reserve_scan',{actor_id:meal.you,request_id:payload.id}))return respond({error:'unavailable'},403);
-   const {cost,...result}=await recognize(payload.image,secret);
+   const {cost,...result}=await recognize(image,secret);
    await rpc('settle_scan',{scan_id:payload.id,cost_micros:cost});
    return respond(result);
   }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 scan compatibility
+- Accept padded and progressive browser JPEGs and strip metadata before recognition.
+
 ## 0.5.0
 - Report disabled scanning before uploading, trim photos locally and prefill clearly labeled USD charges for review.
 - Add private photo review, manual USD item entry, owner-only corrections, reconciliation and guarded scan reservations.

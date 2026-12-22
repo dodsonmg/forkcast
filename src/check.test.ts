@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest'
 import {cents,bill,draft,readScan} from './check'
 import {valid,totals} from '../supabase/functions/meal/receipt'
-import {photo,recognize} from '../supabase/functions/meal/scan'
+import {cleanPhoto,photo,recognize} from '../supabase/functions/meal/scan'
 const s={items:[{name:'Tea',quantity:'2',line_price:'6.00'}],charges:[],total:'7.00'}
 it('uses exact cents and rejects ambiguous inputs',()=>{
  expect(cents('$1,008.09')).toBe(100809)
@@ -32,4 +32,22 @@ it('keeps printed amounts for review and flags multiple tax readings',()=>{
  expect(valid(bill(d))).toBe(true)
  expect(d.items[0]).toMatchObject({name:'2 BURGERS',qty:'1',gross:'30.00'})
  expect(readScan({...scan,charges:[...scan.charges,{label:'Tax',amount:'1'}]}).tax).toBe('')
+})
+it('removes phone metadata and padding without dropping progressive scans',()=>{
+ // Four-pixel-wide synthetic white JPEG with multiple scans.
+ const raw=atob('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/wgALCAAEAAQBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/aAAgBAQAAAAFU/wD/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAEFAn//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAY/An//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/IX//2gAIAQEAAAAQ/wD/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/EH//2Q==')
+ const prefix='data:image/jpeg;base64,'
+ const encode=(b:string)=>prefix+btoa(b)
+ const withExif=raw.slice(0,2)+'\xff\xff\xe1\x00\x0eExif\x00\x00secret'+raw.slice(2)
+ const cleaned=cleanPhoto(encode(withExif))
+ expect(cleaned).toBeTruthy()
+ expect(cleaned).toBe(cleanPhoto(encode(raw)))
+ const data=atob(cleaned!.slice(prefix.length))
+ expect(data).not.toContain('secret')
+ expect(data.split('\xff\xda').length).toBeGreaterThan(2)
+ const pos=raw.indexOf('\xff\xc2')+5
+ expect(photo(encode(raw.slice(0,pos)+'\x08\x01'+raw.slice(pos+2)))).toBe(false)
+ expect(photo(encode(raw.slice(0,-1)))).toBe(false)
+ expect(photo(encode(raw+'trailing'))).toBe(false)
+ expect(photo(encode(raw.slice(0,2)+'\xff\xe1\xff\xff'+raw.slice(2)))).toBe(false)
 })

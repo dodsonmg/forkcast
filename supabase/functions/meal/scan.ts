@@ -1,27 +1,53 @@
-// Accept only baseline JPEG frames like canvas.toDataURL output.
-export function photo(s:string){
- if(typeof s!=='string'||s.length>2000000||!s.startsWith('data:image/jpeg;base64,'))return false
+// Safari can emit APP1 metadata, marker padding and multiple JPEG scans.
+// Rebuild the image without APP or comment segments before provider dispatch.
+const prefix='data:image/jpeg;base64,'
+export function cleanPhoto(s:string):string|null{
+ if(typeof s!=='string'||s.length>2000000||!s.startsWith(prefix))return null
  try{
-  const b=atob(s.slice(23))
-  if(!b.startsWith('\xff\xd8')||!b.endsWith('\xff\xd9'))return false
-  const word=(i:number)=>256*b.charCodeAt(i)+b.charCodeAt(i+1)
-  let frame=false
-  for(let i=2;i<b.length-2;){
-   const marker=word(i),len=word(i+2)
-   if(len<2||i+2+len>b.length)return false
-   if(marker===0xffda)return frame&&!/\xff[^\x00\xd0-\xd7]/.test(b.slice(i+2+len,-2))
-   if(marker===0xffc0){
-    const h=word(i+5),w=word(i+7)
-    if(frame||len<11||!w||!h||Math.max(w,h)>2048)return false
+  const b=atob(s.slice(prefix.length))
+  if(!b.startsWith('\xff\xd8'))return null
+  const byte=(i:number)=>b.charCodeAt(i)
+  const word=(i:number)=>256*byte(i)+byte(i+1)
+  const parts=['\xff\xd8']
+  let frame=false,scans=0,segments=0
+  for(let i=2;i<b.length;){
+   if(++segments>512||byte(i)!==255)return null
+   while(byte(i)===255)i++
+   const marker=byte(i++)
+   if(marker===0xd9){
+    if(!scans||i!==b.length)return null
+    return prefix+btoa(parts.join('')+'\xff\xd9')
+   }
+   const len=word(i),end=i+len
+   if(!Number.isInteger(len)||len<2||end>b.length)return null
+   if((marker>=0xe0&&marker<=0xef)||marker===0xfe){i=end;continue}
+   if([0xc0,0xc1,0xc2].includes(marker)){
+    const h=word(i+3),w=word(i+5),channels=byte(i+7)
+    if(frame||byte(i+2)!==8||![1,3].includes(channels)||len!==8+3*channels||
+       !w||!h||Math.max(w,h)>2048)return null
     frame=true
-   }else if(marker===0xffe2){
-    if(!b.startsWith('ICC_PROFILE\x00',i+4))return false
-   }else if(![0xffe0,0xffdb,0xffc4,0xffdd].includes(marker))return false
-   i+=2+len
+   }else if(marker===0xda){
+    const n=byte(i+2)
+    if(!frame||n<1||n>3||len!==6+2*n||++scans>64)return null
+   }else if(![0xdb,0xc4,0xdd].includes(marker))return null
+   parts.push(b.slice(i-2,end))
+   i=end
+   if(marker===0xda){
+    // Escaped FF bytes and restart markers belong to entropy data.
+    while(i<b.length){
+     if(byte(i)!==255){i++;continue}
+     const next=byte(i+1)
+     if(next!==0&&(next<0xd0||next>0xd7))break
+     i+=2
+    }
+    if(i===end)return null
+    parts.push(b.slice(end,i))
+   }
   }
- }catch{return false}
- return false
+ }catch{return null}
+ return null
 }
+export function photo(s:string){return cleanPhoto(s)!==null}
 export function extraction(v:any){
  const row=(r:any,keys:string[])=>r&&Object.keys(r).length===keys.length&&keys.every(k=>typeof r[k]==='string'&&r[k].length<=100)
  return !!v&&typeof v.text==='string'&&typeof v.total==='string'&&v.total.length<=32&&
