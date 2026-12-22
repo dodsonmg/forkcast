@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.2 (unreleased)
+## 0.6.2
 - Batch equal item splits, reversible until claimed. Each diner claims shares explicitly.
 
 ## 0.6.1

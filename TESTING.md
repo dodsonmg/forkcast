@@ -72,3 +72,5 @@ Production v0.6.1 (f9a2a97) uses meal v12 with the existing claims schema. [Prod
 
 ## v0.6.2 sharing
 Run the item_shares migration before deploying the meal function and frontend. Refresh all participating devices before using shares. Older versions cannot display fractional claims. No paid scan needed. At 320px split two pizzas into two and three shares, leave one whole, cancel and retry. Verify zero initial claims, release before undo, and confirm a concurrent claim blocks a conflicting batch. API and browser regressions exercise these cases.
+
+Production v0.6.2 (0a088be) uses item_shares migration 20261222213804 and meal v13. [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51176517248) passed. Live assets matched the build. A ten-request synthetic test verified two splits, no automatic claims, two diners claiming, rejection of undo with active claims, persistence and confirmed cleanup.

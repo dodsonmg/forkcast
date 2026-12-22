@@ -2,11 +2,11 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.6.2 in development
+## v0.6.2 • released
 
 Choose **Share items** under Available. Set a count for each dish and **Save splits** once. Set it back to 1 to undo. Release claimed shares before changing their split. For identical dishes, each split applies to one unit. Saving assigns no shares. Use + to claim and − to release.
 
-See the [roadmap](ROADMAP.md) for planned illustrated help, shared-item design discussion and voting updates.
+See the [roadmap](ROADMAP.md) for planned illustrated help, and voting updates.
 On Split, the green **Your items** section holds your claims. Use + in **Available** to claim another unit.
 Half-glass pours count as whole servings. Check ambiguous quantities against the image before publishing.
 **Group totals** adds diner shares and any unclaimed amount. The printed check and extra tip appear separately below the total.

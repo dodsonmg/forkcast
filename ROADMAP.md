@@ -32,7 +32,7 @@ Offer a short, skippable cartoon walkthrough that people can reopen from Help. S
 3. Scan or enter a check, review the amounts and publish. Show publishers where to find Correct check and Replace check under View full receipt.
 4. Claim items, check the personal total and use Edit my items to fix a mistake.
 
-## v0.6.2 • shared items in development
+## v0.6.2 • shared items released
 
 Batch equal splits of individual dishes with explicit claiming and undo. Keep one-tap whole claims and the separate Split evenly calculator.
 
