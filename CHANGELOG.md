@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 scan compatibility
+- Handle empty database acknowledgements after successful recognition so reviewers receive the extracted check.
 - Accept padded and progressive browser JPEGs and strip metadata before recognition.
 
 ## 0.5.0

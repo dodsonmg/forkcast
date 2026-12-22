@@ -51,3 +51,15 @@ it('removes phone metadata and padding without dropping progressive scans',()=>{
  expect(photo(encode(raw+'trailing'))).toBe(false)
  expect(photo(encode(raw.slice(0,2)+'\xff\xe1\xff\xff'+raw.slice(2)))).toBe(false)
 })
+
+import {rpcResult} from '../supabase/functions/meal/rpc'
+it('returns a recognized check after PostgREST acknowledges settlement without JSON',async()=>{
+ const send=async()=>Response.json({usage:{input_tokens:500,output_tokens:100},output:[{content:[{text:JSON.stringify({...s,text:'private'})}]}]})
+ const {cost,...result}=await recognize('sample','',send)
+ expect(cost).toBe(360)
+ await rpcResult('settle_scan',new Response(null,{status:204}))
+ expect(result).toEqual(s)
+ await expect(rpcResult('settle_scan',new Response(null,{status:500}))).rejects.toThrow()
+ await expect(rpcResult('reserve_scan',new Response(null,{status:204}))).rejects.toThrow()
+ expect(await rpcResult('reserve_scan',Response.json(false))).toBe(false)
+})

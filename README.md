@@ -55,3 +55,5 @@ Open Split to review a local photo or enter USD items manually. Match the discou
 For private scan access, open Split → Scan access. Give the operator only the displayed participant ID. Keep meal links and browser credentials private.
 
 The scanner accepts baseline and progressive canvas JPEGs up to 2048 pixels per side and removes embedded metadata before recognition.
+
+A successful scan records usage before returning the draft. An empty acknowledgement from the settlement function is expected.

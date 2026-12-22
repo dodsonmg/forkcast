@@ -1,3 +1,4 @@
+import {rpcResult} from './rpc.ts';
 import {cleanPhoto,recognize} from './scan.ts';
 import {valid} from './receipt.ts';
 // Local Supabase uses an internal HTTP gateway; hosted Supabase uses HTTPS.
@@ -9,8 +10,7 @@ const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{stat
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 async function rpc(name:string,body:unknown){
  const r=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!r.ok)throw new Error('Database request failed');
- return await r.json();
+ return rpcResult(name,r);
 }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
