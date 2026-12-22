@@ -5,7 +5,10 @@ import {cleanPhoto,photo,recognize} from '../supabase/functions/meal/scan'
 const s={items:[{name:'Tea',quantity:'2',line_price:'6.00'}],charges:[],total:'7.00'}
 it('uses exact cents and rejects ambiguous inputs',()=>{
  expect(cents('$1,008.09')).toBe(100809)
- for(const x of ['','1e2','0.111','-1','1,2','0x10'])expect(cents(x)).toBeNaN()
+ for(const x of ['.4','.40','0.4','0.40',' $.4 '])expect(cents(x)).toBe(40)
+ expect(cents('.04')).toBe(4)
+ expect(cents('.0')).toBe(0)
+ for(const x of ['','.','$.','.400','..4','1e2','0.111','-1','1,2','0x10'])expect(cents(x)).toBeNaN()
 })
 it('preserves separate rows, signed discounts, tax treatment and line IDs',()=>{
  const d=readScan(s)

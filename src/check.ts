@@ -2,6 +2,8 @@ import type {Bill} from '../supabase/functions/meal/receipt'
 export type Published={version:number,owner:string,bill:Bill}
 export const money=(n:number)=>Number.isSafeInteger(n)?(n/100).toFixed(2):''
 export function cents(raw:string){
+ const fraction=/^\$?\.(\d{1,2})$/.exec(raw.trim())
+ if(fraction)return Number(fraction[1].padEnd(2,'0'))
  const match=/^\$?(\d{1,6}|\d{1,3},\d{3})(?:\.(\d{1,2}))?$/.exec(raw.trim())
  return match?Number(match[1].replace(',',''))*100+Number((match[2]||'').padEnd(2,'0')):NaN
 }

@@ -10,6 +10,7 @@
 - v0.4.2: independent shared stages for Dates and Places.
 - Overview cleanup: keep date reopening controls on Dates.
 - v0.5.0 • mobile JPEG compatibility and scan settlement, benchmarked GPT-4.1 mini, added local photo trimming and disabled-scan feedback and implemented [owner-funded receipt scanning, manual entry, review and publication](RECEIPTS.md).
+- Receipt editing refinement • support prices entered without a leading zero.
 - v0.6: household and shared claims, proportional charges, reconciliation and split evenly.
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.

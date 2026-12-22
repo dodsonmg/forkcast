@@ -157,6 +157,10 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await button(a,'Enter items manually').click();
  await a.getByLabel('Item',{exact:true}).fill('Tea');
  await a.getByLabel('Qty').fill('2');
+ await a.getByLabel('Unit price').fill('.4');
+ await expect(a.getByLabel('Line price')).toHaveValue('0.80');
+ await a.getByLabel('Line price').fill('.4');
+ await expect(a.getByLabel('Unit price')).toHaveValue('0.20');
  await a.getByLabel('Unit price').fill('3.50');
  await a.getByLabel('Subtotal after discounts').fill('7');
  await a.getByLabel('Tax',{exact:true}).fill('0.50');

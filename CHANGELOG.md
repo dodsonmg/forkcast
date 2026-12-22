@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Accept .4 and .40 as 40 cents in receipt amounts.
+
 ## 0.5.0 scan compatibility
 - Handle empty database acknowledgements after successful recognition so reviewers receive the extracted check.
 - Accept padded and progressive browser JPEGs and strip metadata before recognition.

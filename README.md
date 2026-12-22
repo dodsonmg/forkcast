@@ -57,3 +57,5 @@ For private scan access, open Split → Scan access. Give the operator only the 
 The scanner accepts baseline and progressive canvas JPEGs up to 2048 pixels per side and removes embedded metadata before recognition.
 
 A successful scan records usage before returning the draft. An empty acknowledgement from the settlement function is expected.
+
+Receipt amounts accept a leading decimal point. For example, `.4` and `.40` both mean 40 cents.
