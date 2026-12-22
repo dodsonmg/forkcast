@@ -19,3 +19,13 @@
 ## Deferred • shared items
 
 Consider letting several participants divide the cost of a single item, such as one appetizer. Keep share controls out of v0.6 so each row needs only a quantity selector. Split evenly remains available for the entire check.
+
+## Planned • scan approval
+
+Today, v0.5.4 supports operator-approved browser IDs across meals, with an expiry and a scan allowance. A meal invitation alone never grants paid scanning. Voting, claiming items and viewing results remain available to invited participants without scan approval.
+
+- Enroll a browser once through a private, expiring, single-use link or QR code. Keep ordinary updates seamless. Explain when separate browser storage, a new phone or cleared site data requires enrollment again.
+- Give the owner persistent access across meals without a per-device scan count. Retain global daily and monthly spending limits, server-side membership checks and the emergency off switch.
+- Let the owner approve trusted friends individually, opt devices into automatic renewal or issue expiring guest grants. Never renew revoked access.
+- Provide an owner-only dashboard for device approvals, immediate revocation, usage and spending limits. Keep receipt photos and credentials out of the dashboard.
+- Keep participation account-free. Verify link reuse prevention, expiry, renewal, revocation and concurrent budget enforcement before rollout.

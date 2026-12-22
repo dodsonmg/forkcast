@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Document planned device enrollment, renewal and owner controls for paid scans.
+
 ## 0.5.4
 - Add revocable browser scan grants alongside single-meal grants.
 - Show editable receipt summaries and field-specific feedback. Support confirmed publisher replacement.
