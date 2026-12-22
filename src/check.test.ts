@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest'
-import {cents,bill,draft,readScan} from './check'
+import {rowErrors,cents,bill,draft,readScan} from './check'
 import {valid,totals} from '../supabase/functions/meal/receipt'
 import {cleanPhoto,photo,recognize} from '../supabase/functions/meal/scan'
 const s={items:[{name:'Tea',quantity:'2',line_price:'6.00'}],charges:[],total:'7.00'}
@@ -95,4 +95,14 @@ it('leaves conflicting or missing tax amounts for review and skips unrelated lab
   expect(readScan({...s,charges:[{label,amount:'6.20'}]}).tax).toBe('0.00')
  }
  expect(readScan({...s,charges:[{label:'Tax',amount:'1'},{label:'Sales tax 6%',amount:'2'}]}).tax).toBe('')
+})
+
+it('retains an explicitly priced upgrade and flags a missing price for review',()=>{
+ const d=readScan({...s,items:[...s.items,{name:'Large',quantity:'',line_price:'+$0.40'},{name:'Extra ice',quantity:'',line_price:''}]})
+ expect(d.items[1].unit).toBe('0.40')
+ expect(rowErrors(d.items[1])).toEqual({})
+ expect(rowErrors(d.items[2])).toHaveProperty('gross')
+ expect(valid(bill(d))).toBe(false)
+ expect(rowErrors({...d.items[1],discount:'.45'})).toHaveProperty('discount')
+ expect(rowErrors({...d.items[1],qty:'3',unit:''}).unit).toContain('divide evenly')
 })

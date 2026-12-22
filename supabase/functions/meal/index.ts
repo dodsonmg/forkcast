@@ -31,13 +31,16 @@ Deno.serve(async req=>{
    if(!secret||Deno.env.get('FORKCAST_SCANS')!=='approved-4.1-mini-040-160')return respond({error:'disabled'},403);
    if(!await rpc('forkcast_limit',{category:'other'}))return respond({error:'rate_limited'},429);
    const meal=await rpc('forkcast_event',{action:'get',event_token:b.event_token,participant_token:b.participant_token,payload:{}});
-   if(!meal.you||meal.receipt)return respond({error:'unavailable'},403);
+   if(!meal.you||(meal.receipt&&meal.receipt.owner!==meal.you))return respond({error:'unavailable'},403);
+   const device_token=b.device_token??null;
+   if(device_token!==null&&(typeof device_token!=='string'||!/^[a-f0-9]{64}$/.test(device_token)))return respond({error:'invalid_request'},400);
+   const authorize=(scan_id:string|null)=>rpc('authorize_scan',{actor_id:meal.you,device_token,scan_id});
    if(Object.keys(payload).length===0){
-    return await rpc('scan_allowed',{actor_id:meal.you})?respond({allowed:true}):respond({error:'unavailable'},403);
+    return await authorize(null)?respond({allowed:true}):respond({error:'unavailable'},403);
    }
    const image=cleanPhoto(payload.image);
    if(typeof payload.id!=='string'||!/^([a-f0-9]{8}-)([a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(payload.id)||!image)return respond({error:'invalid_request'},400);
-   if(!await rpc('reserve_scan',{actor_id:meal.you,request_id:payload.id}))return respond({error:'unavailable'},403);
+   if(!await authorize(payload.id))return respond({error:'unavailable'},403);
    const {cost,...result}=await recognize(image,secret);
    await rpc('settle_scan',{scan_id:payload.id,cost_micros:cost});
    return respond(result);

@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
+import {version} from '../package.json'
 import {useState,useEffect,useRef} from 'react';
 import {DateCards} from './DateCards';
 import {dateSummary,rankDates,pollBounds,type DateOption} from './datePoll';
 import {formatDate,type Choice} from './model';
 import {Places} from './Places';
 import {runoff,type Poll} from './runoff';
+import {deviceToken} from './device'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
 type Person={id:string;name:string};
@@ -151,7 +153,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   url.searchParams.set('refresh',Date.now().toString());
   location.replace(url.href);
  }
- return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v0.5.0</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
+ return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v{version}</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
  <div className="banner">Shared meals · Vote on dates, rank restaurants or set details on Overview.</div>
  {saving&&current&&tab==='Places'?<p role="status" className="panel places-status">Saving or refreshing…</p>:message&&<p role="status" className={current&&tab==="Places"?"panel places-status":"panel"}>{message}</p>}
  {joining?<JoinByLink onCancel={()=>setJoining(false)} onJoin={event=>{
@@ -173,9 +175,10 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   if(!done)throw Error();
  }}
  scan={async(image,signal)=>{
+  const device_token=deviceToken();
   async function request(payload:object){
   const r=await fetch(endpoint+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),
-   body:JSON.stringify({action:'scan',event_token:current!.credential.event,participant_token:current!.credential.participant,payload})});
+   body:JSON.stringify({action:'scan',device_token,event_token:current!.credential.event,participant_token:current!.credential.participant,payload})});
   const result=await r.json();
   if(!r.ok)throw Error(r.status===403&&result.error==='disabled'?'scan_disabled':'scan_failed');
   return result;

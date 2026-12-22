@@ -28,7 +28,7 @@ const taxLine=/^(?:sales\s+)?tax\s*(?:[:@]?\s*(?:\(\s*\d{1,3}(?:\.\d+)?\s*%\s*\)
 // Preserve every source row for review. A missing printed quantity is
 // provisionally one, never inferred from an item name or silently merged.
 export function readScan(s:Scan){
- const d={...draft(),items:s.items.map(i=>row(i.name,i.quantity||'1',i.line_price)),total:s.total}
+ const d={...draft(),items:s.items.map(i=>row(i.name,i.quantity||'1',i.line_price.trim().replace(/^\+\s*/,''))),total:s.total}
  const labels:Record<string, keyof typeof fields>={
   subtotal:'subtotal',tax:'tax','sales tax':'tax','service charge':'service',
   gratuity:'gratuity','gratuity included':'gratuity',coupon:'discount',discount:'discount'
@@ -50,4 +50,17 @@ export function readScan(s:Scan){
   seen.add(k)
  }
  return d
+}
+
+export function rowErrors(i:Row){
+ const errors:Partial<Record<keyof Row,string>>={}
+ const unit=cents(i.unit),gross=cents(i.gross),discount=cents(i.discount)
+ if(!i.name.trim()||i.name.length>80||/[\x00-\x1f]/.test(i.name))errors.name='Enter a name of 1–80 characters.'
+ if(!/^[1-9]\d{0,2}$/.test(i.qty))errors.qty='Enter 1 to 999 whole units.'
+ if(!Number.isSafeInteger(gross))errors.gross='Enter the full price before discounts.'
+ if(!Number.isSafeInteger(unit))errors.unit=Number.isSafeInteger(gross)&&!errors.qty&&gross%Number(i.qty)
+  ?'Price does not divide evenly. Split into separate rows.':'Enter a unit price in dollars.'
+ if(!errors.unit&&!errors.gross&&!errors.qty&&unit*Number(i.qty)!==gross)errors.gross='Match quantity × unit price.'
+ if(!Number.isSafeInteger(discount)||discount>gross)errors.discount='Use 0 through the line price.'
+ return errors
 }

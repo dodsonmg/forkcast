@@ -1,6 +1,7 @@
 import {useState,useEffect,useRef} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
-import {bill,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
+import {approvalId} from './device'
+import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
 type Props={receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill)=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
@@ -40,8 +41,48 @@ async function prepare(file:File){
   return jpeg
  }finally{image.close()}
 }
+function Access({actor}:{actor:string}){
+ const [id,show]=useState<string|null>()
+ return <details onToggle={e=>{
+  if(e.currentTarget.open)void approvalId().then(show).catch(()=>show(null))
+ }}><summary>Scan access</summary>
+ <p>Send this approval ID privately to the operator to request scanning across meals in this browser. Clearing site data resets it.</p>
+ <code className="approval">{id===undefined?'Loading…':id??'Device storage unavailable'}</code>
+ {id&&<button type="button" onClick={async()=>{
+  try{await navigator.clipboard.writeText(id);alert('Approval ID copied.')}
+  catch{alert('Select the approval ID to copy it manually.')}
+ }}>Copy approval ID</button>}
+ <p>For this meal only</p><code className="actor">{actor}</code>
+ </details>
+}
+
+function ItemEditor({item,index,scanned,update,remove}:{
+ item:Row,index:number,scanned:boolean,update:(item:Row,k:keyof Row,value:string)=>void,remove:()=>void
+}){
+ const errors=rowErrors(item)
+ const invalid=Object.keys(errors).length>0
+ const [open,toggle]=useState(invalid)
+ const amount=money(cents(item.gross)-cents(item.discount))
+ const modifier=scanned&&(!item.gross.trim()||/^(?:[+]|large\b|extra\b|add[- ]|upgrade\b)/i.test(item.name.trim()))
+ return <details className="receipt-item" open={open} onToggle={e=>toggle(e.currentTarget.open)}>
+ <summary><span>{item.qty||'?'} × {item.name||'New item'}</span>
+ <strong>{invalid?'Check row': '$'+amount}</strong></summary>
+ {modifier&&<p>Possible extra. If its cost is already in another item, remove this row. Otherwise enter only the extra cost.</p>}
+ <div className="line">
+ {(['name','qty','unit','gross','discount'] as const).map((k,j)=>{
+  const label=['Item','Qty','Unit price','Line price','Discount'][j]
+  return <label key={k}>{label}
+   <input required aria-label={label} aria-invalid={!!errors[k]} aria-describedby={errors[k]?item.id+k:undefined} inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={item[k]} onChange={e=>update(item,k,e.target.value)}/>
+   {errors[k]&&<small id={item.id+k}>{errors[k]}</small>}
+  </label>
+ })}
+ <button type="button" onClick={remove}>Remove {index+1}</button>
+ </div></details>
+}
+
 export function Receipt({receipt,actor,busy,publish,scan}:Props){
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
+ const [replacement,replace]=useState<number|null>(null)
  const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
  const [trimming,trim]=useState(false)
  const [working,wait]=useState(false),[notice,say]=useState('')
@@ -53,14 +94,14 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  const serviceMatches=!d.serviceInSubtotal&&b.service>0&&b.subtotal===t.subtotal+b.service
  const stale=(receipt?.version??0)!==version
  function discard(){
-  edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
+  replace(null);edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
  }
  async function recognize(){
   const c=new AbortController();controller.current=c;wait(true);say('')
   try{
    const s=await scan(image,c.signal)
    if(c.signal.aborted)return
-   set(readScan(s));flag(s);edit(0)
+   set(readScan(s));flag(s);edit(replacement??0)
   }catch(error){say(error instanceof Error&&error.message==='scan_disabled'?'Scanning is disabled. Your photo stayed on this device. Enter items manually.':c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
   finally{wait(false);controller.current=null}
  }
@@ -76,8 +117,10 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  }
  return <div className="check"><section className="panel"><h2>Split a check</h2>
  {notice&&<p role="alert">{notice}</p>}
- {!receipt&&version===null&&<>
- <details><summary>Scan access</summary><p>To request access, share this participant ID with the operator. It applies only to this meal on this device.</p><code style={{overflowWrap:"anywhere",userSelect:"all"}}>{actor}</code></details>
+ {(!receipt||replacement!==null)&&version===null&&<>
+ <Access actor={actor}/>
+ {replacement!==null&&<><p>The current check stays shared while you prepare its replacement.</p>
+ <button disabled={working} onClick={discard}>Cancel replacement</button></>}
  <label>Scan receipt · camera or photo<input type="file" accept="image/*" disabled={working} onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return
   e.target.value='';trim(false);wait(true);say('');preview('')
@@ -87,36 +130,37 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  {trimming?<><Trim image={image} disabled={working} apply={jpeg=>{preview(jpeg);trim(false)}}/><button onClick={()=>trim(false)}>Cancel trim</button></>:<>
  <button disabled={working} onClick={()=>trim(true)}>Trim photo</button>
  <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button></>}
- <button disabled={working} onClick={discard}>Remove photo</button></>}
+ <button disabled={working} onClick={()=>{preview('');enlarge(false);trim(false)}}>Remove photo</button></>}
  {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
- <button disabled={trimming||working||busy} className="secondary" onClick={()=>{say('');edit(0)}}>Enter items manually</button>
+ <button disabled={trimming||working||busy} className="secondary" onClick={()=>{say('');edit(replacement??0)}}>Enter items manually</button>
  </>}
- {image&&!trimming&&(!receipt||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
+ {image&&!trimming&&(!receipt||replacement!==null||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
  </section>
- {version===null&&receipt&&<><Summary b={receipt.bill}/>{receipt.owner===actor?<button className="secondary" onClick={()=>{set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>:<p>Only the person who published can correct this check.</p>}</>}
+ {version===null&&receipt&&replacement===null&&<><Summary b={receipt.bill}/>{receipt.owner===actor?<><button className="secondary" onClick={()=>{set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
+ <button onClick={()=>{set(draft());replace(receipt.version)}}>Replace check</button></>:<p>Only the person who published can correct this check.</p>}</>}
  {version!==null&&<form onSubmit={async e=>{
   e.preventDefault()
-  if(!valid(b)||busy||stale||!confirm('Publish reviewed amounts to everyone? Only you can edit this check.'))return
+  if(!valid(b)||busy||stale||!confirm(replacement!==null?'Replace the shared check for everyone? The previous check cannot be restored.':'Publish reviewed amounts to everyone? Only you can edit this check.'))return
   try{await publish(version,b);discard()}catch{say('Could not publish. Refresh meal to check for changes or retry.')}
  }}>
  <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
  <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>
- {source&&<details open><summary>Original readings · items and charges</summary>
+ {source&&<details><summary>Original readings · items and charges</summary>
  <p>Missing quantities start at one. Verify any counts printed in item names.</p>
  {source.items.map((i,n)=><p key={n}>{i.quantity||'?'} × {i.name} · {i.line_price}</p>)}
  {source.charges.map((x,i)=><p key={i}>{x.label} · {x.amount||'—'}</p>)}
  <p>Printed total · {source.total}</p></details>}
- {d.items.map((i,index)=><div key={i.id} className="line">
- {(['name','qty','unit','gross','discount'] as const).map((k,j)=><label key={k}>{['Item','Qty','Unit price','Line price','Discount'][j]}
- <input required inputMode={j===0?'text':j===1?'numeric':'decimal'} maxLength={j===0?80:12} value={i[k]} onChange={e=>update(i,k,e.target.value)}/></label>)}
- <button type="button" onClick={()=>set({...d,items:d.items.filter(x=>x!==i)})}>Remove {index+1}</button>
- {(!i.unit||!Number.isInteger(b.items[index].unit)||b.items[index].discount>b.items[index].gross)&&<small>Check prices and discount.</small>}
- </div>)}
+ {d.items.map((i,index)=><ItemEditor key={i.id} item={i} index={index} scanned={!!source} update={update}
+  remove={()=>set({...d,items:d.items.filter(x=>x!==i)})}/>)}
  <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button>
  <hr/>
  {source&&<p>Check the charges against the original readings above. Enter each discount only once.</p>}
  <div className="charge-fields">
- {(Object.keys(fields) as (keyof typeof fields)[]).map(k=><label key={k}>{fields[k]}<input inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/></label>)}
+ {(Object.keys(fields) as (keyof typeof fields)[]).map(k=>{
+ const bad=!Number.isSafeInteger(cents(d[k]))
+ return <label key={k}>{fields[k]}<input aria-label={fields[k]} aria-invalid={bad} inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/>
+ {bad&&<small>Enter dollars and cents, or 0 if none.</small>}</label>
+ })}
  </div>
  {(b.service>0||d.serviceInSubtotal)&&<label><input type="checkbox" checked={d.serviceInSubtotal} onChange={e=>set({...d,serviceInSubtotal:e.target.checked})}/> Printed subtotal includes the service charge</label>}
  <label><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/> Tax already in item prices</label>
@@ -128,8 +172,11 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
   return Number.isFinite(diff)&&diff!==0&&<p key={k}>Calculated {k} is ${money(Math.abs(diff))} {diff>0?'above':'below'} the printed {k}.</p>
  })}
  {source&&<label><input required type="checkbox"/> I verified quantities, charges and discounts</label>}
+ {d.items.length===0&&<p>Add at least one item.</p>}
+ {t.subtotal<0&&<p>The check discount exceeds the item subtotal.</p>}
+ {b.taxIncluded&&b.tax>b.total&&<p>Included tax exceeds the printed total.</p>}
  {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
- <button className="primary" disabled={stale||!valid(b)}>Publish check</button>
+ <button className="primary" disabled={stale||!valid(b)}>{replacement!==null?'Publish replacement':'Publish check'}</button>
  <button type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
  </div>
 }

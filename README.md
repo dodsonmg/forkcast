@@ -49,10 +49,10 @@ The [review dashboard](tests/receipts/README.md#rapidocr-comparison) compares tw
 
 An [optional vision benchmark](tests/receipts/README.md#optional-openai-comparison) runs separately from Forkcast and Supabase.
 
-### v0.5.0
+### v0.5.4
 Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Trim headers and footers before scanning. The app checks for a grant before uploading and reports when scanning is disabled. Hosted scans require separate operator approval and are disabled by default. In v0.6, one participant will be able to claim whole items for several diners. Split evenly will remain a separate option for the whole check.
 
-For private scan access, open Split → Scan access. Give the operator only the displayed participant ID. Keep meal links and browser credentials private.
+For private scan access, open Split → Scan access and send the approval ID privately to the operator. This ID works across meals in the same browser storage. Safari and Home Screen installations may require separate approvals. A participant ID still supports an individual meal grant.
 
 The scanner accepts baseline and progressive canvas JPEGs up to 2048 pixels per side and removes embedded metadata before recognition.
 
@@ -65,3 +65,6 @@ Review items includes the scanned charges and editable totals. If the printed su
 For tax labels such as `TAX 6%`, Forkcast uses the printed dollar amount. Verify missing, conflicting or multiple tax amounts manually.
 
 In the v0.6 plan, the receipt publisher sets one tip. Everyone can see their running total and edit their claims without waiting for others to tap Done.
+
+### Reviewing and replacing checks
+Tap a receipt row to edit it. Check any unpriced extra against the original image. Remove it if the parent price already includes it. Correct check preserves the existing line IDs. Replace check starts a new draft with new IDs. Only the publisher can confirm replacement. The previous check remains available until that confirmation succeeds.

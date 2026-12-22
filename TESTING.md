@@ -50,3 +50,8 @@ The [receipt test folder](tests/receipts/README.md) contains the review dashboar
 Keep scan secrets unset. The browser test exercises real disabled scan preflight without transmitting an image, verifies the trimmed canvas JPEG, then replays one frozen extraction in the browser. All meal publication, conflict, isolation and deletion requests use disposable Supabase. The replay does not exercise a live authorized provider. Also test mobile image selection, trim controls, missing quantities, tax-inclusive pricing and a stale correction from a second tab before release. Never use private photos in CI.
 
 Production v0.5.0 uses migrations 20261221230758 (receipts) and 20261221230804 (scan_limits) with meal function v6. Check the participant ID under Split → Scan access before granting scans.
+
+### v0.5.4
+Run `node --test scripts/release-version.test.mjs` and `node scripts/release-version.mjs "$(git rev-parse origin/main)"` on the release candidate before promotion. Bump package.json once per production push. Both app headers read it. A rerun of the same workflow uses its original comparison base.
+
+SQL checks cover device grants across two meals, public ID replay, concurrent reservations, expiry, quota, ownership and cleanup. Playwright exercises cancellation, confirmation and visibility on another phone. On real devices verify storage isolation, revocation and access in a second meal. The operator can check the active forkcast-expire-meals job and latest success in cron.job and cron.job_run_details. Compare expires_at with the last run before investigating leftovers. Never infer abandonment solely from inactivity.

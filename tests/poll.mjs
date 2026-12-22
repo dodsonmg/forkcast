@@ -115,6 +115,12 @@ try {
  await call(publish,reader,{bill,version:1},409);
  await call(publish,owner,payload,409);
  assert.equal((await call(publish,owner,{bill,version:1})).receipt.version,2);
+ const replacement={...bill,items:[{...line,id:crypto.randomUUID(),name:'Replacement'}]};
+ await call(publish,reader,{bill:replacement,version:2},409);
+ await call(publish,owner,{bill:replacement,version:1},409);
+ assert.deepEqual((await call('get',reader)).receipt.bill,bill);
+ assert.equal((await call(publish,owner,{bill:replacement,version:2})).receipt.version,3);
+ assert.deepEqual((await call('get',reader)).receipt.bill,replacement);
  assert.equal((await call('get',c,{},200,other)).receipt,null);
  await call('close',a);
  await call(publish,owner,payload,404);

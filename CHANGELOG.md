@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.4 • development
+- Add revocable browser scan grants alongside single-meal grants.
+- Show editable receipt summaries and field-specific feedback. Support confirmed publisher replacement.
+- Read both version labels from package.json and enforce stable version increments on main pushes.
 - Document automatic reconciliation, claim conflicts and check-wide tipping for v0.6.
 - Limit planned v0.6 claims to whole quantities and defer splitting a single item among diners.
 - Recognize percentage-labeled tax rows and use the printed amount.

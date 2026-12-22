@@ -124,8 +124,12 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(height).toBeLessThanOrEqual(620);
  await button(a,'Split').click();
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
+ const pkg=JSON.parse(readFileSync('package.json','utf8'));
+ await expect(a.locator('.version')).toHaveText('v'+pkg.version);
  await a.getByText("Scan access",{exact:true}).click();
- await expect(a.locator(".check code")).toHaveText(/^[0-9a-f-]{36}$/);
+ await expect(a.locator(".check .actor")).toHaveText(/^[0-9a-f-]{36}$/);
+ await expect(a.locator('.check .approval')).toHaveText(/^[a-f0-9]{64}$/);
+ const approval=await a.locator('.check .approval').innerText();
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
  await button(a,"Trim photo").click();
@@ -135,6 +139,13 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await button(a,'Send to OpenAI and scan').click();
  const response=await denied;
  expect(response.status()).toBe(403);
+ const digest=await a.evaluate(async()=>{
+  const token=localStorage.getItem('forkcast.scan-device.v1')!;
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
+ });
+ expect(digest===approval).toBe(true);
+ expect(typeof response.request().postDataJSON().device_token==='string').toBe(true);
  expect(response.request().postDataJSON().payload).toEqual({});
  await expect(a.getByText("Scanning is disabled. Your photo stayed on this device. Enter items manually.")).toBeVisible();
  // Replay only the frozen AI result after testing real disabled transport.
@@ -146,12 +157,15 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
   return route.fulfill({json:image?{items,charges,total}:{allowed:true},headers:{'Access-Control-Allow-Origin':'http://127.0.0.1:4173'}});
  });
  await button(a,'Send to OpenAI and scan').click();
+ await expect(a.locator('.receipt-item')).toHaveCount(3);
+ await expect(a.locator('.receipt-item[open]')).toHaveCount(0);
+ await a.locator('.receipt-item summary').first().click();
  await expect(a.getByLabel('Qty').first()).toHaveValue('2');
  expect(jpegAccepted).toBe(true);
  await expect(a.getByLabel('Unit price').first()).toHaveValue('12.00');
  await expect(a.getByLabel('Check discount')).toHaveValue('6.00');
  const review=a.locator('section').filter({has:a.getByRole('heading',{name:'Review items · USD'})});
- await expect(review.locator('details')).toContainText('Tax · 2.40');
+ await expect(review.locator('details:not(.receipt-item)')).toContainText('Tax · 2.40');
  await expect(review.getByLabel('Tax',{exact:true})).toHaveValue('2.40');
  await expect(review.getByLabel('Printed total')).toHaveValue('$32.40');
  await expect(button(a,'Publish check')).toBeEnabled();
@@ -160,6 +174,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.unroute('**/meal/scan');
  await button(a,'Enter items manually').click();
  await a.getByLabel('Item',{exact:true}).fill('Tea');
+ await a.getByLabel('Qty').fill('0');
+ await expect(a.getByText('Enter 1 to 999 whole units.')).toBeVisible();
  await a.getByLabel('Qty').fill('2');
  await a.getByLabel('Unit price').fill('.4');
  await expect(a.getByLabel('Line price')).toHaveValue('0.80');
@@ -198,6 +214,26 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(b.getByText('Printed total · $8.50')).toBeVisible();
  await expect(button(b,'Correct check')).toHaveCount(0);
  await expect(b.getByAltText('Local check preview')).toHaveCount(0);
+ await expect(button(b,'Replace check')).toHaveCount(0);
+ await button(a,'Replace check').click();
+ await button(a,'Cancel replacement').click();
+ await expect(a.getByText(/2 × Tea/)).toBeVisible();
+ await button(a,'Replace check').click();
+ await button(a,'Enter items manually').click();
+ await a.getByLabel('Item',{exact:true}).fill('Replacement soup');
+ await a.getByLabel('Unit price').fill('9');
+ await a.getByLabel('Subtotal after discounts').fill('9');
+ await a.getByLabel('Printed total').fill('9');
+ a.once('dialog',d=>d.dismiss());
+ await button(a,'Publish replacement').click();
+ await button(b,'Refresh meal').click();
+ await expect(b.getByText('Meal refreshed.')).toBeVisible();
+ await expect(b.getByText(/2 × Tea/)).toBeVisible();
+ a.once('dialog',d=>d.accept());
+ await button(a,'Publish replacement').click();
+ await expect(a.getByText(/1 × Replacement soup/)).toBeVisible();
+ await button(b,'Refresh meal').click();
+ await expect(b.getByText(/1 × Replacement soup/)).toBeVisible();
  // Independent partial rankings across all six existing identities.
  await Promise.all(pages.map(p=>button(p,'Places').click()));
  const suggest=async(p:typeof a,name:string)=>{

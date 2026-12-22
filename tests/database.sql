@@ -4,7 +4,8 @@ set local role service_role;
 do $rate$ begin if not public.forkcast_limit('other') or not public.forkcast_limit('other') or public.forkcast_limit('invalid') then raise exception 'rate limiter regression'; end if; end $rate$;
 reset role;
 do $test$
-declare a text:=repeat('a',64); b text:=repeat('b',64); c text:=repeat('c',64); d text:=repeat('d',64); z jsonb; eid uuid; otherid uuid;
+declare a text:=repeat('a',64); b text:=repeat('b',64); c text:=repeat('c',64); d text:=repeat('d',64); z jsonb; eid uuid; otherid uuid; device text:=repeat('f',64); approval text:=encode(extensions.digest(device,'sha256'),'hex');
+ owner_actor uuid; guest uuid; second_actor uuid; request uuid:=gen_random_uuid();
 begin
  if has_schema_privilege('anon','forkcast_private','USAGE') or has_table_privilege('authenticated','forkcast_private.events','SELECT') or has_function_privilege('anon','public.forkcast_event(text,text,text,jsonb)','EXECUTE') or has_function_privilege('authenticated','public.forkcast_event(text,text,text,jsonb)','EXECUTE') then raise exception 'public privileges leaked'; end if;
  z:=public.forkcast_event('create',a,b,'{"name":"Test meal","display_name":"A"}'); eid:=(z->>'id')::uuid; if eid is null then raise exception 'create failed'; end if;
@@ -54,8 +55,31 @@ begin
  if public.scan_allowed((z->>'you')::uuid) or public.reserve_scan((z->>'you')::uuid,otherid) then raise exception 'revoked grant'; end if;
  z:=public.forkcast_event('publishReceipt',a,b,'{"version":0,"bill":{"items":[]}}');
  if z->'receipt'->>'version' is distinct from '1' then raise exception 'receipt publish'; end if;
+ owner_actor:=(z->'receipt'->>'owner')::uuid;
+ guest:=(public.forkcast_event('get',a,repeat('e',64))->>'you')::uuid;
+ second_actor:=(public.forkcast_event('get',d,c)->>'you')::uuid;
+ if has_table_privilege('authenticated','forkcast_private.scan_devices','SELECT')
+  or has_function_privilege('anon','public.authorize_scan(uuid,text,uuid)','EXECUTE') then raise exception 'device privileges'; end if;
+ insert into forkcast_private.scan_devices values(approval,now()+interval '1 day',2);
+ if public.authorize_scan(owner_actor,approval,null) or public.authorize_scan(guest,device,request)
+  or public.authorize_scan(gen_random_uuid(),device,null) then raise exception 'unauthorized device'; end if;
+ if not public.authorize_scan(owner_actor,device,null) or not public.authorize_scan(second_actor,device,null)
+  or not public.authorize_scan(owner_actor,device,request) then raise exception 'device approval'; end if;
+ if public.authorize_scan(second_actor,device,gen_random_uuid()) then raise exception 'concurrent scan'; end if;
+ perform public.settle_scan(request,500);
+ if public.authorize_scan(second_actor,device,request) then raise exception 'device replay'; end if;
+ update forkcast_private.scan_devices set until_at=now() where approval_id=approval;
+ if public.authorize_scan(owner_actor,device,null) then raise exception 'expired device'; end if;
+ update forkcast_private.scan_devices set until_at=now()+interval '1 day' where approval_id=approval;
  z:=public.forkcast_event('close',a,repeat('e',64),'{}'); if z->>'closed' is distinct from 'true' or exists(select 1 from forkcast_private.participants where event_id=eid) then raise exception 'cascade failed'; end if;
+ if not public.authorize_scan(second_actor,device,gen_random_uuid()) or public.authorize_scan(second_actor,device,null)
+  then raise exception 'cross-meal allowance'; end if;
+ delete from forkcast_private.scan_devices where approval_id=approval;
+ if public.authorize_scan(second_actor,device,null) then raise exception 'revoked device'; end if;
+ insert into forkcast_private.scan_grants values(second_actor,now()+interval '1 day',1);
+ z:=public.forkcast_event('publishReceipt',d,c,'{"version":0,"bill":{"items":[]}}');
  update forkcast_private.events set expires_at=now()-interval '1 second' where id=otherid;
+ if public.authorize_scan(second_actor,null,null) then raise exception 'expired meal scan'; end if;
  z:=public.forkcast_event('get',d,c,'{}'); if z->>'error' is distinct from 'not_found' then raise exception 'expired access'; end if;
  if not exists(select 1 from cron.job where jobname='forkcast-expire-meals' and active) then raise exception 'cleanup not scheduled'; end if;
  if public.forkcast_event('vote',d,c,jsonb_build_object('date',current_date,'choice','Yes'))->>'error' is distinct from 'not_found' then raise exception 'expired vote'; end if;
@@ -64,7 +88,7 @@ begin
  if exists(select from forkcast_private.date_options where event_id in (eid,otherid))
     or exists(select from forkcast_private.date_votes where event_id in (eid,otherid)) then raise exception 'orphaned poll'; end if;
  if exists(select from forkcast_private.places where event_id=eid) or exists(select from forkcast_private.preferences where event_id=eid) then raise exception 'orphaned places'; end if;
- if exists(select from forkcast_private.receipts where event_id=eid) then raise exception 'receipt cascade'; end if;
+ if exists(select from forkcast_private.receipts where event_id in (eid,otherid)) or exists(select from forkcast_private.scan_grants where actor=second_actor) then raise exception 'receipt cascade'; end if;
 end $test$;
 rollback;
 \echo Database lifecycle and access assertions passed

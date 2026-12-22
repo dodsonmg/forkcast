@@ -16,9 +16,17 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --test scripts/release-version.test.mjs
+      - name: Require an increment for each new production release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          RELEASE_BASE: ${{ github.event.before }}
+        run: node scripts/release-version.mjs "$RELEASE_BASE"
       - run: npm install
       - run: npm test
       - run: npm run build

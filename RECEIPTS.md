@@ -40,3 +40,21 @@ Production uses 20261221230758_receipts and 20261221230804_scan_limits with meal
 The owner can issue a short-lived private scan_grants row through trusted database administration after verifying the participant UUID in the meal. Set actor, until_at and remaining (1–20). Delete the grant to revoke. This is per identity per meal. Never expose grant writes to the client. A separate restricted FORKCAST_VISION_KEY and FORKCAST_SCANS set to approved-4.1-mini-040-160 are both required in Edge secrets. Remove the latter to disable. Do not enable until pricing, retention, access and budget are approved. Reservations hold $0.01 with proposed rolling $0.10/24h and $1/31d limits. Only one dispatch at a time with a two-minute timeout. Unknown outcomes retain full cost. The request UUID ledger survives meal deletion for replay and budget checks.
 
 During acceptance use disposable meals. Check manual edits, offline retry, two-party refresh, conflicting corrections and deletion. A real-device grant trial still needs approval. Test Safari and Home Screen JPEG encoding, crop sensitive details before selection, review ambiguous rows and classify charges manually. Drafts and re-encoded previews are memory only. Local trimming removes headers and footers. No automatic merging, private meal creation gate or allocations in this increment.
+
+## v0.5.4 rollout and operator notes
+After approval, apply the device_scans migration, deploy the meal function directory, then promote Pages. Existing meal grants work during rollout. Keep the old RPCs until rollback is no longer needed. A rollback can restore the prior function and client without dropping the new table.
+
+Split → Scan access displays a SHA-256 approval ID. Verify its origin with the person privately. Never ask for the browser token. Approve only known users via a trusted database admin session. Bind the verified 64-character ID to $1 in the following statements.
+
+```sql
+insert into forkcast_private.scan_devices(approval_id,until_at,remaining)
+values ($1,now()+interval '30 days',20);
+-- To revoke just this browser grant
+delete from forkcast_private.scan_devices where approval_id=$1;
+```
+
+The example uses a 30-day window and 20 total scans across meals. Renewal requires operator action. The separate provider key may expire earlier. Single-meal grants are consumed first and must be revoked independently if necessary. Active membership is required on each request. Only a check's publisher can scan its replacement. No image goes to the provider without a successful reservation.
+
+This is a browser storage credential. Anyone with a copy can use the remaining allowance. Same-origin scripts have access, including other Pages projects under the same host. Clear browser data only after considering the impact on meal identities. Revoke lost device grants independently of clearing data. The global kill switch and spending limits remain in effect.
+
+Replacement uses the same owner and version checks as correction and generates new line IDs. In v0.6, warn before clearing claims during replacement and do so atomically. Ordinary edits retain unaffected claims.
