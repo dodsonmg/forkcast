@@ -79,3 +79,10 @@
 .tip-entry button{margin:0 6px 8px 0}
 .tip-entry,.claiming details{border-top:1px solid #e2e5de;margin-top:12px}
 .even summary{padding:8px 0}
+.full-check.panel,.meal-options.panel{margin:0;padding:0 16px;border-radius:0;border-top:none}
+.check:has(.full-check) .claiming{margin-bottom:0;border-radius:16px 16px 0 0}
+.meal-options.panel{border-radius:0 0 16px 16px;margin-bottom:12px}
+.full-check>summary,.meal-options>summary,.claiming>details>summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:500}
+.check-tools,.meal-options[open]{padding-bottom:12px}
+.check-tools button.secondary,.meal-options button{width:100%;min-height:44px;margin:6px 0}
+.meal-options .even,.full-check .panel{border:0;padding:0;margin:0}

@@ -145,9 +145,12 @@ export function Receipt({receipt,actor,busy,publish,scan,change,people,offline}:
  </section>
  {version===null&&replacement===null&&<>
  {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} busy={busy} offline={offline}/>
- <details className="panel"><summary>View full receipt</summary><Summary b={receipt.bill}/></details>{receipt.owner===actor?<><button className="secondary" onClick={()=>{setTip({mode:'amount',input:money(receipt.tip??0)});set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
- <button onClick={()=>{setTip(noTip);set(draft());replace(receipt.version)}}>Replace check</button></>:<p>Only the person who published can correct this check.</p>}</>}
- <EvenSplit/></>}
+ <details className="panel full-check"><summary>View full receipt</summary>
+ <Summary b={receipt.bill}/>
+ {receipt.owner===actor?<div className="check-tools"><button className="secondary" onClick={()=>{setTip({mode:'amount',input:money(receipt.tip??0)});set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
+ <button className="secondary" onClick={()=>{setTip(noTip);set(draft());replace(receipt.version)}}>Replace check</button></div>:<p>Only the person who published can correct this check.</p>}
+ </details></>}
+ {!receipt&&<EvenSplit/>}</>}
  {version!==null&&<form onSubmit={async e=>{
   e.preventDefault()
   if(!canPublish||busy||stale)return

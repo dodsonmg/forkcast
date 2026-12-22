@@ -219,7 +219,12 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  a.once('dialog',d=>d.accept());
  await button(a,'Publish check').click();
+ await expect(a.getByText('View full receipt',{exact:true})).toBeVisible();
+ await expect(button(a,'Correct check')).toHaveCount(0);
+ await a.getByText('View full receipt',{exact:true}).click();
  await expect(button(a,'Correct check')).toBeVisible();
+ await expect(b.getByText("View full receipt",{exact:true})).toBeVisible({timeout:20000});
+ await b.getByText("More options",{exact:true}).click();
  await button(b,"Refresh meal").click();
  await b.getByText('View full receipt',{exact:true}).click();
  await expect(b.getByText(/2 × Tea/)).toBeVisible();

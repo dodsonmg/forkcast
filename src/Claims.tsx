@@ -89,7 +89,6 @@ export function Claims({receipt,actor,people,change,busy,offline}:{
  {bill.service>0&&<p>Service charge <b>{usd(mine.service)}</b></p>}
  {bill.gratuity>0&&<p>Included gratuity <b>{usd(mine.gratuity)}</b></p>}
  <p>Additional tip <b>{usd(mine.extra)}</b></p>
- <p>Your total <b>{usd(mine.total)}</b></p>
  </div></details>
  <button className="primary" disabled={busy} onClick={()=>finish(!done)}>{done?'Edit my items':'I’m done'}</button>
  <details><summary>Group totals · {usd(result.total)}</summary><div className="parts">

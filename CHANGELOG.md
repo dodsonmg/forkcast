@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.1 (unreleased)
+- Simplify published checks with one personal total, receipt editing under View full receipt and meal controls under More options.
 - Keep receipt inputs aligned when price guidance wraps below a field.
 
 ## 0.6.0

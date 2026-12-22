@@ -75,6 +75,9 @@ test('household claims, personal Done, reload, live updates and reversible recon
   // reach the real Edge Function and the loser must refresh without retrying.
   await button(b,'Release Pizza').click()
   await expect(total(b)).toContainText('1 item remains')
+  await expect(button(a,'Close and delete meal')).toHaveCount(0)
+  await a.getByText('More options',{exact:true}).click()
+  await expect(a.getByText('Split evenly',{exact:true})).toBeVisible()
   await button(a,'Refresh meal').click()
   await expect(button(a,'Claim Pizza')).toBeVisible()
   let resume!:()=>void
@@ -156,6 +159,7 @@ test('six diners independently reconcile a discounted dinner with service, gratu
   await button(host,'Publish check').click()
   await expect(button(host,'Claim Soup')).toBeVisible()
   await Promise.all(pages.slice(1).map(p=>button(p,'Split').click()))
+  await Promise.all(pages.map(p=>p.getByText('More options',{exact:true}).click()))
   // Wait for each real write before starting another wave. No mocked responses.
   async function wave(actions:string[]){
    await Promise.all(pages.map(async(p,i)=>{
@@ -191,7 +195,8 @@ test('six diners independently reconcile a discounted dinner with service, gratu
    else await p.getByText('Your breakdown',{exact:true}).click()
    const breakdown=p.locator('.claiming .parts').first()
    await expect(breakdown).toBeVisible()
-   await expect(breakdown.locator('b')).toHaveText(expected[i].map(usd))
+   await expect(breakdown.locator('b')).toHaveText(expected[i].slice(0,5).map(usd))
+   await expect(total(p).locator('strong')).toHaveText(usd(expected[i][5]))
    await p.getByText('Group totals · $160.39',{exact:true}).click()
    const group=p.locator('.claiming .parts').last()
    for(const [j,name] of names.entries()){
