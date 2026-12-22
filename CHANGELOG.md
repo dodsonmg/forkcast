@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.3 (unreleased)
+## 0.6.3
 - Select numeric values on first focus in receipt editing and Split evenly. Show muted zero defaults for optional discounts, charges and tips.
 
 ## 0.6.2

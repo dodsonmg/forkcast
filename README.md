@@ -2,7 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.6.3 • in development
+## v0.6.3 • released
 
 In Split, tap a number once to replace it or again to position the cursor. Optional charges and tips show a muted 0.00 by default. Clearing one resets it to zero. Required prices and totals still need an entry.
 
