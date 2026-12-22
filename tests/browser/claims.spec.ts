@@ -44,6 +44,12 @@ test('household claims, personal Done, reload, live updates and reversible recon
   await button(a,'Publish check').click()
   await button(a,'Claim Pizza').click()
   await expect(total(a)).toContainText('$15.40')
+  const yours=a.getByRole("region",{name:"Your items"})
+  const available=a.getByRole("region",{name:"Available"})
+  await expect(yours.getByRole("button",{name:"Release Pizza"})).toBeVisible()
+  await expect(available.getByRole("button",{name:"Claim Pizza"})).toBeVisible()
+  const background=(el:Element)=>getComputedStyle(el).backgroundColor
+  expect(await yours.evaluate(background)).not.toBe(await available.evaluate(background))
   await button(a,'Claim Pizza').click()
   await expect(total(a)).toContainText('$30.80')
   await expect(total(a)).toContainText('1 item remains')

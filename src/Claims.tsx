@@ -70,18 +70,19 @@ export function Claims({receipt,actor,people,change,busy,offline}:{
   result.left+(result.left===1?' item remains':' items remain')+' · Amount may change':'✓ Check reconciled'}</small>
  {notice&&<p role="alert">{notice}</p>}
  </div>
- <h3>Your items</h3>
+ <section className="claim-list yours" aria-labelledby="your-items"><h3 id="your-items">Your items</h3>
  {!groups.length&&<p>You haven’t claimed anything yet.</p>}
  {groups.map(i=><div className="claim-line" key={i.id}>
   <div>{i.name}<small>{i.mine} × {usd(i.unit)}{i.discount?' before discount':''}</small></div>
   {!done&&control(i,-1)}
  </div>)}
- {!done&&<><h3>Available</h3>
+ </section>
+ {!done&&<section className="claim-list available" aria-labelledby="available-items"><h3 id="available-items">Available</h3>
  {available.length===0?<p>All items claimed.</p>:<p>Tap + for each item you’re covering.</p>}
  {available.map(i=><div className="claim-line" key={i.id}>
   <div>{i.name}<small>{i.left} left · {usd(i.unit)} each{i.discount?' before discount':''}</small></div>
   {control(i,1)}
- </div>)}</>}
+ </div>)}</section>}
  <details open={done}><summary>Your breakdown</summary>
  <div className="parts">
  <p>Items after discounts <b>{usd(mine.subtotal)}</b></p>

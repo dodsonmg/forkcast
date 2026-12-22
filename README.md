@@ -3,6 +3,7 @@
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
 See the [roadmap](ROADMAP.md) for planned updates to Dates and Places.
+On Split, the green **Your items** section holds your claims. Use + in **Available** to claim another unit.
 Half-glass pours count as whole servings. Check ambiguous quantities against the image before publishing.
 **Group totals** adds diner shares and any unclaimed amount. The printed check and extra tip appear separately below the total.
 After publishing, open **View full receipt** to correct or replace your check. **More options** includes Split evenly, refresh, expiry and meal deletion.
