@@ -88,6 +88,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
  const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
+ const picker=useRef<HTMLInputElement>(null)
  const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
  const [trimming,trim]=useState(false)
  const [working,wait]=useState(false),[notice,say]=useState('')
@@ -123,26 +124,38 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
   if(k==='gross')next.unit=money(cents(next.gross)/Number(next.qty))
   set({...d,items:d.items.map(x=>x===i?next:x)})
  }
+ const photoPreview=image&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>
  return <div className="check"><section className="panel"><h2>Split a check</h2>
  {notice&&<p role="alert">{notice}</p>}
- {(!receipt||replacement!==null)&&version===null&&<>
+ {(!receipt||replacement!==null)&&version===null&&<div className="scan-actions">
  <Access actor={actor}/>
  {replacement!==null&&<><p>The current check stays shared while you prepare its replacement.</p>
  <button disabled={working} onClick={discard}>Cancel replacement</button></>}
- <label>Scan receipt · camera or photo<input type="file" accept="image/*" disabled={working} onChange={async e=>{
+ <input hidden ref={picker} aria-label="Scan receipt · camera or photo" type="file" accept="image/*" disabled={working} onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return
-  e.target.value='';trim(false);wait(true);say('');preview('')
-  try{preview(await prepare(f))}catch{say('Choose a smaller JPEG or PNG, up to 16 MB.')}finally{wait(false)}
- }}/></label>
- {image&&<><p>Remove personal details first. Scanning sends this image through Forkcast to OpenAI. Forkcast does not store it. Provider safety logs may retain it. Requires a private scan grant.</p>
- {trimming?<><Trim image={image} disabled={working} apply={jpeg=>{preview(jpeg);trim(false)}}/><button onClick={()=>trim(false)}>Cancel trim</button></>:<>
- <button disabled={working} onClick={()=>trim(true)}>Trim photo</button>
- <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button></>}
- <button disabled={working} onClick={()=>{preview('');enlarge(false);trim(false)}}>Remove photo</button></>}
- {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
- <button disabled={trimming||working||busy} className="secondary" onClick={()=>{say('');edit(replacement??0)}}>Enter items manually</button>
+  e.target.value='';wait(true);say('')
+  try{
+   preview(await prepare(f));enlarge(false);trim(false)
+  }catch{say('Choose a smaller JPEG or PNG, up to 16 MB.'+(image?' Your previous photo is still selected.':''))}
+  finally{wait(false)}
+ }}/>
+ {!image?<button disabled={working} onClick={()=>picker.current?.click()}>Take or choose a photo</button>
+ :trimming?<><Trim image={image} disabled={working} apply={jpeg=>{preview(jpeg);trim(false);enlarge(false)}}/>
+ <button onClick={()=>trim(false)}>Cancel trim</button></>:<>
+ <p className="photo-status" role="status">Receipt photo ready</p>
+ {photoPreview}
+ <div className="photo-tools">
+  <button disabled={working} aria-label="Trim photo" onClick={()=>trim(true)}>Trim</button>
+  <button disabled={working} aria-label="Change photo" onClick={()=>picker.current?.click()}>Change</button>
+  <button disabled={working} aria-label="Remove photo" onClick={()=>{preview('');enlarge(false);say('')}}>Remove</button>
+ </div>
+ <p className="scan-note">Remove personal details first. Scanning sends this photo to OpenAI through Forkcast. Forkcast does not store it. OpenAI may retain it in safety logs. Scan approval required.</p>
+ <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button>
  </>}
- {image&&!trimming&&(!receipt||replacement!==null||version!==null)&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>}
+ {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
+ {!trimming&&<button disabled={working||busy} onClick={()=>{say('');edit(replacement??0)}}>Enter items manually</button>}
+ </div>}
+ {image&&version!==null&&photoPreview}
  </section>
  {version===null&&replacement===null&&<>
  {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} split={split} busy={busy} offline={offline}/>

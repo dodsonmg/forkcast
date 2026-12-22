@@ -132,6 +132,22 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  const approval=await a.locator('.check .approval').innerText();
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
+ await expect(a.getByLabel(/Scan receipt/)).toBeHidden();
+ await expect(a.getByText('Receipt photo ready')).toBeVisible();
+ const tools=a.locator('.photo-tools button');
+ await expect(tools).toHaveText(['Trim','Change','Remove']);
+ const widths=await tools.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
+ expect(Math.max(...widths)-Math.min(...widths)).toBeLessThan(1);
+ await button(a,'Remove photo').click();
+ await expect(a.getByAltText('Local check preview')).toHaveCount(0);
+ const pick=async(label:string)=>{
+  const [chooser]=await Promise.all([a.waitForEvent('filechooser'),button(a,label).click()]);
+  await chooser.setFiles('tests/receipts/images/usd-01.png');
+  await expect(button(a,'Trim photo')).toBeEnabled();
+ };
+ await pick('Take or choose a photo');
+ await pick('Change photo');
+ await expect(a.getByLabel(/Scan receipt/)).toBeHidden();
  await button(a,"Trim photo").click();
  await a.getByLabel(/Remove top/).fill("10");
  await button(a,"Apply trim").click();

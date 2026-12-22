@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.1 (unreleased)
+- Show the selected receipt above matching photo controls and distinguish the upload action.
 - Copy the meal invitation directly from Overview, with a manual fallback when clipboard access is unavailable.
 - Highlight button and tab names throughout Help.
 

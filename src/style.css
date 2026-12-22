@@ -121,3 +121,11 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .invite-actions button{padding-inline:6px}
 .invite-feedback:not(:empty){margin-top:8px;font-weight:600;text-align:center}
 .invite-feedback+.manage-places{margin-top:12px}
+.scan-actions button{width:100%;min-height:46px}
+.scan-actions .photo{max-height:30dvh;margin:0;border:1px solid #dce2dc;border-radius:12px}
+.scan-actions .photo img{display:block}
+.photo-status{font-weight:650;margin:12px 0 6px}
+.photo-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.photo-tools button{padding-inline:2px;font-size:.94rem}
+.scan-note{font-size:.9rem;line-height:1.45;margin:12px 0 0;color:#405448}
+.scan-actions input[type=file][hidden]{display:none}
