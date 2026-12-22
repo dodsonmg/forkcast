@@ -2,7 +2,11 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.6.4 • in development
+## v0.7.0 • in development
+
+Open Help for a four-step comic guide. Meal screens check for changes every ten seconds while visible and idle. Unsaved Overview edits retain their original version. In Places, drag a ranked name or use its arrows.
+
+## v0.6.4 • released
 
 Whole and Shared labels distinguish identical dishes. Your items lists your exact costs after item discounts, then deducts your share of any check discount to show the subtotal. Open Your breakdown for taxes, fees and tip.
 
@@ -14,7 +18,7 @@ In Split, tap a number once to replace it or again to position the cursor. Optio
 
 Choose **Share items** under Available. Set a count for each dish and **Save splits** once. Set it back to 1 to undo. Release claimed shares before changing their split. For identical dishes, each split applies to one unit. Saving assigns no shares. Use + to claim and − to release.
 
-See the [roadmap](ROADMAP.md) for planned illustrated help, and voting updates.
+See the [roadmap](ROADMAP.md) for next steps.
 On Split, the green **Your items** section holds your claims. Use + in **Available** to claim another unit.
 Half-glass pours count as whole servings. Check ambiguous quantities against the image before publishing.
 **Group totals** adds diner shares and any unclaimed amount. The printed check and extra tip appear separately below the total.

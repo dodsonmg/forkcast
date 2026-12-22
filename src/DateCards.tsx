@@ -61,7 +61,7 @@ export function DateCards({meal,busy,pending,save,confirm,voting,stage}:Props){
   results={<>
   <div className="panel tally" role="status" aria-label="Date results">
    <strong>{summary}</strong>
-   <small>{voters} {voters===1?'voter':'voters'} · Refresh meal for updates</small>
+   <small>{voters} {voters===1?'voter':'voters'} · Updates automatically</small>
   </div>
    {rows.map(row=><article className="panel poll" key={row.date} aria-label={row.date}>
     <div className="poll-head">

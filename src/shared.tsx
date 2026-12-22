@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {Guide} from "./Guide"
 import {version} from '../package.json'
 import {useState,useEffect,useRef} from 'react';
 import {DateCards} from './DateCards';
@@ -115,9 +116,12 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   remember({...entry,data:{...entry.data,receipt:data.receipt,participants:data.participants}})
   setSplitOffline(false)
  }
- // Keep the shared check current without overwriting local overview or receipt edits.
+ const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place};
+ const dirty=JSON.stringify(draft)!==JSON.stringify(details);
+ const [pollOffline,setPollOffline]=useState(false)
+ // Never advance a dirty editor's version behind the user's back.
  useEffect(()=>{
-  if(!current||tab!=='Split'||saving||invite||creating||joining)return
+  if(!current||saving||invite||creating||joining)return
   const entry=current
   let cancelled=false,reading=false
   async function sync(){
@@ -126,19 +130,33 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
    try{
     const data=await api('get',entry.credential)
     if(cancelled||lock.current)return
+    if(tab!=='Split'){
+     setPollOffline(false)
+     if(dirty){
+      const {options,places,participants}=data
+      const merged={...entry.data,options,places,participants}
+      if(JSON.stringify(merged)!==JSON.stringify(entry.data))remember({...entry,data:merged})
+      if(data.version!==entry.data.version)setMessage('Meal details changed. Your edits are still here. Refresh to discard them.')
+     }else if(JSON.stringify(data)!==JSON.stringify(entry.data)){
+      remember({...entry,data})
+      setDraft({name:data.name,date:data.date,place:data.place})
+     }
+     return
+    }
     if(JSON.stringify([data.receipt,data.participants])!==JSON.stringify([entry.data.receipt,entry.data.participants]))mergeSplit(entry,data)
     else setSplitOffline(false)
    }catch(error){
     if(cancelled||lock.current)return
     if(error instanceof ApiError&&error.code==='not_found'){remove(entry.credential.event);fail(error)}
-    else setSplitOffline(true)
+    else if(tab==='Split')setSplitOffline(true)
+    else setPollOffline(true)
    }finally{reading=false}
   }
-  void sync()
+  if(tab==='Split')void sync()
   const timer=setInterval(sync,10000)
   document.addEventListener('visibilitychange',sync)
   return ()=>{cancelled=true;clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
- },[current,tab,saving,invite,creating,joining])
+ },[current,tab,saving,invite,creating,joining,dirty])
  async function mutateCheck(action:'claim'|'splitItems',payload:object){
   if(!current?.data.receipt||lock.current||saving)throw Error('Wait for the current save.')
   const version=current.data.receipt.version
@@ -153,8 +171,6 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
    throw Error(code==='claimed'?(action==='claim'?'That item was just claimed.':'An item has been claimed. Check the latest items before splitting.'):code==='conflict'?'The check changed. Review the refreshed quantities.':'Save uncertain. Check your refreshed items.')
   }finally{lock.current=false;setBusy(false)}
  }
- const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place};
- const dirty=JSON.stringify(draft)!==JSON.stringify(details);
  function changeStage(tool:'dates'|'places',voting:boolean){
   if(!current||saving)return;
   if(dirty){setMessage('Save or discard your Overview edits before changing stages.');return}
@@ -202,7 +218,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()}</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button>
  </>
  return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v{version}</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
- <div className="banner">Shared meals · Vote on dates, rank restaurants or set details on Overview.</div>
+ <div className="banner">Plan a meal or go straight to Split.<Guide/></div>
  {saving&&current&&tab==='Places'?<p role="status" className="panel places-status">Saving or refreshing…</p>:message&&<p role="status" className={current&&tab==="Places"?"panel places-status":"panel"}>{message}</p>}
  {joining?<JoinByLink onCancel={()=>setJoining(false)} onJoin={event=>{
    pending.current=null;
@@ -210,6 +226,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
    setInvite(event);
  }}/> :invite||creating?<section className="panel"><h1>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
+ {pollOffline&&tab!=='Split'&&<p role="status">Updates paused. Retrying automatically…</p>}
  {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value})}/></label><button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><button className="primary" disabled={saving} onClick={()=>void share()}>Share meal</button><details className="manage-places"><summary>Invitation link</summary><input readOnly aria-label="Invitation link" value={inviteUrl(current.credential.event)} onFocus={e=>e.target.select()}/><p className="muted">Anyone with this link can join. Only share with your group.</p></details></>:tab==='Places'&&current.data.places?<Places key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={place=>void save(undefined,place)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt key={current.data.id} receipt={current.data.receipt} actor={current.data.you} busy={saving}
  people={current.data.participants} change={(line,previous,qty)=>mutateCheck('claim',{line,previous,qty})}

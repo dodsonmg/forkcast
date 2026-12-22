@@ -287,6 +287,20 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(last.getByText('1. Bistro',{exact:true})).toBeVisible();
  await button(last,'Move Bistro down').click();
  await expect(last.getByText('2. Bistro',{exact:true})).toBeVisible();
+ const dragBistro=async()=>{
+  const handle=last.locator('.rank-name').filter({hasText:'Bistro'})
+  await handle.scrollIntoViewIfNeeded()
+  const from=(await handle.boundingBox())!
+  const to=(await last.locator('.rank-name').filter({hasText:'Terrace'}).boundingBox())!
+  await last.mouse.move(from.x+8,from.y+from.height/2)
+  await last.mouse.down()
+  await last.mouse.move(to.x+8,to.y+(from.y>to.y?4:to.height-4),{steps:10})
+  await last.mouse.up()
+ }
+ await dragBistro()
+ await expect(last.getByText('1. Bistro',{exact:true})).toBeVisible()
+ await dragBistro()
+ await expect(last.getByText('2. Bistro',{exact:true})).toBeVisible()
  await reloadPlaces(a);
  await button(a,'Results').click();
  await expect(a.getByText('Tie · Bistro / Orchard')).toBeVisible();

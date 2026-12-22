@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.6.4 (unreleased)
+## 0.7.0 (unreleased)
+- Add a four-step illustrated guide, automatic meal updates and drag controls alongside ranking arrows.
+
+## 0.6.4
 - Label shared dishes and align personal portion costs above a subtotal with check discounts shown separately.
 
 ## 0.6.3

@@ -102,3 +102,17 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .item-sum>div{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .item-sum>div:last-child{font-weight:700}
 .item-sum b{margin-left:auto}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:2px}
+.help-link,.guide-head button{background:transparent;border:0;text-decoration:underline;min-height:44px}
+.guide{width:min(92vw,390px);max-height:90dvh;border:none;border-radius:22px;color:#233e31;background:white;padding:10px 20px 20px}
+.guide::backdrop{background:#10281fc4}
+.guide-head,.guide-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-head{font-size:14px;font-weight:600}
+.guide-art{width:min(100%,31dvh);aspect-ratio:1;margin:4px auto 14px;background:url('./guide.webp') no-repeat;background-size:200% 200%;border-radius:16px}
+.guide h2,.guide p{margin:4px 0 12px}
+.guide-controls .primary{margin:0;flex:1}
+.preference{position:relative}
+.rank-name{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;align-items:center;min-height:44px;gap:5px}
+.rank-name::before{content:'';width:9px;height:18px;flex-shrink:0;background:radial-gradient(circle,#63826f 1.3px,transparent 1.5px) 0 0/4.5px 6px}
+.preference[data-drop=before]{box-shadow:0 -3px #287050}
+.preference[data-drop=after]{box-shadow:0 3px #287050}

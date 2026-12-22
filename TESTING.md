@@ -76,3 +76,8 @@ Run the item_shares migration before deploying the meal function and frontend. R
 Production v0.6.2 (0a088be) uses item_shares migration 20261222213804 and meal v13. [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51176517248) passed. Live assets matched the build. A ten-request synthetic test verified two splits, no automatic claims, two diners claiming, rejection of undo with active claims, persistence and confirmed cleanup.
 
 Production v0.6.3 (a359caa) passed [CI, Pages deployment and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51184852127). The live JS and CSS matched the tested build. Mobile Chromium covered first-tap replacement and second-tap cursor placement. Physical iPhone verification remains open.
+
+Production v0.6.4 (24f3564) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51190338001). Both live assets matched the build.
+
+## v0.7.0
+Exercise Help during name entry. Close and reopen it, then follow an invitation directly. Try dragging a ranked name and moving it back with arrows. In a second session check suggestions, stage changes and confirmations after ten seconds without refreshing. Verify a pending Overview edit stays intact and stale saves are rejected.

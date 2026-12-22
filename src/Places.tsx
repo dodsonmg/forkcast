@@ -14,6 +14,9 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
 
  const [input,setInput]=useState('');
  const {mine,options,ballots}=poll;
+ const [drag,setDrag]=useState<{id:string,order:string,start:number,offset:number,to:number}|null>(null);
+ const order=mine.join(',');
+ const active=drag?.order===order?drag:null;
  const {summary,name,rounds}=runoff(poll);
  const unranked=options.filter(o=>!mine.includes(o.id));
  const rank=(ids:string[])=>void change('rank',{ids});
@@ -44,9 +47,34 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
    </>}
    ballot={<>
    <h2>My choices</h2>
-   <p className="muted">First choice at the top. Rank as many as you like. Changes save automatically.</p>
-   {mine.map((id,i)=><div key={id} className="preference">
-    <span>{i+1}. {name(id)}</span>
+   <p className="muted">First choice at the top. Drag a name or use the arrows to reorder. Changes save automatically.</p>
+   {mine.map((id,i)=><div key={id} className="preference"
+    style={active?.id===id?{transform:'translateY('+active.offset+'px)',zIndex:1,boxShadow:'0 4px 16px #17392633'}:undefined}
+    data-drop={active&&active.to===i&&active.id!==id?(i>mine.indexOf(active.id)?'after':'before'):undefined}>
+    <span className="rank-name"
+     onPointerDown={e=>{
+      if(busy||!e.isPrimary||e.button!==0||mine.length<2)return
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setDrag({id,order,start:e.clientY,offset:0,to:i})
+     }}
+     onPointerMove={e=>{
+      if(active?.id!==id||!e.currentTarget.hasPointerCapture(e.pointerId))return
+      const rows=e.currentTarget.closest('.places')!.querySelectorAll('.preference')
+      let to=i
+      rows.forEach((row,j)=>{
+       const box=row.getBoundingClientRect(),middle=box.top+box.height/2
+       if(j<i&&e.clientY<=middle)to=Math.min(to,j)
+       if(j>i&&e.clientY>=middle)to=Math.max(to,j)
+      })
+      setDrag({...active,offset:e.clientY-active.start,to})
+     }}
+     onPointerUp={e=>{
+      if(!e.currentTarget.hasPointerCapture(e.pointerId))return
+      setDrag(null)
+      if(active?.id===id&&!busy&&active.to!==i)move(i,active.to-i)
+     }}
+     onLostPointerCapture={()=>setDrag(null)}
+    >{i+1}. {name(id)}</span>
     <button disabled={busy||i===0} aria-label={'Move '+name(id)+' up'} onClick={()=>move(i,-1)}>↑</button>
     <button disabled={busy||i===mine.length-1} aria-label={'Move '+name(id)+' down'} onClick={()=>move(i,1)}>↓</button>
     <button disabled={busy} aria-label={'Unrank '+name(id)} onClick={()=>rank(mine.filter(x=>x!==id))}>−</button>
@@ -59,7 +87,7 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
    results={<>
   <div className="panel tally">
    <strong>{summary}</strong>
-   <small>{ballots.length} {ballots.length===1?'ballot':'ballots'} · Refresh meal for updates</small>
+   <small>{ballots.length} {ballots.length===1?'ballot':'ballots'} · Updates automatically</small>
    {rounds.map(({active,counts,out},i)=><div className="round" key={i}>
     <b>Round {i+1}</b> · {active} active · {ballots.length-active} exhausted
     {counts.map(({id,votes})=><div className="count" key={id}>

@@ -11,7 +11,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Home: list locally remembered active events with name, known date and restaurant; open overview; clear deleted/expired entries. No cross-device recovery.
 - Overview: show confirmed date, restaurant, current results; rename, share (copy URL), access Dates/Places/Split, return Home, close/delete event.
 - Dates: any participant can add date-only options, choose Yes/Maybe/No per option, edit vote; autosave with saving/error feedback; see counts and expandable voter names; highlight highest Yes count, Maybe as tiebreak; anyone can manually confirm a date. Manual date entry skips polling.
-- Places: any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; up/down arrows reorder ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
+- Places: any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; dragging a ranked name or using up/down arrows reorders ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
 - Split: one person photographs/uploads receipt; authorized owner-funded receipt recognition or manual entry, deterministic financial validation, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. Only confirmed structured receipt data is published to the meal. For hosted recognition, disclose the provider and obtain consent before transmitting the image through the protected backend. Other participants see clean item selection interface, not photo. Participants claim whole quantities and see provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
 
 ## 3. Financial and receipt rules
@@ -33,7 +33,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Browser localStorage: preferred display name, event URLs/IDs and event-specific participant credentials. Clear stale entries when events expire.
 - Use unpredictable high-entropy event access tokens, not short guessable hashes. Event link grants group access; participant token identifies a device's ballot/allocations. No passwords/accounts; acknowledge impersonation risk and loss of identity on new device.
 - V1 equal permissions for all participants; centralize authorization so organizer-only roles can be added later. Server-side checks required, not merely hidden buttons.
-- Polling/refetch on opening, saving or manual refresh; no persistent realtime subscription required. Concurrent edits must not silently overwrite unrelated data; use per-participant writes for votes and allocations and version checks for shared receipt edits.
+- Refresh on opening, saving, returning to the visible meal and every ten seconds while visible and idle. Preserve unsaved edits and manual refresh; no persistent realtime subscription required. Concurrent edits must not silently overwrite unrelated data; use per-participant writes for votes and allocations and version checks for shared receipt edits.
 - Explicit Close/Delete prompts for confirmation and immediately deletes event and related server data.
 - Automatic expiry: 30 days after scheduled meal date if set, otherwise 30 days after creation. Ensure changing/clearing date recalculates expiry; define safe handling of dates in past and long-term future. Scheduled cleanup job required.
 - Apply basic input validation, size limits, upload restrictions and rate limiting; avoid exposing backend admin secrets in browser. Keep images local unless the scanner explicitly chooses authorized hosted recognition. Follow the access, retention and budget requirements in [the receipt plan](RECEIPTS.md).
@@ -75,7 +75,6 @@ Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/
 - [ ] Automated unit tests for parser, vote tabulation and money calculations; integration tests for backend access control and cleanup; E2E tests for core flows.
 
 ## 9. Explicitly deferred enhancements
-- Drag-and-drop restaurant ranking.
 - Time-specific scheduling and time zones.
 - Collaborative receipt photo sharing, corrections by multiple people and conflict-safe shared editing.
 - Payer tracking, reimbursements and Venmo/payment links.
