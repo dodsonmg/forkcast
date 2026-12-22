@@ -78,7 +78,7 @@ The [scan approval roadmap](ROADMAP.md#planned--scan-approval) describes future 
 
 Tap the box or its adjacent text to toggle a receipt option. The shaded confirmation row is required for scanned checks.
 
-### v0.6.0 • released
+### v0.6.1 • released
 Open Split on a published meal. Use + to cover whole units for yourself or your household and − to release one. Each change saves automatically. Your running total includes your share of the charges. I’m done shows a personal breakdown and Edit my items returns to claiming. A meal reconciles automatically when every unit is covered. The publisher sets the extra tip during review or via Correct check. Split evenly is a separate calculator on Home and Split that works without a receipt.
 
 The six-diner browser test verifies each personal breakdown and all six group views against independently calculated amounts. See TESTING.md for the example.
