@@ -4,6 +4,8 @@ Mobile-first, account-free meal planning. Dates, Places and Split are independen
 
 ## v0.7.1 • in development
 
+Use **Copy link** next to **Share meal** on Overview to copy an invitation without opening the share menu.
+
 Help highlights the names of controls to look for in the app.
 
 ## v0.7.0 • released

@@ -2,7 +2,7 @@ import {useRef,useState} from 'react'
 
 const pages=[
  ['Invite your friends',<>
-  Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd>, tap <kbd>Share meal</kbd> to invite friends.
+  Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd>, tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>.
   They can open the link or paste it into <kbd>Join a meal</kbd>.
  </>],
  ['Pick a day and a place',<>

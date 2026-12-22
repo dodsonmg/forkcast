@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.1 (unreleased)
+- Copy the meal invitation directly from Overview, with a manual fallback when clipboard access is unavailable.
 - Highlight button and tab names throughout Help.
 
 ## 0.7.0

@@ -9,7 +9,7 @@ test('Help is optional, reversible and keeps form state',async({page,baseURL})=>
  await page.getByLabel('Your name').fill('Reader')
  await button('Help').click()
  await expect(guide).toContainText('Invite your friends')
- await expect(guide.locator('kbd')).toHaveText(['Create meal','Overview','Share meal','Join a meal'])
+ await expect(guide.locator('kbd')).toHaveText(['Create meal','Overview','Share meal','Copy link','Join a meal'])
  await button('Next').click()
  await expect(guide).toContainText('Pick a day')
  await expect(guide.locator('kbd')).toHaveText(['Dates','Places','Start voting','Yes','Maybe','No','Results','Overview'])

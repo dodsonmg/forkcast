@@ -117,3 +117,7 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .preference[data-drop=before]{box-shadow:0 -3px #287050}
 .preference[data-drop=after]{box-shadow:0 3px #287050}
 .guide kbd{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#eaf1eb;color:#194632;border-radius:4px;padding:0 .26em;font:600 .94em/1.4 system-ui,sans-serif}
+.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.invite-actions button{padding-inline:6px}
+.invite-feedback:not(:empty){margin-top:8px;font-weight:600;text-align:center}
+.invite-feedback+.manage-places{margin-top:12px}

@@ -372,8 +372,19 @@ test('pasted invitations join once and reopen in the same app',async({browser,ba
   await page.getByRole('button',{name:/Create meal/}).click();
   await page.getByLabel('Your name').fill('Host');
   await page.getByRole('button',{name:'Create meal'}).click();
-  await page.getByText('Invitation link',{exact:true}).click();
-  const link=await page.getByLabel('Invitation link').inputValue();
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'])
+  const copy=page.getByRole('button',{name:'Copy link',exact:true})
+  const field=page.getByLabel('Invitation link')
+  await copy.click()
+  await expect(page.getByText('Link copied.',{exact:true})).toBeVisible()
+  await expect(field).toBeHidden()
+  const link=await page.evaluate(()=>navigator.clipboard.readText())
+  expect(await field.inputValue()===link).toBe(true)
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
+  await copy.click()
+  await expect(page.getByText('Copy the selected link manually.')).toBeVisible()
+  await expect(field).toBeVisible()
+  expect(await field.evaluate((el:HTMLInputElement)=>el.selectionStart===0&&el.selectionEnd===el.value.length)).toBe(true)
   const openForm=()=>guest.getByRole('button',{name:'Join a meal'}).click();
   const paste=async(value:string)=>{
    await guest.getByLabel('Invitation link').fill(value);
