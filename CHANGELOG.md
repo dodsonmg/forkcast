@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.1 (unreleased)
+- Separate the printed check and tip from the column of diner shares. Add a rule above the group total.
 - Simplify published checks with one personal total, receipt editing under View full receipt and meal controls under More options.
 - Keep receipt inputs aligned when price guidance wraps below a field.
 

@@ -69,6 +69,7 @@ test('household claims, personal Done, reload, live updates and reversible recon
   await expect(total(b)).toContainText('$30.80')
   await expect(total(b)).toContainText('Check reconciled')
   await b.getByText(/Group totals ·/).click()
+  await expect(b.getByText('Printed total $39.00 + tip $7.20')).toBeVisible()
   await expect(b.locator('.parts p').filter({hasText:'Friend (you)'}).filter({hasText:'$30.80'})).toBeVisible()
   expect(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
   // Hold one request until its peer has claimed the last unit. Both still
@@ -199,6 +200,8 @@ test('six diners independently reconcile a discounted dinner with service, gratu
    await expect(total(p).locator('strong')).toHaveText(usd(expected[i][5]))
    await p.getByText('Group totals · $160.39',{exact:true}).click()
    const group=p.locator('.claiming .parts').last()
+   await expect(group.locator('b')).toHaveCount(names.length+1)
+   await expect(group.locator('.group-total b')).toHaveText('$160.39')
    for(const [j,name] of names.entries()){
     await expect(group.locator('p').filter({hasText:name}).locator('b')).toHaveText(usd(expected[j][5]))
    }

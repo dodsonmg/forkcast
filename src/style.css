@@ -86,3 +86,4 @@
 .check-tools,.meal-options[open]{padding-bottom:12px}
 .check-tools button.secondary,.meal-options button{width:100%;min-height:44px;margin:6px 0}
 .meal-options .even,.full-check .panel{border:0;padding:0;margin:0}
+.parts .group-total{border-top:1px solid #aab9ae;margin-top:10px;padding-top:10px;font-weight:700}

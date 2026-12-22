@@ -94,9 +94,9 @@ export function Claims({receipt,actor,people,change,busy,offline}:{
  <details><summary>Group totals · {usd(result.total)}</summary><div className="parts">
  {people.map(p=><p key={p.id}>{p.name}{actor===p.id?' (you)':''}<b>{usd(result.rows.find(r=>r.actor===p.id)!.total)}</b></p>)}
  {result.left>0&&<p>Unclaimed <b>{usd(result.pending.total)}</b></p>}
- <p>Printed total <b>{usd(bill.total)}</b></p>
- <p>Additional tip <b>{usd(tip)}</b></p>
- <p>Group total <b>{usd(result.total)}</b></p>
- </div></details>
+ <p className="group-total">Group total <b>{usd(result.total)}</b></p>
+ </div>
+ {tip>0&&<small className="muted">Printed total {usd(bill.total)} + tip {usd(tip)}</small>}
+ </details>
  </section>
 }
