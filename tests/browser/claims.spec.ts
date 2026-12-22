@@ -65,7 +65,30 @@ test('household claims, personal Done, reload, live updates and reversible recon
   await b.getByText(/Group totals ·/).click()
   await expect(b.locator('.parts p').filter({hasText:'Friend (you)'}).filter({hasText:'$30.80'})).toBeVisible()
   expect(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  // Hold one request until its peer has claimed the last unit. Both still
+  // reach the real Edge Function and the loser must refresh without retrying.
+  await button(b,'Release Pizza').click()
+  await expect(total(b)).toContainText('1 item remains')
+  await button(a,'Refresh meal').click()
+  await expect(button(a,'Claim Pizza')).toBeVisible()
+  let resume!:()=>void
+  const gate=new Promise<void>(resolve=>{resume=resolve})
+  await a.route('**/meal',async route=>{
+   if(route.request().method()==='POST'&&route.request().postDataJSON().action==='claim')await gate
+   await route.continue()
+  })
+  await button(a,'Claim Pizza').click()
+  await expect(total(a)).toContainText('Saving')
+  try{
+   await button(b,'Claim Pizza').click()
+   await expect(total(b)).toContainText('Check reconciled')
+  }finally{resume()}
+  await expect(total(a)).toContainText('That item was just claimed.')
+  await expect(total(a)).toContainText('$15.40')
+  await expect(button(a,'Claim Pizza')).toHaveCount(0)
+  await a.unroute('**/meal')
   a.once('dialog',d=>d.accept())
-  await button(a,'Close this meal for everyone').click()
+  await button(a,'Close and delete meal').click()
+  await expect(a.getByText('Meal closed for everyone.')).toBeVisible()
  }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
