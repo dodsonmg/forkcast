@@ -48,3 +48,6 @@
 .crop{position:relative;width:fit-content;max-width:100%;margin:auto}
 .crop img{display:block;max-width:100%;max-height:45vh}
 .crop div{position:absolute;left:0;right:0;background:#172820b0}
+.check .charge-fields{display:grid;gap:8px}
+.check .charge-fields label{display:grid;grid-template-columns:1fr minmax(90px,36%);align-items:center;gap:8px;margin:0}
+.check .charge-fields input{text-align:right;margin:0;font-variant-numeric:tabular-nums}

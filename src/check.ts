@@ -12,11 +12,14 @@ export const row=(name='',qty='1',gross='')=>({id:String(crypto.randomUUID()),na
 export type Row=ReturnType<typeof row>
 export function draft(b?:Bill){
  return {items:b?b.items.map(i=>({...i,qty:String(i.qty),unit:money(i.unit),gross:money(i.gross),discount:money(i.discount)})):[row()],
-  taxIncluded:b?.taxIncluded??false,discount:money(b?.discount??0),subtotal:b?money(b.subtotal):'',tax:money(b?.tax??0),service:money(b?.service??0),gratuity:money(b?.gratuity??0),total:b?money(b.total):''}
+  serviceInSubtotal:false,taxIncluded:b?.taxIncluded??false,discount:money(b?.discount??0),subtotal:b?money(b.subtotal):'',tax:money(b?.tax??0),service:money(b?.service??0),gratuity:money(b?.gratuity??0),total:b?money(b.total):''}
 }
 export function bill(d:ReturnType<typeof draft>):Bill{
  const items=d.items.map(i=>({...i,name:i.name.trim(),qty:/^[1-9]\d{0,2}$/.test(i.qty)?Number(i.qty):NaN,unit:cents(i.unit),gross:cents(i.gross),discount:cents(i.discount)}))
- return {items,discount:cents(d.discount),taxIncluded:d.taxIncluded,subtotal:cents(d.subtotal),tax:cents(d.tax),service:cents(d.service),gratuity:cents(d.gratuity),total:cents(d.total)}
+ // Shared bills always store the discounted item subtotal and service separately.
+ const service=cents(d.service)
+ const subtotal=cents(d.subtotal)-(d.serviceInSubtotal?service:0)
+ return {items,discount:cents(d.discount),taxIncluded:d.taxIncluded,subtotal,tax:cents(d.tax),service,gratuity:cents(d.gratuity),total:cents(d.total)}
 }
 export type Scan={items:{name:string,quantity:string,line_price:string}[],charges:{label:string,amount:string}[],total:string}
 // Preserve every source row for review. A missing printed quantity is

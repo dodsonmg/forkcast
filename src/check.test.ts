@@ -66,3 +66,15 @@ it('returns a recognized check after PostgREST acknowledges settlement without J
  await expect(rpcResult('reserve_scan',new Response(null,{status:204}))).rejects.toThrow()
  expect(await rpcResult('reserve_scan',Response.json(false))).toBe(false)
 })
+
+it('reconciles service before or after subtotal without counting it twice',()=>{
+ const d=readScan({...s,charges:[{label:'Service charge',amount:'1.00'},{label:'Subtotal',amount:'7.00'}]})
+ expect(valid(bill(d))).toBe(false)
+ const b=bill({...d,serviceInSubtotal:true})
+ expect(valid(b)).toBe(true)
+ expect(b).toEqual(bill({...d,subtotal:'6'}))
+ expect(bill(draft(b))).toEqual(b)
+ expect(valid(bill({...d,serviceInSubtotal:true,total:'8'}))).toBe(false)
+ expect(valid(bill({...d,serviceInSubtotal:true,subtotal:'6.99'}))).toBe(false)
+ expect(valid(bill({...d,serviceInSubtotal:true,discount:'1',subtotal:'6',tax:'.50',gratuity:'1',total:'7.50'}))).toBe(true)
+})

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Review items and charges together and support printed subtotals that include service.
 - Accept .4 and .40 as 40 cents in receipt amounts.
 
 ## 0.5.0 scan compatibility

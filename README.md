@@ -59,3 +59,5 @@ The scanner accepts baseline and progressive canvas JPEGs up to 2048 pixels per 
 A successful scan records usage before returning the draft. An empty acknowledgement from the settlement function is expected.
 
 Receipt amounts accept a leading decimal point. For example, `.4` and `.40` both mean 40 cents.
+
+Review items includes the scanned charges and editable totals. If the printed subtotal already includes service, enter both amounts as printed and check the service box. Published checks show the discounted item subtotal and the service charge separately.

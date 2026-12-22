@@ -49,6 +49,8 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  const controller=useRef<AbortController|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
  const b=bill(d),t=totals(b)
+ const printedSubtotal=t.subtotal+(d.serviceInSubtotal?b.service:0)
+ const serviceMatches=!d.serviceInSubtotal&&b.service>0&&b.subtotal===t.subtotal+b.service
  const stale=(receipt?.version??0)!==version
  function discard(){
   edit(null);trim(false);preview('');enlarge(false);flag(undefined);say('');set(draft())
@@ -99,9 +101,10 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  }}>
  <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
  <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>
- {source&&<details open><summary>Original readings · check quantities</summary>
+ {source&&<details open><summary>Original readings · items and charges</summary>
  <p>Missing quantities start at one. Verify any counts printed in item names.</p>
  {source.items.map((i,n)=><p key={n}>{i.quantity||'?'} × {i.name} · {i.line_price}</p>)}
+ {source.charges.map((x,i)=><p key={i}>{x.label} · {x.amount||'—'}</p>)}
  <p>Printed total · {source.total}</p></details>}
  {d.items.map((i,index)=><div key={i.id} className="line">
  {(['name','qty','unit','gross','discount'] as const).map((k,j)=><label key={k}>{['Item','Qty','Unit price','Line price','Discount'][j]}
@@ -109,15 +112,22 @@ export function Receipt({receipt,actor,busy,publish,scan}:Props){
  <button type="button" onClick={()=>set({...d,items:d.items.filter(x=>x!==i)})}>Remove {index+1}</button>
  {(!i.unit||!Number.isInteger(b.items[index].unit)||b.items[index].discount>b.items[index].gross)&&<small>Check prices and discount.</small>}
  </div>)}
- <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button></section>
- <section className="panel"><h3>Reconcile</h3>
- {source&&<><p>Verify each reading. Move discounts to their items where appropriate and omit duplicates.</p>
- {source.charges.map((x,i)=><p key={i}>{x.label} · {x.amount}</p>)}
- <label><input required type="checkbox"/> I verified quantities, charges and discounts</label></>}
+ <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button>
+ <hr/>
+ {source&&<p>Check the charges against the original readings above. Enter each discount only once.</p>}
+ <div className="charge-fields">
  {(Object.keys(fields) as (keyof typeof fields)[]).map(k=><label key={k}>{fields[k]}<input inputMode="decimal" required value={d[k]} onChange={e=>set({...d,[k]:e.target.value})}/></label>)}
+ </div>
+ {(b.service>0||d.serviceInSubtotal)&&<label><input type="checkbox" checked={d.serviceInSubtotal} onChange={e=>set({...d,serviceInSubtotal:e.target.checked})}/> Printed subtotal includes the service charge</label>}
  <label><input type="checkbox" checked={d.taxIncluded} onChange={e=>set({...d,taxIncluded:e.target.checked})}/> Tax already in item prices</label>
- <p role="status">Calculated subtotal ${money(t.subtotal)||'—'} · Total ${money(t.total)||'—'}</p>
- {(['subtotal','total'] as const).map(k=>Number.isFinite(t[k]-b[k])&&t[k]!==b[k]&&<p key={k}>{fields[k]} difference · ${money(t[k]-b[k])}</p>)}
+ <p role="status">Calculated subtotal ${money(printedSubtotal)||'—'} · Total ${money(t.total)||'—'}</p>
+ {serviceMatches&&<p>The difference matches the service charge. If it appears before the subtotal, check the service charge box above.</p>}
+ {d.serviceInSubtotal&&b.service>0&&<p>Shared check shows the item subtotal and service charge separately.</p>}
+ {(['subtotal','total'] as const).map(k=>{
+  const diff=t[k]-b[k]
+  return Number.isFinite(diff)&&diff!==0&&<p key={k}>Calculated {k} is ${money(Math.abs(diff))} {diff>0?'above':'below'} the printed {k}.</p>
+ })}
+ {source&&<label><input required type="checkbox"/> I verified quantities, charges and discounts</label>}
  {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
  <button className="primary" disabled={stale||!valid(b)}>Publish check</button>
  <button type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}

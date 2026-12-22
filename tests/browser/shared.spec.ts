@@ -150,6 +150,10 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(jpegAccepted).toBe(true);
  await expect(a.getByLabel('Unit price').first()).toHaveValue('12.00');
  await expect(a.getByLabel('Check discount')).toHaveValue('6.00');
+ const review=a.locator('section').filter({has:a.getByRole('heading',{name:'Review items · USD'})});
+ await expect(review.locator('details')).toContainText('Tax · 2.40');
+ await expect(review.getByLabel('Tax',{exact:true})).toHaveValue('2.40');
+ await expect(review.getByLabel('Printed total')).toHaveValue('$32.40');
  await expect(button(a,'Publish check')).toBeEnabled();
  a.once('dialog',d=>d.accept());
  await button(a,'Discard draft').click();
@@ -167,6 +171,15 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByLabel('Printed total').fill('7');
  await expect(button(a,'Publish check')).toBeDisabled();
  await a.getByLabel('Printed total').fill('7.50');
+ await expect(button(a,'Publish check')).toBeEnabled();
+ await a.getByLabel('Service charge',{exact:true}).fill('1');
+ await a.getByLabel('Subtotal after discounts').fill('8');
+ await a.getByLabel('Printed total').fill('8.50');
+ await expect(a.getByText(/difference matches the service charge/)).toBeVisible();
+ await expect(button(a,'Publish check')).toBeDisabled();
+ await a.getByLabel('Printed subtotal includes the service charge').check();
+ await expect(a.getByText('Calculated subtotal $8.00 · Total $8.50')).toBeVisible();
+ await expect(button(a,'Publish check')).toBeEnabled();
  await button(b,'Split').click();
  await expect(b.getByText(/Tea/)).toHaveCount(0);
  await contexts[0].setOffline(true);
@@ -181,6 +194,8 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(button(a,'Correct check')).toBeVisible();
  await button(b,"Refresh meal").click();
  await expect(b.getByText(/2 × Tea/)).toBeVisible();
+ await expect(b.getByText('Service charge · $1.00')).toBeVisible();
+ await expect(b.getByText('Printed total · $8.50')).toBeVisible();
  await expect(button(b,'Correct check')).toHaveCount(0);
  await expect(b.getByAltText('Local check preview')).toHaveCount(0);
  // Independent partial rankings across all six existing identities.
