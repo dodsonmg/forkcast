@@ -61,3 +61,5 @@ A successful scan records usage before returning the draft. An empty acknowledge
 Receipt amounts accept a leading decimal point. For example, `.4` and `.40` both mean 40 cents.
 
 Review items includes the scanned charges and editable totals. If the printed subtotal already includes service, enter both amounts as printed and check the service box. Published checks show the discounted item subtotal and the service charge separately.
+
+For tax labels such as `TAX 6%`, Forkcast uses the printed dollar amount. Verify missing, conflicting or multiple tax amounts manually.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Recognize percentage-labeled tax rows and use the printed amount.
 - Review items and charges together and support printed subtotals that include service.
 - Accept .4 and .40 as 40 cents in receipt amounts.
 

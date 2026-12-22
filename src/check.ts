@@ -22,6 +22,9 @@ export function bill(d:ReturnType<typeof draft>):Bill{
  return {items,discount:cents(d.discount),taxIncluded:d.taxIncluded,subtotal,tax:cents(d.tax),service,gratuity:cents(d.gratuity),total:cents(d.total)}
 }
 export type Scan={items:{name:string,quantity:string,line_price:string}[],charges:{label:string,amount:string}[],total:string}
+// Match a complete tax label only. The printed rate is descriptive.
+// Some scans leave the separator or the entire dollar amount in the label.
+const taxLine=/^(?:sales\s+)?tax\s*(?:[:@]?\s*(?:\(\s*\d{1,3}(?:\.\d+)?\s*%\s*\)|\d{1,3}(?:\.\d+)?\s*%))?\s*(?:[:–—-]\s*)?(\$[\d,.]+)?$/i
 // Preserve every source row for review. A missing printed quantity is
 // provisionally one, never inferred from an item name or silently merged.
 export function readScan(s:Scan){
@@ -32,10 +35,17 @@ export function readScan(s:Scan){
  }
  const seen=new Set<string>()
  for(const c of s.charges){
-  const label=c.label.trim().toLowerCase()
+  const tax=taxLine.exec(c.label.trim())
+  const label=tax?'tax':c.label.trim().toLowerCase()
   if(!Object.hasOwn(labels,label))continue
   const k=labels[label]
-  const value=cents(k==='discount'?c.amount.replace(/^-/,''):c.amount)
+  const amount=c.amount.trim()||tax?.[1]||''
+  const value=cents(k==='discount'?amount.replace(/^-/,''):amount)
+  if(tax?.[1]&&cents(tax[1])!==value){
+   d.tax=''
+   seen.add('tax')
+   continue
+  }
   d[k]=seen.has(k)?'':money(value)
   seen.add(k)
  }

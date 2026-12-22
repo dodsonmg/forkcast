@@ -78,3 +78,21 @@ it('reconciles service before or after subtotal without counting it twice',()=>{
  expect(valid(bill({...d,serviceInSubtotal:true,subtotal:'6.99'}))).toBe(false)
  expect(valid(bill({...d,serviceInSubtotal:true,discount:'1',subtotal:'6',tax:'.50',gratuity:'1',total:'7.50'}))).toBe(true)
 })
+
+it('uses the printed tax amount even when the label contains a rate',()=>{
+ const scan={items:[{name:'Dinner',quantity:'1',line_price:'103.33'}],total:'109.53'}
+ for(const [label,amount] of [['TAX 6%','$6.20'],['TAX 6% -','6.20'],['TAX 6% - $6.20',''],['Sales tax (6.00%)','6.20'],['Tax @ 6 %','6.20']]){
+  const d=readScan({...scan,charges:[{label:'Subtotal',amount:'103.33'},{label,amount}]})
+  expect(d.tax).toBe('6.20')
+  expect(valid(bill(d))).toBe(true)
+ }
+})
+it('leaves conflicting or missing tax amounts for review and skips unrelated labels',()=>{
+ for(const [label,amount] of [['TAX 6%',''],['TAX 6%','-6.20'],['Tax 6% - $6.20','6.21']]){
+  expect(readScan({...s,charges:[{label,amount}]}).tax).toBe('')
+ }
+ for(const label of ['Taxable sales','Pre-tax subtotal','Tax exemption','Tax included']){
+  expect(readScan({...s,charges:[{label,amount:'6.20'}]}).tax).toBe('0.00')
+ }
+ expect(readScan({...s,charges:[{label:'Tax',amount:'1'},{label:'Sales tax 6%',amount:'2'}]}).tax).toBe('')
+})
