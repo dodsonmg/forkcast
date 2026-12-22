@@ -50,7 +50,7 @@ The [review dashboard](tests/receipts/README.md#rapidocr-comparison) compares tw
 An [optional vision benchmark](tests/receipts/README.md#optional-openai-comparison) runs separately from Forkcast and Supabase.
 
 ### v0.5.0
-Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Trim headers and footers before scanning. The app checks for a grant before uploading and reports when scanning is disabled. Hosted scans require separate operator approval and are disabled by default. Claims and allocation follow in v0.6.
+Open Split to review a local photo or enter USD items manually. Match the discounted subtotal and printed total, then confirm publication. Drafts survive meal tab changes but disappear on reload or exit. The first publisher controls corrections. Others refresh the meal to see the shared check. Trim headers and footers before scanning. The app checks for a grant before uploading and reports when scanning is disabled. Hosted scans require separate operator approval and are disabled by default. In v0.6, one participant will be able to claim whole items for several diners. Split evenly will remain a separate option for the whole check.
 
 For private scan access, open Split → Scan access. Give the operator only the displayed participant ID. Keep meal links and browser credentials private.
 

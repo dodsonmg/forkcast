@@ -11,6 +11,10 @@
 - Overview cleanup: keep date reopening controls on Dates.
 - v0.5.0 • mobile JPEG compatibility and scan settlement, benchmarked GPT-4.1 mini, added local photo trimming and disabled-scan feedback and implemented [owner-funded receipt scanning, manual entry, review and publication](RECEIPTS.md).
 - Receipt editing refinement • support fractional prices, percentage-labeled tax, whole-check review and service-inclusive subtotals.
-- v0.6: household and shared claims, proportional charges, reconciliation and split evenly.
+- v0.6: whole-item claims for individuals and households, proportional charges, reconciliation and split evenly.
 - v0.7: security, reliability and usability hardening.
 - v1.0: release after acceptance testing.
+
+## Deferred • shared items
+
+Consider letting several participants divide the cost of a single item, such as one appetizer. Keep share controls out of v0.6 so each row needs only a quantity selector. Split evenly remains available for the entire check.

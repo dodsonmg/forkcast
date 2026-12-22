@@ -22,9 +22,9 @@
 
 ## v0.6 • Claim and reconcile
 
-Add per-participant claims, household quantities, shared units, correction warnings and provisional totals. Keep Split evenly secondary. No payments or payer tracking.
+Add per-participant claims, whole quantities for households, correction warnings and provisional totals. Keep Split evenly secondary. No payments or payer tracking.
 
-- Two $12 pizzas, one claimed by A and one shared by A and B, give $18 and $6 before charges.
+- For three $12 pizzas, A claims two for their household and B claims one. Expect $24 and $12 before charges. No other participant is required.
 - A $3 item discount on A’s $23 and a $3 check discount across A and B’s remaining $20 and $10 give $18 and $9. With $2.70 tax and $5.40 tip, expect $23.40 and $11.70.
 - $100 already including tax and gratuity, split three ways with no additional tip, gives $33.34, $33.33 and $33.33.
 - Reject reconciliation for missing or excessive quantities. Editing one line must preserve unrelated claims. Test simultaneous claims, removed items and all-zero discount bases. Ask for clarification on ambiguous fee allocation instead of silently assuming a rule.

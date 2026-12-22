@@ -12,7 +12,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Overview: show confirmed date, restaurant, current results; rename, share (copy URL), access Dates/Places/Split, return Home, close/delete event.
 - Dates: any participant can add date-only options, choose Yes/Maybe/No per option, edit vote; autosave with saving/error feedback; see counts and expandable voter names; highlight highest Yes count, Maybe as tiebreak; anyone can manually confirm a date. Manual date entry skips polling.
 - Places: any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; up/down arrows reorder ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
-- Split: one person photographs/uploads receipt; authorized owner-funded receipt recognition or manual entry, deterministic financial validation, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. Only confirmed structured receipt data is published to the meal. For hosted recognition, disclose the provider and obtain consent before transmitting the image through the protected backend. Other participants see clean item selection interface, not photo. Participants record quantities consumed or mark shared items; shared line costs divided equally among sharers; show provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
+- Split: one person photographs/uploads receipt; authorized owner-funded receipt recognition or manual entry, deterministic financial validation, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. Only confirmed structured receipt data is published to the meal. For hosted recognition, disclose the provider and obtain consent before transmitting the image through the protected backend. Other participants see clean item selection interface, not photo. Participants claim whole quantities and see provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
 
 ## 3. Financial and receipt rules
 - Treat repeated identical products as one line with quantity, avoiding competing claims to distinct units.
@@ -22,7 +22,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Use integer cents for monetary calculations and deterministic remainder allocation so participant totals sum exactly to bill total.
 - Flag under/overallocated quantities, missing participants, receipt/subtotal mismatches. Mark totals provisional until reconciled.
 - Apply item discounts to their items, then distribute check-wide discounts proportionally. Allocate tax and tip by discounted pretax share. Keep service charges distinct. Ask the scanner to classify ambiguous charges, discounts, gratuity and tax-inclusive pricing before confirmation. Never count included charges twice.
-- A participant may claim for a household. Allow a single unit of a multi-quantity line to be shared equally while other units are claimed individually. Count each shared unit once. Keep provisional amounts visible until all discrepancies resolve.
+- A participant may claim for a household. Use plus and minus controls for whole quantities only. Each unit belongs to one participant. Someone covering other diners can claim their items without adding them to the meal. Keep provisional amounts visible until all discrepancies resolve.
 - The scanner reviews the private draft and publishes only confirmed structured fields. Allow later corrections with version checks, warn before affecting claims, retain unaffected claims by stable line ID and flag incompatible claims for review.
 - Split entry prioritizes Scan receipt (camera or existing image). Enter items manually opens the same editor. Split evenly is a secondary shortcut using the total including tax, additional tip and headcount. Apply deterministic penny rounding. No receipt required.
 
@@ -45,7 +45,7 @@ RestaurantOption(id, event_id, name)
 RestaurantRanking(event_id, participant_id, ordered_option_ids)
 Receipt(id, event_id, version, subtotal_cents, tax_cents, included_gratuity_cents, other_fee_cents, additional_tip_cents, status)
 ReceiptLine(id, receipt_id, description, quantity, line_total_cents)
-Allocation(receipt_line_id, participant_id, quantity, shared_unit_id?)
+Allocation(receipt_line_id, participant_id, quantity)
 Exact schema to be finalized with database choice and reconciliation rules.
 
 ## 6. Voting definitions
@@ -64,7 +64,7 @@ Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/
 - [ ] Places accepts manual entries, partial rankings, arrow reordering; instant-runoff with exhausted ballots and ties matches reference test vectors.
 - [ ] OCR tested on 15–20 real receipts including blur, discounts, duplicate items, abbreviated lines, included gratuity and service charges; separate recognition errors from parsing errors.
 - [ ] Scanning user can review photo locally and edit every extracted field; other users see only confirmed structured items.
-- [ ] Receipt totals reconcile; equal shared dishes, duplicate quantities, proportional tax/tip and penny rounding match independently calculated expected totals.
+- [ ] Receipt totals reconcile; household claims, duplicate quantities, proportional tax/tip and penny rounding match independently calculated expected totals.
 - [ ] Included gratuity does not get double-counted; extra tip defaults to zero if included.
 - [ ] Under- and over-allocation are flagged; no silent finalization.
 - [ ] 3–4 browser-session end-to-end tests cover asynchronous updates, refresh, offline errors, simultaneous selections and deletion while open.
