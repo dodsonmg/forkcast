@@ -2,7 +2,7 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
-## Unreleased
+## 0.9.4
 
 - Add illustrated Home Screen setup and meal switching to Home Help.
 
