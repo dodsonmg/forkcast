@@ -81,7 +81,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
    {errors[k]&&<small id={item.id+k}>{errors[k]}</small>}
   </label>
  })}
- <button type="button" onClick={remove}>Remove {index+1}</button>
+ <button className="secondary" type="button" onClick={remove}>Remove {index+1}</button>
  </div></details>
 }
 
@@ -188,7 +188,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
  <p>Printed total · {source.total}</p></details>}
  {d.items.map((i,index)=><ItemEditor key={i.id} item={i} index={index} scanned={!!source} update={update}
   remove={()=>set({...d,items:d.items.filter(x=>x!==i)})}/>)}
- <button type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button>
+ <button className="secondary" type="button" disabled={d.items.length>=80} onClick={()=>set({...d,items:[...d.items,row()]})}>Add item</button>
  <hr/>
  {source&&<p>Check the charges against the original readings above. Enter each discount only once.</p>}
  <div className="charge-fields">
@@ -219,6 +219,6 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
  {b.taxIncluded&&b.tax>b.total&&<p>Included tax exceeds the printed total.</p>}
  {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
  <button className="primary" disabled={stale||!canPublish}>{replacement!==null?'Publish replacement':'Publish check'}</button>
- <button type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
+ <button className="secondary" type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
  </div>
 }

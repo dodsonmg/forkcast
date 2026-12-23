@@ -26,7 +26,7 @@ export function EvenSplit(){
 export function TipInput({value,onChange,amount,base}:{value:Tip,onChange:(v:Tip)=>void,amount:number,base:number}){
  return <div className="tip-entry"><h3>Additional tip</h3>
  <p>For the whole check. Leave at zero if gratuity is covered.</p>
- <div>{(['amount','percent'] as const).map(mode=><button type="button" key={mode} aria-pressed={value.mode===mode}
+ <div className="tip-modes">{(['amount','percent'] as const).map(mode=><button type="button" key={mode} aria-pressed={value.mode===mode}
   onClick={()=>{if(mode!==value.mode)onChange({mode,input:'0'})}}>{mode==='amount'?'Dollars':'Percent'}</button>)}</div>
  <label>{value.mode==='amount'?'Tip amount ($)':'Tip percentage (%)'}
  <EntryInput inputMode="decimal" value={value.input} zeroDefault onValue={input=>onChange({...value,input})}/></label>

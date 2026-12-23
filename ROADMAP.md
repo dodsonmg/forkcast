@@ -19,6 +19,7 @@
 - v0.6.4 • whole and shared labels, exact personal line costs and subtotal (released).
 - v0.7.0 • released • stick-figure Help, automatic updates and draggable restaurant rankings.
 - v0.7.1 • six-panel Split guide, receipt photo controls, meal invitations on Overview and Split and inline control labels in Help (released).
+- v0.7.2 • consistent mobile button sizing (in testing).
 - v0.8 • device enrollment, scan authorization and access management.
 - v0.9 • security, accessibility, reliability and group testing.
 - v1.0: release after acceptance testing.

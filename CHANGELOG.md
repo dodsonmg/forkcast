@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2 (unreleased)
+- Match stacked receipt actions and paired tip and guide buttons. Keep compact controls at least 44 px across.
+
 ## 0.7.1
 - Add a six-panel stick-figure walkthrough for sharing a check, available from Split and Help.
 - Share the meal from Split without interrupting a private receipt draft.

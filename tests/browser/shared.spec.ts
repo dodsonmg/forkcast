@@ -259,6 +259,21 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByLabel('Unit price').fill('9');
  await a.getByLabel('Subtotal after discounts').fill('9');
  await a.getByLabel('Printed total').fill('9');
+ const buttonBox=(name:string)=>button(a,name).evaluate(el=>{
+  const {x,width,height}=el.getBoundingClientRect();
+  return {x,width,height};
+ });
+ for(const width of [320,390]){
+  await a.setViewportSize({width,height:844});
+  const publish=await buttonBox('Publish replacement');
+  expect(publish.height).toBeGreaterThanOrEqual(44);
+  for(const name of ['Discard draft','Add item','Remove 1'])expect(await buttonBox(name)).toEqual(publish);
+  const dollars=await buttonBox('Dollars'),percent=await buttonBox('Percent');
+  expect(Math.abs(dollars.width-percent.width)).toBeLessThan(1);
+  expect(dollars.height).toBe(publish.height);
+  expect(percent.height).toBe(publish.height);
+  expect(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
  a.once('dialog',d=>d.dismiss());
  await button(a,'Publish replacement').click();
  await button(b,'Refresh meal').click();
