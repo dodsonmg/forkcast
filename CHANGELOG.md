@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 (unreleased)
+- Keep item controls visible, show the personal total in the breakdown and open it when reconciled.
+- Collapse invitations on multi-person checks. Keep general Help on Home and the split walkthrough in Split.
+
 ## 0.9.0
 - Recover lost create and join replies with a read. Move keyboard focus to the new screen heading. Reject pasted scan URLs with embedded credentials.
 - Exercise concurrent claims with twelve diners.

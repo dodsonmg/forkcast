@@ -10,7 +10,7 @@ import {combineItems} from './check'
 import {approvalId} from './device'
 import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
-type Props={people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,checkAccess:()=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+type Props={invitation:React.ReactNode,people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,checkAccess:()=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
  return <section className="panel"><h3>Shared check · USD</h3>
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
@@ -107,7 +107,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
  </div></details>
 }
 
-export function Receipt({receipt,actor,busy,publish,scan,checkAccess,change,split,people,offline}:Props){
+export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,change,split,people,offline}:Props){
  const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
@@ -115,6 +115,7 @@ export function Receipt({receipt,actor,busy,publish,scan,checkAccess,change,spli
  const [image,preview]=useState(''),[zoom,enlarge]=useState(false)
  const [trimming,trim]=useState(false)
  const [working,wait]=useState(false),[notice,say]=useState('')
+ const [inviting,setInviting]=useState(false)
  const [source,flag]=useState<Scan>()
  const controller=useRef<AbortController|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
@@ -148,7 +149,17 @@ export function Receipt({receipt,actor,busy,publish,scan,checkAccess,change,spli
   set({...d,items:d.items.map(x=>x===i?next:x)})
  }
  const photoPreview=image&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>
- return <div className="check"><section className="panel"><div className="split-heading"><h2>Split a check</h2><Guide direct/></div>
+ return <div className="check"><section className="panel"><div className="split-heading">
+  <h2>Split a check</h2>
+  {people.length>1&&<button className="split-icon" type="button" aria-label="Invite people" title="Invite people"
+   aria-expanded={inviting} aria-controls="split-invite" onClick={()=>setInviting(!inviting)}>
+   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/>
+   </svg>
+  </button>}
+  <Guide direct/>
+ </div>
+ <div id="split-invite" hidden={people.length>1&&!inviting}>{invitation}</div>
  {notice&&<p role="alert">{notice}</p>}
  {(!receipt||replacement!==null)&&version===null&&<div className="scan-actions">
  <Access actor={actor} checkAccess={checkAccess}/>

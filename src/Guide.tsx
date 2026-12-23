@@ -17,14 +17,14 @@ const pages=[
  </>],
  ['Claim your share',<>
   Tap <kbd>+</kbd> for each item you’re covering. Sharing a dish? Tap <kbd>Share items</kbd>, choose equal shares and tap <kbd>Save splits</kbd>.
-  Each person taps <kbd>+</kbd> to claim theirs. Tap <kbd>I’m done</kbd> for your breakdown or <kbd>Edit my items</kbd> to make changes.
+  Each person taps <kbd>+</kbd> to claim theirs. Tap <kbd>−</kbd> to release an item. <kbd>Your breakdown</kbd> opens automatically when everything is claimed.
   Totals can change until the check reconciles.
  </>]
 ] as const
 
 const splitPages=[
  ['One pizza, two friends',<>
-  On <kbd>Split</kbd>, tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>. Your friend opens the link, joins by name and taps <kbd>Split</kbd>. Only one of you needs to enter the check.
+  On <kbd>Split</kbd>, use the share icon if friends have already joined. Tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>. Your friend opens the link, joins by name and taps <kbd>Split</kbd>. Only one of you needs to enter the check.
  </>],
  ['Add the check',<>
   Choose <kbd>Enter items manually</kbd> or, on an approved device, <kbd>Take or choose a photo</kbd>. Trim personal details before you send it. For this example, enter one $12 pizza and $1 tax.
@@ -39,7 +39,7 @@ const splitPages=[
   Under Available, each friend taps <kbd>+</kbd> once on the pizza. Your half moves to Your items. Tap <kbd>−</kbd> to give it back. To undo the split, release all shares first, then set the count back to 1 and save.
  </>],
  ['Each friend owes $7.70',<>
-  Tap <kbd>I’m done</kbd> to see your $6 half, $0.50 tax and $1.20 tip. Use <kbd>Edit my items</kbd> to fix a mistake. Totals can change until you see <strong>Check reconciled</strong>. Open <kbd>Group totals</kbd> to check everyone’s amounts.
+  <kbd>Your breakdown</kbd> shows your $6 half, $0.50 tax and $1.20 tip. Tap <kbd>−</kbd> to release a share. Totals can change until you see <strong>Check reconciled</strong>. Open <kbd>Group totals</kbd> to check everyone’s amounts.
  </>]
 ] as const
 
@@ -57,7 +57,7 @@ export function Guide({direct=false}:{direct?:boolean}){
   if(modal.current)modal.current.scrollTop=0
  }
  return <>
-  <button className="help-link" onClick={()=>{show(0,direct);modal.current?.showModal()}}>{direct?'How to split':'Help'}</button>
+  <button className={direct?"split-icon":"help-link"} aria-label={direct?"How to split":"Help"} title={direct?"How to split":"Help"} onClick={()=>{show(0,direct);modal.current?.showModal()}}>{direct?'?':'Help'}</button>
   <dialog ref={modal} className="guide" aria-labelledby={titleId}>
    <div className="guide-head">{split?'How to split a check':'How Forkcast works'}
     <button onClick={()=>modal.current?.close()}>Close</button>

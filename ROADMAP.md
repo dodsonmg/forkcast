@@ -22,6 +22,7 @@
 - v0.7.2 • consistent mobile button sizing (released).
 - v0.8 • scan permission check, device enrollment, authorization and access management (released and accepted).
 - v0.9 • security, accessibility, reliability and group testing (released, manual acceptance pending).
+- v0.9.1 • simplify Split invitations, help and personal totals (in development).
 - v1.0: release after acceptance testing.
 
 ## Released in v0.7.0 • Dates and Places
@@ -36,7 +37,7 @@ Offer a short, skippable cartoon walkthrough that people can reopen from Help. S
 1. Create a meal and share its link. Show a friend joining by name.
 2. Suggest and vote on dates and places, or go straight to Split.
 3. Scan or enter a check, review the amounts and publish. Show publishers where to find Correct check and Replace check under View full receipt.
-4. Claim items, check the personal total and use Edit my items to fix a mistake.
+4. Claim items, check the personal total and use − to release an item.
 
 ## v0.6.2 • shared items released
 

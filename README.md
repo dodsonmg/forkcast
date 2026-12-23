@@ -2,6 +2,10 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
+## v0.9.1 • in development
+
+Help lives on Home. Split keeps its own ? guide. Share meal and Copy link move behind the share icon once another person joins. Claim and release items anytime. Your breakdown shows your total and opens automatically when the check reconciles.
+
 ## v0.9.0 • released
 
 If a create or join reply is interrupted, Forkcast checks once for the saved meal using the same participant identity. If that fails, retry from the same form before closing the tab. No scan is retried automatically.
@@ -109,7 +113,7 @@ Review items includes the scanned charges and editable totals. If the printed su
 
 For tax labels such as `TAX 6%`, Forkcast uses the printed dollar amount. Verify missing, conflicting or multiple tax amounts manually.
 
-In the v0.6 plan, the receipt publisher sets one tip. Everyone can see their running total and edit their claims without waiting for others to tap Done.
+In the v0.6 plan, the receipt publisher sets one tip. Everyone can see their running total and edit their claims independently.
 
 ### Reviewing and replacing checks
 Tap a receipt row to edit it. Check any unpriced extra against the original image. Remove it if the parent price already includes it. Correct check preserves the existing line IDs. Replace check starts a new draft with new IDs. Only the publisher can confirm replacement. The previous check remains available until that confirmation succeeds.
@@ -119,7 +123,7 @@ The [scan approval roadmap](ROADMAP.md#planned--scan-approval) describes future 
 Tap the box or its adjacent text to toggle a receipt option. The shaded confirmation row is required for scanned checks.
 
 ### v0.6.1 • released
-Open Split on a published meal. Use + to cover whole units for yourself or your household and − to release one. Each change saves automatically. Your running total includes your share of the charges. I’m done shows a personal breakdown and Edit my items returns to claiming. A meal reconciles automatically when every unit is covered. The publisher sets the extra tip during review or via Correct check. Split evenly is a separate calculator on Home and Split that works without a receipt.
+Open Split on a published meal. Use + to cover whole units for yourself or your household and − to release one. Each change saves automatically. Your running total includes your share of the charges. Open Your breakdown to review the charges. A meal reconciles automatically when every unit is covered. The publisher sets the extra tip during review or via Correct check. Split evenly is a separate calculator on Home and Split that works without a receipt.
 
 The six-diner browser test verifies each personal breakdown and all six group views against independently calculated amounts. See TESTING.md for the example.
 

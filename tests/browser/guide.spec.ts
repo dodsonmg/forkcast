@@ -1,12 +1,10 @@
 import {test,expect} from '@playwright/test'
 
-test('Help is optional, reversible and keeps form state',async({page,baseURL})=>{
+test('Home Help is optional, reversible and separate from meal entry',async({page,baseURL})=>{
  await page.goto(baseURL!)
  const button=(name:string)=>page.getByRole('button',{name,exact:true})
  const guide=page.getByRole('dialog')
  await expect(guide).toBeHidden()
- await button('＋ Create meal').click()
- await page.getByLabel('Your name').fill('Reader')
  await button('Help').click()
  await expect(guide).toContainText('Invite your friends')
  await expect(guide.locator('kbd')).toHaveText(['Create meal','Overview','Split','Share meal','Copy link','Join a meal'])
@@ -19,17 +17,20 @@ test('Help is optional, reversible and keeps form state',async({page,baseURL})=>
  await expect(guide.locator('kbd')).toHaveText(['Dates','Places','Start voting','Yes','Maybe','No','Results','Overview'])
  await button('Back').click()
  await button('Close').click()
- await expect(page.getByLabel('Your name')).toHaveValue('Reader')
+ await expect(button('Help')).toBeVisible()
  await button('Help').click()
  await button('Next').click()
  await button('Next').click()
  await expect(guide.locator('kbd')).toHaveText(['Split','Enter items manually','Publish check','View full receipt'])
  await button('Next').click()
  await expect(guide).toContainText('Claim your share')
- await expect(guide.locator('kbd')).toHaveText(['+','Share items','Save splits','+','I’m done','Edit my items'])
+ await expect(guide.locator('kbd')).toHaveText(['+','Share items','Save splits','+','−','Your breakdown'])
  await expect(guide.getByRole('button',{name:'Edit my items'})).toHaveCount(0)
  await button('Done').click()
  await expect(guide).toBeHidden()
+ await button('＋ Create meal').click()
+ await expect(button('Help')).toHaveCount(0)
+ await expect(page.getByLabel('Your name')).toBeVisible()
 })
 
 test('guests see date and place changes without losing draft edits',async({browser,baseURL})=>{
