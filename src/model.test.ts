@@ -1,4 +1,25 @@
-import {describe,it,expect} from 'vitest';import {move,newMeal,formatDate,removeRestaurant} from './model';
-describe('local prototype',()=>{it('reorders without mutating',()=>{const a=['a','b','c'];expect(move(a,1,-1)).toEqual(['b','a','c']);expect(a).toEqual(['a','b','c'])});it('keeps boundary moves unchanged',()=>expect(move(['a','b'],0,-1)).toEqual(['a','b']));it('starts without date or place',()=>{const m=newMeal();expect(m.date).toBe('');expect(m.place).toBe('');expect(m.options).toEqual([])});it('creates distinct IDs',()=>expect(newMeal().id).not.toBe(newMeal().id))});
+import {afterEach,expect,it,vi} from 'vitest'
+import {clearPrototypeMeals,formatDate} from './model'
 
-describe('date labels and restaurant management',()=>{it('formats date-only values without timezone shifts',()=>{expect(formatDate('2026-12-22')).toBe('Tue, Dec 22, 2026');expect(formatDate('2027-01-20')).toBe('Wed, Jan 20, 2027');expect(formatDate('')).toBe('')});it('removing a restaurant removes its ranking and clears its confirmation only if selected',()=>{const m={...newMeal(),restaurants:['A','B'],ranking:['B','A'],place:'B'};expect(removeRestaurant(m,'A')).toEqual({restaurants:['B'],ranking:['B'],place:'B'});expect(removeRestaurant(m,'B')).toEqual({restaurants:['A'],ranking:['A'],place:''});expect(m.restaurants).toEqual(['A','B'])})});
+afterEach(()=>vi.unstubAllGlobals())
+
+it('formats date-only values without timezone shifts',()=>{
+ expect(formatDate('2026-12-22')).toBe('Tue, Dec 22, 2026')
+ expect(formatDate('2027-01-20')).toBe('Wed, Jan 20, 2027')
+ expect(formatDate('')).toBe('')
+})
+
+it.each(['[]','[{"demo":true},{"demo":false}]','broken JSON'])('clears only the legacy store even on repeated starts (%s)',legacy=>{
+ const retained=['forkcast.shared.v1','forkcast.displayName','forkcast.scan-device.v1','unrelated']
+ const data=new Map(retained.map(k=>[k,k]))
+ data.set('forkcast.meals.v1',legacy)
+ vi.stubGlobal('localStorage',{removeItem:(key:string)=>data.delete(key)})
+ clearPrototypeMeals()
+ clearPrototypeMeals()
+ expect([...data.keys()]).toEqual(retained)
+})
+
+it('allows startup without storage access',()=>{
+ vi.stubGlobal('localStorage',{removeItem(){throw Error('blocked')}})
+ expect(clearPrototypeMeals).not.toThrow()
+})

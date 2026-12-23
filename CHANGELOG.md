@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.1 (unreleased)
+- Retire Local meals & example tools. Remove the old prototype meals from each browser on startup.
 - Keep item controls visible, show the personal total in the breakdown and open it when reconciled.
 - Collapse invitations on multi-person checks. Keep general Help on Home and the split walkthrough in Split.
 

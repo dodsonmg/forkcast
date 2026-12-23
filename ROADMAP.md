@@ -22,7 +22,7 @@
 - v0.7.2 • consistent mobile button sizing (released).
 - v0.8 • scan permission check, device enrollment, authorization and access management (released and accepted).
 - v0.9 • security, accessibility, reliability and group testing (released, manual acceptance pending).
-- v0.9.1 • simplify Split invitations, help and personal totals (in development).
+- v0.9.1 • simplify Split invitations, help and personal totals and retire the local prototype (in development).
 - v1.0: release after acceptance testing.
 
 ## Released in v0.7.0 • Dates and Places

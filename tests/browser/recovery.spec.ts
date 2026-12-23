@@ -46,3 +46,17 @@ test('recover a lost create and join reply with one read each',async({page,brows
   await expect(guest.getByText('Participants · 2')).toBeVisible()
  }finally{await guest.close()}
 })
+
+test('discard prototype meals while preserving the shared meal on reload',async({page,baseURL})=>{
+ await page.goto(baseURL!)
+ await page.getByRole('button',{name:'Create meal'}).click()
+ await page.getByLabel('Your name').fill('Reader')
+ await page.getByRole('button',{name:'Create meal'}).click()
+ await expect(page.getByText('Reader (you)')).toBeVisible()
+ await page.evaluate(()=>localStorage.setItem('forkcast.meals.v1','[{"demo":true},{"demo":false}]'))
+ await page.reload()
+ await expect(page.getByText(/Local meals & example tools/)).toHaveCount(0)
+ expect(await page.evaluate(()=>localStorage.getItem('forkcast.meals.v1'))).toBeNull()
+ await page.getByRole('button',{name:/New Meal/}).click()
+ await expect(page.getByText('Reader (you)')).toBeVisible()
+})

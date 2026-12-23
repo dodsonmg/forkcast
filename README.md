@@ -4,6 +4,8 @@ Mobile-first, account-free meal planning. Dates, Places and Split are independen
 
 ## v0.9.1 • in development
 
+On startup, Forkcast removes old local prototype meals and examples. Shared meals, names and device approvals are preserved.
+
 Help lives on Home. Split keeps its own ? guide. Share meal and Copy link move behind the share icon once another person joins. Claim and release items anytime. Your breakdown shows your total and opens automatically when the check reconciles.
 
 ## v0.9.0 • released
@@ -60,7 +62,7 @@ See SPEC.md, ROADMAP.md, ARCHITECTURE.md and AGENTS.md.
 Compact date voting rows; confirm dates below the poll. Restaurant confirmation and suggestion management are separate. Existing local data is preserved.
 
 ## v0.2 shared preview
-Create or join a meal using a display name; share the fragment URL, refresh and edit details, or close the event for everyone. Existing local meals are accessible through Local meals & example tools. Shared voting and receipt calculations are not implemented. Edge Function `meal` uses server-only service credentials and checks event and participant capabilities via restricted RPCs. Do not share participant tokens. Database migrations are registered in the hosted project; see ARCHITECTURE.md. No secret keys in the frontend.
+Create or join a meal using a display name; share the fragment URL, refresh and edit details, or close the event for everyone. The old local prototype was retired in v0.9.1. Edge Function `meal` uses server-only service credentials and checks event and participant capabilities via restricted RPCs. Do not share participant tokens. Database migrations are registered in the hosted project; see ARCHITECTURE.md. No secret keys in the frontend.
 
 ## v0.2.1 testing
 See [TESTING.md](TESTING.md) for the local database, API and browser test stack. Normal CI does not use hosted Supabase. Deployment requires all automated gates to pass.
