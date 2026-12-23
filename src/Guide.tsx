@@ -1,6 +1,10 @@
 import {useId,useRef,useState} from 'react'
 
 const pages=[
+ ['Browser or Home Screen?',<>
+  You can use Forkcast right here. Want an icon? In Safari on iPhone, tap <kbd>Share</kbd>. In Chrome on Android, open <kbd>⋮</kbd>. Choose <kbd>Add to Home Screen</kbd>.
+  <br/><br/>Open the icon before joining a meal or enabling scans. Your browser and Home Screen may remember different meals and permissions.
+ </>,'browser'],
  ['Invite your friends',<>
   Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd> or via the share icon on <kbd>Split</kbd>, tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>.
   Friends can open the link or paste it into <kbd>Join a meal</kbd>.
@@ -19,7 +23,11 @@ const pages=[
   Tap <kbd>+</kbd> for each item you’re covering. Sharing a dish? Tap <kbd>Share items</kbd>, choose equal shares and tap <kbd>Save splits</kbd>.
   Each person taps <kbd>+</kbd> to claim theirs. Tap <kbd>−</kbd> to release an item. <kbd>Your breakdown</kbd> opens automatically when everything is claimed.
   Totals can change until the check reconciles.
- </>]
+ </>],
+ ['Juggling a few meals?',<>
+  Tap <kbd>Forkcast</kbd> at the top to go Home. Under <strong>Your shared meals</strong>, tap a meal to pick up where you left off.
+  Keep Friday pizza and Sunday brunch separate with <kbd>Create meal</kbd>. Give each a name on <kbd>Overview</kbd> so it’s easy to spot.
+ </>,'meals']
 ] as const
 
 const splitPages=[
@@ -50,7 +58,11 @@ export function Guide({direct=false}:{direct?:boolean}){
  const [split,setSplit]=useState(direct)
  const parentStep=useRef(0)
  const slides=split?splitPages:pages
- const [title,body]=slides[step]
+ const [title,body,homeArt]=slides[step]
+ // The four original illustrations sit between the two Home panels.
+ const tile=split?step:step-1
+ const position=homeArt ? (homeArt==='browser'?'left':'right')+' center'
+  : (tile%2*100)+'% '+Math.floor(tile/2)*(split?50:100)+'%'
  function show(index:number,walkthrough=split){
   setSplit(walkthrough)
   setStep(index)
@@ -62,8 +74,8 @@ export function Guide({direct=false}:{direct?:boolean}){
    <div className="guide-head">{split?'How to split a check':'How Forkcast works'}
     <button onClick={()=>modal.current?.close()}>Close</button>
    </div>
-   <div className={split?'guide-art split-art':'guide-art'} aria-hidden="true"
-    style={{backgroundPosition:(step%2*100)+'% '+Math.floor(step/2)*(split?50:100)+'%'}}/>
+   <div className={split?'guide-art split-art':homeArt?'guide-art home-art':'guide-art'} aria-hidden="true"
+    style={{backgroundPosition:position}}/>
    <div aria-live="polite" aria-atomic="true">
     <small>Step {step+1} of {slides.length}</small>
     <h2 id={titleId}>{title}</h2>

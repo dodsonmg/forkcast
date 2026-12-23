@@ -19,7 +19,7 @@ Already at the table? Choose **Split a check** to skip planning. Forkcast calcul
 - Choose **Create meal** or **Split a check**, enter your display name and create the meal. You can change the default meal name on Overview.
 - Use **Share meal** or **Copy link** on Overview or Split. On Split, open the share icon to reveal both buttons, including for the first invitation. Anyone with a meal link can join. Share it privately.
 - Open the invitation or paste it into **Join a meal** on Home. Safari and a Home Screen installation can use separate storage. Join from the one you plan to keep using.
-- **Help** on Home offers an illustrated introduction. The **?** beside **Split a check** opens a six-panel example without changing your draft.
+- **Help** on Home shows how to use Forkcast in a browser or add it to your Home Screen, plan a meal and switch between meals. The **?** beside **Split a check** opens a six-panel example without changing your draft.
 
 ## Choose a date or restaurant
 

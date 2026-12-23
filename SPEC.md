@@ -50,7 +50,7 @@ The [versioned SQL](supabase/migrations) defines private event, participant, opt
 ## 7. Screens and UI
 Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/Results), Split (capture, review and editable claims with live totals). Persistent clear return to Home and meal context. Large touch targets, accessible buttons, status feedback and confirmation for destructive actions. Avoid forcing a fixed workflow.
 
-General Help is available on Home. Split has a dedicated walkthrough. Keep sharing visible on Overview. On Split, always start with invitations collapsed behind the share icon. Use a full-width add button below the input on both suggestion forms. Check scan permission without a photo when the scanner becomes visible. Disable photo selection until approved and keep manual entry available. Put scan access help under More options.
+General Help on Home opens with optional Home Screen setup and the storage distinction, and ends with switching between saved meals. Split has a dedicated walkthrough. Keep sharing visible on Overview. On Split, always start with invitations collapsed behind the share icon. Use a full-width add button below the input on both suggestion forms. Check scan permission without a photo when the scanner becomes visible. Disable photo selection until approved and keep manual entry available. Put scan access help under More options.
 
 ## 8. Testing and acceptance checklist
 

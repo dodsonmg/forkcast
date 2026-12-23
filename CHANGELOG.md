@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Add illustrated Home Screen setup and meal switching to Home Help.
+
 ## 0.9.3
 
 - Use the DTS and travel hedgehog holding a fork and knife for the browser and app icon.
