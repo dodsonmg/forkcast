@@ -1,6 +1,6 @@
 # Forkcast receipt review
 
-These are candidate fixtures for v0.5. The dashboard runs offline and keeps decisions in browser storage. No photos, notes or decisions are sent to Forkcast. Never commit private checks, card details or personal review exports.
+These are the regression fixtures introduced for v0.5. The dashboard runs offline and keeps decisions in browser storage. No photos, notes or decisions are sent to Forkcast. Never commit private checks, card details or personal review exports.
 
 ## Reproduce the baseline
 
@@ -56,4 +56,6 @@ Only after approving the provider, image transmission, retention policy and budg
 The [GPT-4.1 mini model page](https://developers.openai.com/api/docs/models/gpt-4.1-mini/) lists $0.40/M input and $1.60/M output tokens. Verify pricing before a paid run. Twenty requests at a 10,000 input token allowance and 1,800 output token limit reserve $0.1376 in the estimate. This is an application check against $1 for one run, not an account billing cap. Compare extracted totals and matched item/line-price pairs separately from raw recognition. Review quantity and charge classification manually because the fixture labels are incomplete.
 
 ### Recorded comparison
-The dashboard opens on the frozen predictions from [run 50862275600](https://github.com/dodsonmg/forkcast/actions/runs/50862275600). Switch engines to compare the transcription. Expand AI items and charges for extracted fields. In the strict comparison, cord-045 reads 88.000 against 88,000 and usd-03 separates the leading 2 from House pizza into quantity. Both differences count as misses. Inspect the photos before drawing conclusions. See [the results](../../RECEIPTS.md#development-status).
+The dashboard opens on the frozen predictions from [run 50862275600](https://github.com/dodsonmg/forkcast/actions/runs/50862275600). Switch engines to compare the transcription. Expand AI items and charges for extracted fields. In the strict comparison, cord-045 reads 88.000 against 88,000 and usd-03 separates the leading 2 from House pizza into quantity. Both differences count as misses. Inspect the photos before drawing conclusions.
+
+[Benchmark run](https://github.com/dodsonmg/forkcast/actions/runs/50862275600) used GPT-4.1 mini (2025-04-14). The 15 CORD photographs yielded 145/149 reference text matches, 64/67 item-price pairs, 6 unmatched predicted rows and 14/15 correct structured totals. The 5 synthetic USD images yielded 50/50, 15/16, 1 and 5/5 respectively. Mean elapsed time was 3.71 s for photos and 2.84 s for synthetic examples. The token-based estimate was $0.012216 total. These are preliminary matches against fixture annotations. Quantity, discounts, human corrections and representative US photo accuracy still need review.

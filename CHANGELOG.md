@@ -1,13 +1,14 @@
 # Changelog
 
-## 0.9.1 (unreleased)
+[Deployment evidence and migration history](docs/deployments.md)
+
+## 0.9.1 · 2026-12-23
 - Retire Local meals & example tools. Remove the old prototype meals from each browser on startup.
 - Keep item controls visible, show the personal total in the breakdown and open it when reconciled.
 - Collapse invitations on multi-person checks. Keep general Help on Home and the split walkthrough in Split.
 
 ## 0.9.0
 - Recover lost create and join replies with a read. Move keyboard focus to the new screen heading. Reject pasted scan URLs with embedded credentials.
-- Exercise concurrent claims with twelve diners.
 
 ## 0.8.0
 - Add private single-use guest and trusted invitations, owner dashboard, revocation, usage and pause controls.
@@ -37,7 +38,6 @@
 - Batch equal item splits, reversible until claimed. Each diner claims shares explicitly.
 
 ## 0.6.1
-- Completed user acceptance testing. Recorded feedback on finding the receipt editing controls.
 - Distinguish claimed items from available items with separate labeled sections.
 - Keep half-glass sizes in the description when the scan shows a separate count.
 - Separate the printed check and tip from the column of diner shares. Add a rule above the group total.
@@ -45,33 +45,25 @@
 - Keep receipt inputs aligned when price guidance wraps below a field.
 
 ## 0.6.0
-- Exercise a full six-diner check with simultaneous transfers and penny-level verification.
 - Add whole-unit household claims, live provisional amounts, group totals and automatic reconciliation.
 - Add a publisher-set extra tip, deterministic penny allocation and a standalone even split.
+
+## 0.5.5
 - Align receipt checkboxes beside their labels and distinguish the final review confirmation.
-- Document planned device enrollment, renewal and owner controls for paid scans.
 
 ## 0.5.4
 - Add revocable browser scan grants alongside single-meal grants.
 - Show editable receipt summaries and field-specific feedback. Support confirmed publisher replacement.
-- Read both version labels from package.json and enforce stable version increments on main pushes.
-- Document automatic reconciliation, claim conflicts and check-wide tipping for v0.6.
-- Limit planned v0.6 claims to whole quantities and defer splitting a single item among diners.
 - Recognize percentage-labeled tax rows and use the printed amount.
 - Review items and charges together and support printed subtotals that include service.
 - Accept .4 and .40 as 40 cents in receipt amounts.
 
-## 0.5.0 scan compatibility
+## 0.5.0
 - Handle empty database acknowledgements after successful recognition so reviewers receive the extracted check.
 - Accept padded and progressive browser JPEGs and strip metadata before recognition.
-
-## 0.5.0
 - Report disabled scanning before uploading, trim photos locally and prefill clearly labeled USD charges for review.
-- Add private photo review, manual USD item entry, owner-only corrections, reconciliation and guarded scan reservations.
-- Record the 20-image GPT-4.1 mini comparison and include structured predictions in the review dashboard.
-- Add an offline preflight and item-price scoring for an optional paid vision benchmark.
-- Compare RapidOCR with Tesseract and plan restricted owner-funded recognition for invited groups.
-- Document receipt and allocation rules and add an OCR review dashboard with reproducible sample checks.
+- Add private photo review, manual USD item entry, publisher-only corrections, reconciliation and guarded scan reservations.
+- Add a [receipt benchmark](tests/receipts/README.md) with frozen comparisons for three engines.
 - Remove the separate Unconfirm date button from Overview. Reopening remains available in Dates.
 
 ## 0.4.2
@@ -85,8 +77,8 @@
 - Add restaurant suggestions, autosaved partial rankings, instant-runoff rounds and ties.
 - Allow restaurant confirmation independently of voting and date selection.
 
-- Compact shared date cards, constrain mobile date inputs and allow unconfirming without losing votes.
 ## 0.3.1
+- Compact shared date cards, constrain mobile date inputs and allow unconfirming without losing votes.
 - Add Refresh app to request a fresh copy of Forkcast while retaining saved meals and participant identities.
 
 ## 0.3.0
@@ -96,13 +88,11 @@
 ## 0.2.1
 - Archive hosted SQL migrations and add disposable local Supabase configuration.
 - Add database assertions, bounded API smoke tests and six-session Playwright scenario.
-- Gate Pages deployment on automated tests. Hosted smoke passed after deployment to main (run #40).
-- Document testing and definition of done.
+- Gate Pages deployment on automated tests. Run hosted smoke after deployment.
 
 ## 0.2.0
 - Shared event creation, joining, manual details, participants, refresh, sharing and closure.
 - Server-side token hashes, version checks, rate caps and hourly cleanup.
-- Local prototype remains accessible separately; collaborative votes and receipt features are deferred.
 
 ## 0.1.1
 - Compact date voting rows with readable weekday/date labels and a separate date confirmation selector.

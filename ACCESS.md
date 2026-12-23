@@ -1,10 +1,18 @@
-# Scan administration · v0.8 development log
+# Scan administration
 
-Scan administration shipped in v0.8.0. The scan check from 368c69a is included here. No separate v0.7.3 release.
+**Manage Forkcast** appears on Home only when the server recognizes the current browser as an owner. Use **Refresh** inside the dashboard to update the list. A meal link alone never provides paid scans or dashboard access.
 
-## Foundation
+## Invite or revoke
 
-Migration 20261223020000 extends existing browser grants. The owner is one person with potentially multiple devices. The credential is a bearer token stored in browser storage. Anyone with access to that storage or scripts on the same origin can act as that device. Use only trusted devices and trusted code across the Pages origin. No device fingerprinting. Revocation blocks future requests, but cannot cancel work already dispatched. Meal-specific legacy grants are independent and should be retired separately if outstanding.
+1. Give the device a recognizable name and choose **Guest** (7 days or 10 scans) or **Trusted** (until revoked). Choose **Create private link** and copy it before refreshing. The owner can keep 20 pending links. Cancel any exposed link immediately.
+2. The recipient opens the single-use link within 15 minutes and chooses **Enable scanning here**. For a separate Home Screen installation, paste the link there under **Split → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
+3. Use **Check scan access** to verify permission without a paid scan. A fresh guest link can renew an unrevoked guest. Revoking a device blocks its browser credential and invalidates any pending invitations it issued. It cannot be renewed. This does not remove participation in meals.
+
+To authorize another device you own, use **My other device** and enter its verified approval ID. This grants full owner control, including the ability to revoke your other devices. Only a different owner browser can revoke the current one from the dashboard. If all owner devices are lost, use the recovery procedure below.
+
+## Bootstrap and recovery
+
+The owner is one person with potentially multiple devices. The credential is a bearer token stored in browser storage. Anyone with access to that storage or scripts on the same origin can act as that device. Use only trusted devices and trusted code across the Pages origin. No device fingerprinting. Revocation blocks future requests, but cannot cancel work already dispatched. Meal-specific legacy grants are independent and should be retired separately if outstanding.
 
 For a new installation, bootstrap via the Supabase SQL editor. Get the approval ID directly from your own browser under Split → Scan access. Verify the device and all 64 characters. Never use a meal link, participant ID or the raw browser token. To recover, repeat on a fresh browser and immediately revoke lost devices. Replacement of a compromised device should include reviewing grants created while it was missing.
 
@@ -17,16 +25,14 @@ remaining=0,until_at='infinity' where not scan_devices.revoked;
 
 Check that one row changed. A revoked device cannot be renewed. Existing unrevoked grants stay in place. No public first-user setup. Dashboard access never grants meal access. Private owner operations share the scan reservation lock. Disposable PostgreSQL passed the foundation assertions locally. CI also checks the Supabase scheduler.
 
-## Device access
+## Costs and provider configuration
 
-20261223020100 adds private single-use link digests. An owner can issue up to 20 pending links, each valid 15 minutes. Guest access lasts seven days or ten scans, whichever comes first. A new link can renew a guest. Trusted access continues until revoked. An owner must verify another owner device directly by digest. Revoking an issuer invalidates its pending links. Browser revocation blocks that credential, not the physical hardware. An unused link is a bearer credential. Share privately and cancel if exposed. No QR renderer is required.
+The server reserves up to $0.01 per request. The global rolling caps are **$0.10 per 24 hours** and **$1 per 31 days**, including owner scans. The dashboard includes pending reservations and shows device usage over 31 days. These are application estimates. Verify actual charges and provider limits with the provider. Guest scan counts are separate from spending caps.
 
-## Dashboard and release checks
+**Pause scanning** stops new reservations. In-flight scans may still count. The Supabase Edge Function also requires a restricted server-side FORKCAST_VISION_KEY secret and an approved FORKCAST_SCANS setting matching the model pricing in the [meal function](supabase/functions/meal/index.ts). Leave both unset in development. Disable the server switch for an emergency stop or before backend rollback. Resuming from the dashboard cannot override it.
 
-Manage Forkcast appears on Home after a server check with a saved browser credential. Reload Home after bootstrap. Refresh the dashboard to see changes. The server checks each operation. Day and month are rolling 24-hour and 31-day reserved cost totals including pending reservations, not provider invoices. Device counts start after migration. The environment switch overrides the dashboard pause. Pausing stops new reservations but cannot cancel in-flight work.
+Review key expiry independently of device approval. Rotate through Supabase secrets, verify the replacement before revoking the previous key and remove unused benchmark credentials. Never put keys in client configuration, repository files or messages. A permission check cannot verify provider billing or an unexpired key.
 
-Before release verify main ancestry, apply 20261223020000 then 20261223020100 on the intended project, deploy the meal function with existing configuration, verify old client compatibility and bootstrap the owner before promoting Pages. Verify deployment and hosted smoke, then confirm mobile enrollment, revocation and access checks without paid scans. Keep the new server controls if reverting the frontend. Pause scans via the environment switch before any backend rollback.
+## Deployment record
 
-## Release verification
-
-The first CI run passed single-use link racing and database assertions but timed out on the dashboard pause control. Limit updates to the singleton control row and assert both API responses directly. The disposable PostgreSQL budget test races the last two requests at the 24-hour ceiling and also verifies the 31-day cap.
+Both management migrations and meal v14 shipped with v0.8.0. See [the migration mapping](docs/deployments.md#v080-production) before comparing local and hosted history. Do not repeat setup on ordinary frontend upgrades.
