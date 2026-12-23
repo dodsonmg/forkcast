@@ -101,3 +101,5 @@ Released 5a0b57b on December 23, 2026. Hosted migration versions 20261223025112 
 The browser recovery test drops successful local create and join responses and verifies readback, keyboard focus and participant continuity after reload. The API test races 12 diners for 11 servings and checks release and reassignment. Unit tests distinguish scan and meal invitations and reject credentials in pasted URLs.
 
 Before v1.0 verify Safari and Home Screen navigation with VoiceOver and large text, a long check with a real group, and recovery from a prolonged outage. Verify scan limits and rotation plans separately. A closed tab during an unresolved request can still lose the pending identity.
+
+Production v0.9.0 (a252b3e) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51238568860). Live JavaScript, CSS and both guide images matched the tested build. No backend changes. Physical-device acceptance pending.

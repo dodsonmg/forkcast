@@ -2,7 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.9.0 • in development
+## v0.9.0 • released
 
 If a create or join reply is interrupted, Forkcast checks once for the saved meal using the same participant identity. If that fails, retry from the same form before closing the tab. No scan is retried automatically.
 

@@ -1,6 +1,6 @@
 # Scan administration · v0.8 development log
 
-Production is v0.8.0. The scan check from 368c69a is included here. No separate v0.7.3 release.
+Scan administration shipped in v0.8.0. The scan check from 368c69a is included here. No separate v0.7.3 release.
 
 ## Foundation
 
