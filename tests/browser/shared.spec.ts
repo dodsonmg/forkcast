@@ -129,6 +129,10 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByText("Scan access",{exact:true}).click();
  await expect(a.locator(".check .actor")).toHaveText(/^[0-9a-f-]{36}$/);
  await expect(a.locator('.check .approval')).toHaveText(/^[a-f0-9]{64}$/);
+ const accessRequest=a.waitForResponse(r=>r.url().endsWith('/meal/scan')&&r.request().method()==='POST');
+ await button(a,'Check scan access').click();
+ expect((await accessRequest).request().postDataJSON().payload).toEqual({});
+ await expect(a.getByText('Scanning is switched off for everyone.')).toBeVisible();
  const approval=await a.locator('.check .approval').innerText();
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
@@ -164,6 +168,13 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(typeof response.request().postDataJSON().device_token==='string').toBe(true);
  expect(response.request().postDataJSON().payload).toEqual({});
  await expect(a.getByText("Scanning is disabled. Your photo stayed on this device. Enter items manually.")).toBeVisible();
+ const accessHeaders={'Access-Control-Allow-Origin':'http://127.0.0.1:4173'};
+ await a.route('**/meal/scan',route=>route.fulfill({status:403,json:{error:'unavailable'},headers:accessHeaders}),{times:1});
+ await button(a,'Check scan access').click();
+ await expect(a.getByText(/No active scan permission/)).toBeVisible();
+ await a.route('**/meal/scan',route=>route.abort(),{times:1});
+ await button(a,'Check scan access').click();
+ await expect(a.getByText(/Could not check access/)).toBeVisible();
  // Replay only the frozen AI result after testing real disabled transport.
  const {items,charges,total}=JSON.parse(readFileSync('tests/receipts/vision.json','utf8'))['usd-03'].parsed;
  let jpegAccepted=false;
@@ -172,6 +183,9 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
   if(image)jpegAccepted=photo(image);
   return route.fulfill({json:image?{items,charges,total}:{allowed:true},headers:{'Access-Control-Allow-Origin':'http://127.0.0.1:4173'}});
  });
+ await button(a,'Check scan access').click();
+ await expect(a.getByText(/Approved for this meal/)).toBeVisible();
+ expect(jpegAccepted).toBe(false);
  await button(a,'Send to OpenAI and scan').click();
  await expect(a.locator('.receipt-item')).toHaveCount(3);
  await expect(a.locator('.receipt-item[open]')).toHaveCount(0);

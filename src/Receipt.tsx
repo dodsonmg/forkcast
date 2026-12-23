@@ -8,7 +8,7 @@ import {combineItems} from './check'
 import {approvalId} from './device'
 import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
-type Props={people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+type Props={people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,checkAccess:()=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
  return <section className="panel"><h3>Shared check · USD</h3>
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
@@ -46,14 +46,33 @@ async function prepare(file:File){
   return jpeg
  }finally{image.close()}
 }
-function Access({actor}:{actor:string}){
+function Access({actor,checkAccess}:Pick<Props,'actor'|'checkAccess'>){
+ const [checking,busy]=useState(false)
+ const [status,report]=useState('')
+ async function verify(){
+  busy(true)
+  report('Checking access…')
+  try{
+   await checkAccess()
+   report('Approved for this meal. Spending limits still apply.')
+  }catch(error){
+   const reason=error instanceof Error?error.message:''
+   report(reason==='scan_disabled'?'Scanning is switched off for everyone.':
+    reason==='scan_unavailable'?'No active scan permission for this meal. Ask the operator to check your approval.':
+    'Could not check access. Check your connection and try again.')
+  }finally{busy(false)}
+ }
  const [id,show]=useState<string|null>()
  return <details onToggle={e=>{
   if(e.currentTarget.open)void approvalId().then(show).catch(()=>show(null))
  }}><summary>Scan access</summary>
+ <p>Check permission without sending a photo or using a scan.</p>
+ <button type="button" className="secondary" disabled={checking} onClick={verify}>Check scan access</button>
+ <p role="status">{status}</p>
+ <p>App updates keep your approval. Safari and the Home Screen app may need separate approvals. Use the browser where you plan to scan.</p>
  <p>Send this approval ID privately to the operator to request scanning across meals in this browser. Clearing site data resets it.</p>
  <code className="approval">{id===undefined?'Loading…':id??'Device storage unavailable'}</code>
- {id&&<button type="button" onClick={async()=>{
+ {id&&<button className="secondary" type="button" onClick={async()=>{
   try{await navigator.clipboard.writeText(id);alert('Approval ID copied.')}
   catch{alert('Select the approval ID to copy it manually.')}
  }}>Copy approval ID</button>}
@@ -85,7 +104,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
  </div></details>
 }
 
-export function Receipt({receipt,actor,busy,publish,scan,change,split,people,offline}:Props){
+export function Receipt({receipt,actor,busy,publish,scan,checkAccess,change,split,people,offline}:Props){
  const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
@@ -129,7 +148,7 @@ export function Receipt({receipt,actor,busy,publish,scan,change,split,people,off
  return <div className="check"><section className="panel"><div className="split-heading"><h2>Split a check</h2><Guide direct/></div>
  {notice&&<p role="alert">{notice}</p>}
  {(!receipt||replacement!==null)&&version===null&&<div className="scan-actions">
- <Access actor={actor}/>
+ <Access actor={actor} checkAccess={checkAccess}/>
  {replacement!==null&&<><p>The current check stays shared while you prepare its replacement.</p>
  <button disabled={working} onClick={discard}>Cancel replacement</button></>}
  <input hidden ref={picker} aria-label="Scan receipt · camera or photo" type="file" accept="image/*" disabled={working} onChange={async e=>{

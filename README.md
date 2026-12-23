@@ -2,7 +2,11 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.7.2 • in development
+## v0.7.3 • in development
+
+Open Split → Scan access → Check scan access. This checks the current meal and browser without using a scan. A meal-specific approval may work here only. The server checks permissions again before scanning and enforces usage limits.
+
+## v0.7.2 • released
 
 Receipt actions span the form. Tip choices and walkthrough navigation use equal columns.
 

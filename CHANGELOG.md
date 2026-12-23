@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.7.2 (unreleased)
+## 0.7.3 (unreleased)
+- Check scan permission for the current meal without selecting or sending a receipt.
+
+## 0.7.2
 - Match stacked receipt actions and paired tip and guide buttons. Keep compact controls at least 44 px across.
 
 ## 0.7.1

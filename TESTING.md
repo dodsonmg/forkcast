@@ -85,3 +85,7 @@ Exercise Help during name entry. Close and reopen it, then follow an invitation 
 Production v0.7.0 (fd577a1) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51192817873). Live JavaScript, CSS and guide artwork matched the tested build. Physical device acceptance remains open.
 
 Production v0.7.1 (5d00f97) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51202683256). The live JavaScript, CSS and both guide images matched the tested build.
+
+Production v0.7.2 (56ff5b4) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51210435386). Live scripts, styles and guide images matched the tested build.
+
+For v0.7.3 compare Scan access in Safari and the Home Screen app using the same meal. No photo is needed. Access may differ by browser. CI exercises the disabled local endpoint and simulated permission responses.

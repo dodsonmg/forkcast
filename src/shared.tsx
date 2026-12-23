@@ -23,6 +23,23 @@ export function inviteUrl(event:string){return location.origin+location.pathname
 function read():Saved[]{try{const v=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function preferred(){try{return localStorage.getItem(NAME)||''}catch{return ''}}
 class ApiError extends Error{constructor(public code:string){super(({stage_changed:'This poll is in a different stage. Refresh meal to continue.',duplicate_place:'Already suggested. Refresh to see the latest list.',places_full:'A meal can have up to 30 suggestions.',invalid_place:'That suggestion changed. Refresh and try again.',not_found:'This meal has been closed or expired.',unauthorized:'Your participant identity is no longer valid.',conflict:'Someone changed this meal. Refresh before saving again.',rate_limited:'Too many requests. Try again shortly.',invalid_details:'Check the date and restaurant. Dates may be up to 29 days in the past or two years ahead.',invalid_name:'Please enter a valid name.',meal_full:'This meal has reached its participant limit.'} as Record<string,string>)[code]||'Could not contact the meal service. Please retry.')}}
+function scanClient(credential:Credential,signal:AbortSignal){
+  const device_token=deviceToken();
+  async function request(payload:object){
+  const r=await fetch(endpoint+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),
+   body:JSON.stringify({action:'scan',device_token,event_token:credential.event,participant_token:credential.participant,payload})});
+  const result=await r.json();
+  if(!r.ok)throw Error(r.status===403&&result.error==='disabled'?'scan_disabled':r.status===403&&result.error==='unavailable'?'scan_unavailable':'scan_failed');
+  return result;
+  }
+  async function check(){
+   if((await request({})).allowed!==true)throw Error('scan_failed');
+  }
+  return {check,async send(image:string){
+   await check();
+   return request({image,id:crypto.randomUUID()});
+  }};
+}
 async function api(action:string,credential:Credential,payload:object={}):Promise<EventData>{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,event_token:credential.event,participant_token:credential.participant,payload}),signal:AbortSignal.timeout(15000)});const data=await r.json();if(!r.ok||data.error)throw new ApiError(data.error||'server_error');return data}
 // Read only the meal fragment. Never navigate to the pasted address.
 export function invitationToken(input:string,app:URL){
@@ -284,18 +301,8 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
   if(!done&&!changed)throw Error();
   return done
  }}
- scan={async(image,signal)=>{
-  const device_token=deviceToken();
-  async function request(payload:object){
-  const r=await fetch(endpoint+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),
-   body:JSON.stringify({action:'scan',device_token,event_token:current!.credential.event,participant_token:current!.credential.participant,payload})});
-  const result=await r.json();
-  if(!r.ok)throw Error(r.status===403&&result.error==='disabled'?'scan_disabled':'scan_failed');
-  return result;
-  }
-  if((await request({})).allowed!==true)throw Error();
-  return request({image,id:crypto.randomUUID()});
- }}/></div>
+ checkAccess={()=>scanClient(current.credential,AbortSignal.timeout(12000)).check()}
+ scan={(image,signal)=>scanClient(current.credential,signal).send(image)}/></div>
  {tab==='Split'&&current.data.receipt
  ?<details className="panel meal-options"><summary>More options</summary>
  <EvenSplit/>{mealControls}
