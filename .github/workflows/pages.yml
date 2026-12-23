@@ -21,15 +21,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test scripts/release-version.test.mjs
+      - name: Validate hosted destination before release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}
+        run: node scripts/site.mjs
+      - run: node --test scripts/release-version.test.mjs scripts/site.test.mjs
       - name: Require an increment for each new production release
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:
           RELEASE_BASE: ${{ github.event.before }}
         run: node scripts/release-version.mjs "$RELEASE_BASE"
       - run: npm install
+      - run: node --test scripts/build.test.mjs
       - run: npm test
+      - run: npm run build:local
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
       - run: npm run build
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}
       - name: Receipt OCR regression
         working-directory: tests/receipts
         run: |
@@ -42,6 +53,7 @@ jobs:
         with:
           version: 3.7.0
       - name: Start disposable Supabase
+        id: stack
         run: |
           supabase start
       - name: Database assertions
@@ -59,12 +71,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Collect local API diagnostics
-        if: failure()
+        if: failure() && steps.stack.outcome == 'success'
         run: |
           docker logs --tail 80 supabase_edge_runtime_forkcast-local 2>&1 | sed -E 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[REDACTED]/g' || true
           docker ps -a --format '{{.Names}} {{.Status}}' | grep forkcast || true
       - name: Stop disposable Supabase
-        if: always()
+        if: always() && steps.stack.outcome != 'skipped' && steps.stack.outcome != ''
         run: supabase stop --no-backup
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -97,3 +109,5 @@ jobs:
         with:
           node-version: 22
       - run: node tests/smoke.mjs --live
+        env:
+          FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}

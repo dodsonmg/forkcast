@@ -24,3 +24,5 @@ jobs:
         with:
           node-version: 22
       - run: node tests/smoke.mjs --live
+        env:
+          FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}

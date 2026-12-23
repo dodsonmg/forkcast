@@ -1,12 +1,13 @@
 {
   "name": "forkcast",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:local": "npm run build -- --mode disposable",
     "test": "vitest run src",
     "test:e2e": "playwright test",
     "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs && node tests/access.mjs && node tests/budget.mjs",

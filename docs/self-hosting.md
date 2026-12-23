@@ -2,21 +2,27 @@
 
 This guide is for the person operating a separate installation. The frontend runs on a static HTTPS site, the database and API run in your Supabase project, and optional scans use your OpenAI project. Diners need none of those accounts. Start with manual entry. Scanning is optional and costs money.
 
-## 1. Choose the deployment addresses
+## 1. Configure your installation
 
-Use your own repository and a fresh Supabase project. Keep GitHub Actions disabled in your copy until you have replaced the hosted addresses. A stock copy targets the original installation, including its scheduled health checks.
+Use your own repository and a fresh Supabase project. No source edits are needed. Start with Node 22, the GitHub CLI and Supabase CLI. From the repository root, copy [the sample](../.env.example) to the ignored file `.env.site`. Replace both placeholders in the copy.
 
-For a Pages site at `https://your-name.github.io/forkcast/`, the **origin** is `https://your-name.github.io` without a path or trailing slash. The **API endpoint** is `https://YOUR_PROJECT_REF.supabase.co/functions/v1/meal`. Use the project URL shown in your Supabase dashboard. Keep the endpoint free of query strings and trailing slashes.
+- **projectRef** is the 20-letter reference in your Supabase project URL. The API address is derived from it.
+- **origin** is the lowercase HTTPS origin of your frontend. For `https://your-name.github.io/forkcast/` use `https://your-name.github.io` without the path or a trailing slash.
 
-Change these three files in your copy before building or publishing anything.
+The following shell commands load only the public installation setting and show the targets. Keep this terminal open for the rest of the setup. If you reopen it, repeat this block.
 
-| File | What to change |
-| --- | --- |
-| [src/device.ts](../src/device.ts) | Replace the fallback URL after `VITE_MEAL_API` with your API endpoint. Keep the environment override for local testing. |
-| [meal/index.ts](../supabase/functions/meal/index.ts) | Replace the hosted value of `origin` with your HTTPS origin. Preserve the local test origin. |
-| [tests/smoke.mjs](../tests/smoke.mjs) | Replace both live values, `endpoint` and `origin`. Keep the loopback values. Both the Pages and weekly health workflows use this script. |
+```sh
+unset FORKCAST_SITE
+export FORKCAST_SITE="$(node --env-file=.env.site -p 'process.env.FORKCAST_SITE || ""')"
+node scripts/site.mjs
+```
 
-Setting `VITE_MEAL_API` alone does **not** update the server or smoke tests. The endpoint is public. Never put a provider key, database password or Supabase service credential in Vite, Pages, Git or a client-side environment file.
+Stop if either address is wrong. Never add an AI key, database password or service credential to this setting. To use the dashboards instead of the CLI commands below, paste the same JSON object, without the outer shell quotes, into both locations.
+
+- GitHub repository → Settings → Secrets and variables → Actions → **Variables** → `FORKCAST_SITE`.
+- Supabase project → Edge Functions → **Secrets** → `FORKCAST_SITE`.
+
+GitHub builds and both hosted smoke workflows read the repository variable. The deployed function checks its own project and allows the specified frontend origin. Missing or malformed settings stop hosted builds and checks before any meal request. A fork has to supply its own settings. Development and disposable tests always use loopback.
 
 Use a dedicated origin if other people can publish JavaScript under your Pages domain. Browser storage is shared across paths on the same origin. CORS limits browser origins but cannot keep an internet-facing API private. Anyone able to reach the API can attempt meal creation under its rate limits. Paid recognition has additional authorization.
 
@@ -24,11 +30,12 @@ Use a dedicated origin if other people can publish JavaScript under your Pages d
 
 Use Node 22 and the Supabase CLI version in [the test guide](../TESTING.md). Run the local suite first with Docker and disposable Supabase. Stop the local stack before linking. In the new hosted project, confirm PostgreSQL 17 compatibility, pgcrypto in the extensions schema, pg_cron availability and the Data API for public RPCs. Keep the forkcast_private schema private.
 
-From the repository root, replace YOUR_PROJECT_REF and authenticate with the CLI when prompted.
+Derive the CLI target from the validated setting. Authenticate when prompted.
 
 ```sh
+PROJECT_REF=$(node scripts/site.mjs --project-ref)
 supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+supabase link --project-ref "$PROJECT_REF"
 supabase db push --dry-run
 ```
 
@@ -37,23 +44,26 @@ Confirm the target is the new project. Review the pending files against [supabas
 ```sh
 supabase db push
 supabase migration list
-supabase functions deploy meal --project-ref YOUR_PROJECT_REF
+supabase secrets set --project-ref "$PROJECT_REF" "FORKCAST_SITE=$FORKCAST_SITE"
+supabase functions deploy meal --project-ref "$PROJECT_REF"
 ```
 
 Deploy the full [meal function](../supabase/functions/meal). The checked-in [configuration](../supabase/config.toml) sets `verify_jwt = false` for this function because Forkcast uses its own event, participant and device credentials. Keep those checks, rate limits and database permissions intact. Supabase supplies the project URL and service role inside the hosted function. Do not expose them as a credential pair in the frontend. Leave scanning disabled.
 
 ## 3. Publish and verify manual entry
 
-Install dependencies and build from the root. Check that no old hosted targets remain in the application, function, smoke script or output. The final command should print no filenames.
+From the same terminal, verify the addresses again and build. For GitHub Pages, confirm the repository printed by `gh repo view` is yours before setting the Actions variable.
 
 ```sh
+node scripts/site.mjs
 npm install
 npm test
 npm run build
-grep -rEl 'dodsonmg[.]github[.]io|lqjgfnajuihvpnkkviem' src supabase/functions tests/smoke.mjs dist
+gh repo view --json nameWithOwner
+gh variable set FORKCAST_SITE --body "$FORKCAST_SITE"
 ```
 
-Check that the JavaScript bundle contains your intended endpoint. A local environment override can change it. Publish only the root `dist/` folder to your chosen static host. For GitHub Pages, select **GitHub Actions** as the Pages source, enable Actions after committing the address changes, and run **Test and deploy** manually on main for the first deployment. Subsequent pushes to main require a higher package version. Pages does not deploy Supabase.
+Select **GitHub Actions** as the Pages source and run **Test and deploy** manually on main for the first deployment. Subsequent pushes to main require a higher package version. Pages does not deploy Supabase. For another static host, publish only `dist/` at the configured origin. Use a dedicated repository variable even for scheduled health checks. If you change a setting, update both locations and rebuild. Existing installations should preserve their project, origin, access settings and scan secrets.
 
 Use two browser profiles to create and join a synthetic meal, enter an item manually, publish it, claim it and close the meal. Check the browser's network destination without copying request bodies or credentials. The hosted smoke test also creates and cleans up a synthetic meal. Verify its destination before enabling scheduled runs. Check the Supabase cron job list for forkcast-expire-meals and forkcast-expire-limits.
 

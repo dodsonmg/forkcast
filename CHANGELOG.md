@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Require the public `FORKCAST_SITE` setting in GitHub Actions and Supabase for hosted installations. [Configure both before upgrading](docs/self-hosting.md). Development now uses local Supabase automatically.
+
 ## 0.9.6
 
 - Remove the whole-check calculator from Home and Split. Diners can still share individual items equally.

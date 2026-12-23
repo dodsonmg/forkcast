@@ -2,10 +2,9 @@ import {validAccess} from './access.ts';
 import {rpcResult} from './rpc.ts';
 import {cleanPhoto,recognize} from './scan.ts';
 import {valid} from './receipt.ts';
-// Local Supabase uses an internal HTTP gateway; hosted Supabase uses HTTPS.
+import {functionOrigin} from './site.mjs';
 const url=Deno.env.get('SUPABASE_URL')!;
-const local=/^http:\/\/(kong|localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url);
-const origin=local?'http://127.0.0.1:4173':'https://dodsonmg.github.io';
+const origin=functionOrigin(url,Deno.env.get('FORKCAST_SITE'));
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
 const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

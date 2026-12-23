@@ -6,9 +6,9 @@ Use Node 22, Docker, Supabase CLI 3.7.0 and the PostgreSQL client. From the repo
 
 ```sh
 npm install
-node --test scripts/release-version.test.mjs
+node --test scripts/*.test.mjs
 npm test
-npm run build
+npm run build:local
 supabase start
 psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f tests/database.sql
 npm run test:api
@@ -20,10 +20,10 @@ Also run the [offline receipt suite](tests/receipts/README.md) in its own direct
 
 ## Run the app locally
 
-The default endpoint is production. Use the following override with the disposable stack running. Stop the local frontend before running Playwright, which starts its own server on port 4173.
+Development uses loopback even when hosted settings are present. Start the disposable stack first. Stop the local frontend before running Playwright, which starts its own server on port 4173.
 
 ```sh
-VITE_MEAL_API=http://127.0.0.1:54321/functions/v1/meal npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
+npm run dev
 ```
 
 Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation URLs private.
@@ -84,6 +84,6 @@ Run `node --test scripts/release-version.test.mjs` and `node scripts/release-ver
 
 Feature pushes under `feature/**` and pull requests run [CI](.github/workflows/pages.yml). A main push must increase the package version. Confirm ancestry and the tested SHA. Use GitHub Actions as the Pages source. Main pushes and manual dispatches on main publish after successful tests. Production Pages deployment automatically runs the bounded hosted smoke with synthetic data and cleanup. [Hosted health](.github/workflows/hosted-health.yml) also runs weekly and can be dispatched with the migration version after backend changes.
 
-Pages deploys only the frontend. For backend changes, check migration history, deploy compatible database changes and the meal function first, then verify hosted health. Never assume local timestamps exactly match the hosted ledger. Check the [v0.8 mapping](docs/deployments.md#v080-production). Verify the live app version and assets after Pages succeeds.
+Before upgrading a hosted installation, set [FORKCAST_SITE](docs/self-hosting.md#1-configure-your-installation) in GitHub and Supabase. Verify the printed addresses with `node scripts/site.mjs` and run `npm run build` with that setting exported. Never publish the disposable build. Pages deploys only the frontend. For backend changes, check migration history, deploy compatible database changes and the meal function first, then verify hosted health. Never assume local timestamps exactly match the hosted ledger. Check the [v0.8 mapping](docs/deployments.md#v080-production). Verify the live app version and assets after Pages succeeds.
 
 If a frontend rollback is needed, restore the last known good code under a new patch version. Preserve additive tables. Prefer forward database repairs. Pause scans before a backend rollback. Consult [deployment records](docs/deployments.md) for release evidence.
