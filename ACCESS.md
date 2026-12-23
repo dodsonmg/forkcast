@@ -5,7 +5,8 @@
 ## Invite or revoke
 
 1. Give the device a recognizable name and choose **Guest** (7 days or 10 scans) or **Trusted** (until revoked). Choose **Create private link** and copy it before refreshing. The owner can keep 20 pending links. Cancel any exposed link immediately.
-2. The recipient opens the single-use link within 15 minutes and chooses **Enable scanning here**. For a separate Home Screen installation, paste the link there under **Split → More options → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
+2. The recipient opens the single-use link within 24 hours of creation and chooses **Enable scanning here**. For a separate Home Screen installation, paste the link there under **Split → More options → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
+   Guest limits start at redemption. Pending invitations show the actual local expiry date and time. Links issued before the 24-hour migration retain their original deadlines.
 3. Use **Check scan access** to verify permission without a paid scan. A fresh guest link can renew an unrevoked guest. Revoking a device blocks its browser credential and invalidates any pending invitations it issued. It cannot be renewed. This does not remove participation in meals.
 
 To authorize another device you own, use **My other device** and enter its verified approval ID. This grants full owner control, including the ability to revoke your other devices. Only a different owner browser can revoke the current one from the dashboard. If all owner devices are lost, use the recovery procedure below.

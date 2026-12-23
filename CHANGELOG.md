@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Give new Guest and Trusted scan invitations 24 hours for one redemption. Show the expiry date and time for pending links.
+
 ## 0.9.4
 
 - Add illustrated Home Screen setup and meal switching to Home Help.

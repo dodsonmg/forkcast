@@ -30,6 +30,7 @@ test('Owner grants, pauses and revokes access without a meal',async({page,browse
   await expect(button('Pause scanning')).toBeVisible()
   await page.getByLabel('Device name').fill('Friend')
   await button('Create private link').click()
+  await expect(page.getByText(/One use within 24 hours/)).toBeVisible()
   const url=await page.getByLabel('Scan invitation').inputValue()
   await guest.goto(url)
   await guest.getByRole('button',{name:'Enable scanning here'}).click()

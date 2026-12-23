@@ -21,7 +21,20 @@ try{
   assert.equal(response.status,200,"pause response")
   assert.equal((await response.json()).paused,paused)
  }
- const issue=async()=>{const r=await call(owner,'invite',{label:'Guest',kind:'guest'});assert.equal(r.status,200);return r.json()}
+ const issue=async(kind='guest')=>{
+  const start=Date.now()
+  const r=await call(owner,'invite',{label:'Test '+kind,kind})
+  assert.equal(r.status,200)
+  const data=await r.json()
+  const invite=data.pending.find(i=>i.kind===kind&&i.name==='Test '+kind)
+  assert.ok(invite)
+  const issued=Date.parse(invite.expires)-24*60*60*1000
+  assert.ok(issued>=start-1000&&issued<=Date.now()+1000,kind+' must expire 24 hours after issue')
+  return {code:data.code,id:invite.id}
+ }
+ const trusted=await issue('trusted')
+ assert.equal((await call(owner,'cancel',{id:trusted.id})).status,200)
+ assert.equal((await call(a,'redeem',{code:trusted.code})).status,403)
  const {code}=await issue()
  const results=await Promise.all([a,b].map(k=>call(k,'redeem',{code})))
  assert.deepEqual(results.map(r=>r.status).sort(),[200,403])

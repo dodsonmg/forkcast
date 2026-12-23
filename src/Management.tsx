@@ -120,11 +120,11 @@ function Dashboard({endpoint,close}:{endpoint:string,close:()=>void}){
  <label>Approval ID from your own device<input autoComplete="off" value={approval} onChange={e=>identify(e.target.value.trim())}/></label>
  <button className="primary" disabled={!label.trim()||!hex.test(approval)} onClick={()=>confirm('Give '+label+' full owner control, including revoking this browser? Verify the approval ID on your own device first.')&&run('owner',{label,approval})}>Grant owner access</button>
  </>:<button className="primary" disabled={!label.trim()} onClick={()=>run('invite',{label,kind})}>Create private link</button>}
- {url&&<><p>Share privately. One use within 15 minutes. Copy before leaving or refreshing.</p>
+ {url&&<><p>Share privately. One use within 24 hours. Copy before leaving or refreshing.</p>
  <label>Scan invitation<input readOnly value={url} onFocus={e=>e.target.select()}/></label>
  <button className="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(url);alert('Link copied.')}catch{alert('Select and copy the link above.')}}}>Copy private link</button></>}
  {board.pending.length>0&&<h3>Pending invitations</h3>}
- {board.pending.map(i=><div key={i.id} className="admin-row">{i.name} · {i.kind} · expires {new Date(i.expires).toLocaleTimeString()}
+ {board.pending.map(i=><div key={i.id} className="admin-row">{i.name} · {i.kind} · expires {new Date(i.expires).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}
  <button className="secondary" onClick={()=>run('cancel',{id:i.id})}>Cancel link for {i.name}</button></div>)}
  </>}
  </fieldset></section>

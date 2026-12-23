@@ -40,7 +40,7 @@ Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation 
 
 The browser recovery test drops successful local create and join responses and verifies readback, keyboard focus and participant continuity after reload. The API test races 12 diners for 11 servings and checks release and reassignment. Unit tests distinguish scan and meal invitations and reject credentials in pasted URLs.
 
-Device access tests require psql and disposable local Supabase only. tests/access.mjs races two redemptions. tests/browser/access.spec.ts creates isolated owner and guest browser credentials on loopback and cleans them up. See ACCESS.md for manual checks.
+Device access tests require psql and disposable local Supabase only. tests/access.mjs checks both 24-hour invitation deadlines, concurrent redemption, cancellation and expiry. tests/browser/access.spec.ts creates isolated owner and guest browser credentials on loopback and cleans them up. See ACCESS.md for manual checks.
 
 SQL checks cover device grants across two meals, public ID replay, concurrent reservations, expiry, quota, ownership and cleanup. Playwright exercises cancellation, confirmation and visibility on another phone. On real devices verify storage isolation, revocation and access in a second meal. The operator can check the active forkcast-expire-meals job and latest success in cron.job and cron.job_run_details. Compare expires_at with the last run before investigating leftovers. Never infer abandonment solely from inactivity.
 

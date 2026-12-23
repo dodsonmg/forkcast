@@ -37,6 +37,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Refresh on opening, saving, returning to the visible meal and every ten seconds while visible and idle. Preserve unsaved edits and manual refresh; no persistent realtime subscription required. Concurrent edits must not silently overwrite unrelated data; use per-participant writes for votes and allocations and version checks for shared receipt edits.
 - Explicit Close/Delete prompts for confirmation and immediately deletes event and related server data.
 - Automatic expiry: 30 days after scheduled meal date if set, otherwise 30 days after creation. Ensure changing/clearing date recalculates expiry; define safe handling of dates in past and long-term future. Scheduled cleanup job required.
+- Guest and Trusted scan invitations are single-use, cancelable and valid for 24 hours from issue. Guest access lasts 7 days or 10 scans from redemption, whichever comes first. Trusted access lasts until revoked. Owner approval requires a verified device ID.
 - Apply basic input validation, size limits, upload restrictions and rate limiting; avoid exposing backend admin secrets in browser. Keep images local unless the scanner explicitly chooses authorized hosted recognition. Follow the access, retention and budget requirements in [receipt handling](RECEIPTS.md).
 
 ## 5. Persistence model

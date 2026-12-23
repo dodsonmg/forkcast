@@ -38,7 +38,7 @@ See [receipt review and allocation](RECEIPTS.md) for examples and rounding rules
 
 ## Scan access and privacy
 
-Meal invitations do not grant paid scanning. Use **Split → More options → Scan access → Check scan access** to check permission without sending a photo. An owner can issue a private, single-use link through **Manage Forkcast** on Home. Open it in the target browser or paste it under **Use a private scan link**. Links expire after 15 minutes. See [access, spending and recovery](ACCESS.md).
+Meal invitations do not grant paid scanning. Use **Split → More options → Scan access → Check scan access** to check permission without sending a photo. An owner can issue a private, single-use link through **Manage Forkcast** on Home. Open it in the target browser or paste it under **Use a private scan link**. Guest and Trusted scan links expire after 24 hours. See [access, spending and recovery](ACCESS.md).
 
 Only an explicit scan sends the photo through Forkcast to OpenAI. Remove personal details first. Forkcast does not save the photo. Provider safety logs may retain it. Other participants see the published check, not the photo or private draft.
 
