@@ -91,3 +91,7 @@ Production v0.7.2 (56ff5b4) passed [CI, Pages and hosted smoke](https://github.c
 For v0.7.3 compare Scan access in Safari and the Home Screen app using the same meal. No photo is needed. Access may differ by browser. CI exercises the disabled local endpoint and simulated permission responses.
 
 v0.8 fixture tests require psql and disposable local Supabase only. tests/access.mjs races two redemptions. tests/browser/access.spec.ts creates isolated owner and guest browser credentials on loopback and cleans them up. See ACCESS.md for manual checks.
+
+## v0.8.0 production
+
+Released 5a0b57b on December 23, 2026. Hosted migration versions 20261223025112 (scan_management, repository 20261223020000) and 20261223025307 (scan_invites, repository 20261223020100) were applied once. Match by name before future migration work. Do not reapply under repository timestamps. The meal function v14 matched all five source files. [Backend health](https://github.com/dodsonmg/forkcast/actions/runs/51232394891) and [CI, Pages and live smoke](https://github.com/dodsonmg/forkcast/actions/runs/51232480989) passed. The hosted JavaScript, CSS and both guide images matched the build. One owner browser was enrolled. An unapproved browser received 403. Manual owner and guest acceptance on physical devices remains open.

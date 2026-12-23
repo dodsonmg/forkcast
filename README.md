@@ -2,7 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.8.0 • in development
+## v0.8.0 • released
 
 See [device administration](ACCESS.md) for setup and recovery.
 

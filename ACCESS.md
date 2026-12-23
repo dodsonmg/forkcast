@@ -1,12 +1,12 @@
 # Scan administration · v0.8 development log
 
-Production remains v0.7.2. The scan check from 368c69a is included here. No separate v0.7.3 release.
+Production is v0.8.0. The scan check from 368c69a is included here. No separate v0.7.3 release.
 
 ## Foundation
 
 Migration 20261223020000 extends existing browser grants. The owner is one person with potentially multiple devices. The credential is a bearer token stored in browser storage. Anyone with access to that storage or scripts on the same origin can act as that device. Use only trusted devices and trusted code across the Pages origin. No device fingerprinting. Revocation blocks future requests, but cannot cancel work already dispatched. Meal-specific legacy grants are independent and should be retired separately if outstanding.
 
-After release authorization, bootstrap via the Supabase SQL editor. Get the approval ID directly from your own browser under Split → Scan access. Verify the device and all 64 characters. Never use a meal link, participant ID or the raw browser token. To recover, repeat on a fresh browser and immediately revoke lost devices. Replacement of a compromised device should include reviewing grants created while it was missing.
+For a new installation, bootstrap via the Supabase SQL editor. Get the approval ID directly from your own browser under Split → Scan access. Verify the device and all 64 characters. Never use a meal link, participant ID or the raw browser token. To recover, repeat on a fresh browser and immediately revoke lost devices. Replacement of a compromised device should include reviewing grants created while it was missing.
 
 ```sql
 insert into forkcast_private.scan_devices(approval_id,label,kind,remaining,until_at)
