@@ -2,7 +2,7 @@ import {endpoint} from './device'
 import {Redeem} from './Management'
 import {Guide} from "./Guide"
 import {EntryInput} from './EntryInput'
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useCallback} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
 import {Claims,EvenSplit,TipInput,type Change,type People} from './Claims'
 import {noTip,tipCents} from './allocation'
@@ -10,7 +10,7 @@ import {combineItems} from './check'
 import {approvalId} from './device'
 import {bill,rowErrors,draft,money,cents,row,fields,readScan,type Published,type Scan,type Row} from './check'
 
-type Props={invitation:React.ReactNode,people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,checkAccess:()=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
+type Props={active:boolean,mealControls:React.ReactNode,invitation:React.ReactNode,people:People,change:Change,split:(version:number,splits:Record<string,number>)=>Promise<void>,offline:boolean,receipt?:Published,actor:string,busy:boolean,publish:(version:number,b:Bill,tip:number,replace:boolean,release:boolean)=>Promise<boolean>,checkAccess:()=>Promise<void>,scan:(image:string,signal:AbortSignal)=>Promise<Scan>}
 function Summary({b}:{b:Bill}){
  return <section className="panel"><h3>Shared check · USD</h3>
  {b.items.map(i=><p key={i.id}>{i.qty} × {i.name} · ${money(i.unit)} each {i.discount>0&&<>− ${money(i.discount)}</>} <strong>${money(i.gross-i.discount)}</strong></p>)}
@@ -48,29 +48,54 @@ async function prepare(file:File){
   return jpeg
  }finally{image.close()}
 }
-function Access({actor,checkAccess}:Pick<Props,'actor'|'checkAccess'>){
- const [checking,busy]=useState(false)
- const [status,report]=useState('')
- async function verify(){
-  busy(true)
-  report('Checking access…')
+const accessMessages={
+ checking:'Checking access…',
+ allowed:'Approved for this meal. Spending limits still apply.',
+ disabled:'Scanning is switched off for everyone.',
+ denied:'No active scan permission for this meal. Ask the operator to check your approval.',
+ error:'Could not check access. Check your connection and try again.'
+}
+function accessFailure(error:unknown){
+ const reason=error instanceof Error?error.message:''
+ return reason==='scan_disabled'?'disabled':reason==='scan_unavailable'?'denied':'error'
+}
+function useScanAccess(visible:boolean,check:Props['checkAccess']){
+ const [status,report]=useState<keyof typeof accessMessages>('checking')
+ const latest=useRef(check),sequence=useRef(0)
+ useEffect(()=>{latest.current=check},[check])
+ const verify=useCallback(async()=>{
+  const id=++sequence.current
+  report('checking')
   try{
-   await checkAccess()
-   report('Approved for this meal. Spending limits still apply.')
+   await latest.current()
+   if(sequence.current===id)report('allowed')
   }catch(error){
-   const reason=error instanceof Error?error.message:''
-   report(reason==='scan_disabled'?'Scanning is switched off for everyone.':
-    reason==='scan_unavailable'?'No active scan permission for this meal. Ask the operator to check your approval.':
-    'Could not check access. Check your connection and try again.')
-  }finally{busy(false)}
- }
+   if(sequence.current===id)report(accessFailure(error))
+  }
+ },[])
+ useEffect(()=>{
+  if(!visible){report('checking');return}
+  void verify()
+  window.addEventListener('forkcast-scan-access-changed',verify)
+  return ()=>{
+   sequence.current++
+   window.removeEventListener('forkcast-scan-access-changed',verify)
+  }
+ },[visible,verify])
+ return {status,verify,onFailure(error:unknown){
+  const failure=accessFailure(error)
+  if(failure!=='error'){sequence.current++;report(failure)}
+ }}
+}
+function Access({actor,status,verify}:{actor:string}&ReturnType<typeof useScanAccess>){
  const [id,show]=useState<string|null>()
  return <details onToggle={e=>{
   if(e.currentTarget.open)void approvalId().then(show).catch(()=>show(null))
  }}><summary>Scan access</summary>
  <p>Check permission without sending a photo or using a scan.</p>
- <button type="button" className="secondary" disabled={checking} onClick={verify}>Check scan access</button>
- <p role="status">{status}</p>
+ <button type="button" className="secondary" disabled={status==='checking'} onClick={verify}>Check scan access</button>
+ <p role="status">{accessMessages[status]}</p>
+ <p>Ask the person who runs Forkcast for a private scan link. Open it here or paste it below. You can also <a href="https://github.com/dodsonmg/forkcast/blob/main/docs/self-hosting.md" target="_blank" rel="noopener noreferrer">host your own Forkcast with scanning</a>.</p>
  <p>App updates keep your approval. Safari and the Home Screen app may need separate approvals. Use the browser where you plan to scan.</p>
  <details><summary>Use a private scan link</summary><Redeem endpoint={endpoint}/></details>
  <p>Send this approval ID privately to the operator to request scanning across meals in this browser. Clearing site data resets it.</p>
@@ -107,7 +132,7 @@ function ItemEditor({item,index,scanned,update,remove}:{
  </div></details>
 }
 
-export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,change,split,people,offline}:Props){
+export function Receipt({active,mealControls,invitation,receipt,actor,busy,publish,scan,checkAccess,change,split,people,offline}:Props){
  const [tipInput,setTip]=useState(noTip)
  const [d,set]=useState(draft),[version,edit]=useState<number|null>(null)
  const [replacement,replace]=useState<number|null>(null)
@@ -116,6 +141,10 @@ export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,
  const [trimming,trim]=useState(false)
  const [working,wait]=useState(false),[notice,say]=useState('')
  const [inviting,setInviting]=useState(false)
+ const showScanner=(!receipt||replacement!==null)&&version===null
+ const access=useScanAccess(active&&showScanner,checkAccess)
+ const approved=access.status==='allowed'
+ useEffect(()=>{if(!active)setInviting(false)},[active])
  const [source,flag]=useState<Scan>()
  const controller=useRef<AbortController|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
@@ -135,7 +164,7 @@ export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,
    const s=await scan(image,c.signal)
    if(c.signal.aborted)return
    set(readScan(s));flag(s);edit(replacement??0)
-  }catch(error){say(error instanceof Error&&error.message==='scan_disabled'?'Scanning is disabled. Your photo stayed on this device. Enter items manually.':c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
+  }catch(error){access.onFailure(error);say(error instanceof Error&&error.message==='scan_disabled'?'Scanning is disabled. Your photo stayed on this device. Enter items manually.':c.signal.aborted?'Canceled. A dispatched request may still count.':'Scan unavailable. Check permission or try manual entry. A retry may count as another scan.')}
   finally{wait(false);controller.current=null}
  }
  function update(i:Row,k:keyof Row,value:string){
@@ -151,21 +180,20 @@ export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,
  const photoPreview=image&&<div className="photo"><img src={image} alt="Local check preview" style={{width:zoom?'200%':'100%'}} onClick={()=>enlarge(!zoom)}/></div>
  return <div className="check"><section className="panel"><div className="split-heading">
   <h2>Split a check</h2>
-  {people.length>1&&<button className="split-icon" type="button" aria-label="Invite people" title="Invite people"
+  <button className="split-icon" type="button" aria-label="Invite people" title="Invite people"
    aria-expanded={inviting} aria-controls="split-invite" onClick={()=>setInviting(!inviting)}>
    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/>
    </svg>
-  </button>}
+  </button>
   <Guide direct/>
  </div>
- <div id="split-invite" hidden={people.length>1&&!inviting}>{invitation}</div>
+ <div id="split-invite" hidden={!inviting}>{invitation}</div>
  {notice&&<p role="alert">{notice}</p>}
- {(!receipt||replacement!==null)&&version===null&&<div className="scan-actions">
- <Access actor={actor} checkAccess={checkAccess}/>
+ {showScanner&&<div className="scan-actions">
  {replacement!==null&&<><p>The current check stays shared while you prepare its replacement.</p>
  <button disabled={working} onClick={discard}>Cancel replacement</button></>}
- <input hidden ref={picker} aria-label="Scan receipt · camera or photo" type="file" accept="image/*" disabled={working} onChange={async e=>{
+ <input hidden ref={picker} aria-label="Scan receipt · camera or photo" type="file" accept="image/*" disabled={working||!approved} onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return
   e.target.value='';wait(true);say('')
   try{
@@ -173,21 +201,24 @@ export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,
   }catch{say('Choose a smaller JPEG or PNG, up to 16 MB.'+(image?' Your previous photo is still selected.':''))}
   finally{wait(false)}
  }}/>
- {!image?<button disabled={working} onClick={()=>picker.current?.click()}>Take or choose a photo</button>
+ {!image?<button disabled={working||!approved} onClick={()=>picker.current?.click()}>Take or choose a photo</button>
  :trimming?<><Trim image={image} disabled={working} apply={jpeg=>{preview(jpeg);trim(false);enlarge(false)}}/>
  <button onClick={()=>trim(false)}>Cancel trim</button></>:<>
  <p className="photo-status" role="status">Receipt photo ready</p>
  {photoPreview}
  <div className="photo-tools">
   <button disabled={working} aria-label="Trim photo" onClick={()=>trim(true)}>Trim</button>
-  <button disabled={working} aria-label="Change photo" onClick={()=>picker.current?.click()}>Change</button>
+  <button disabled={working||!approved} aria-label="Change photo" onClick={()=>picker.current?.click()}>Change</button>
   <button disabled={working} aria-label="Remove photo" onClick={()=>{preview('');enlarge(false);say('')}}>Remove</button>
  </div>
  <p className="scan-note">Remove personal details first. Scanning sends this photo to OpenAI through Forkcast. Forkcast does not store it. OpenAI may retain it in safety logs. Scan approval required.</p>
- <button className="primary" disabled={working||busy} onClick={recognize}>Send to OpenAI and scan</button>
+ <button className="primary" disabled={working||busy||!approved} onClick={recognize}>Send to OpenAI and scan</button>
  </>}
  {working&&<p role="status">Processing… {controller.current&&<button onClick={()=>controller.current?.abort()}>Cancel scan</button>}</p>}
- {!trimming&&<button disabled={working||busy} onClick={()=>{say('');edit(replacement??0)}}>Enter items manually</button>}
+ {!approved&&!trimming&&<p className="scan-note" role="status">{access.status==='checking'?'Checking scan access…':
+  access.status==='error'?'Can’t verify scanning. Enter items manually or retry under More options.':
+  'Manual entry only. See More options for scan access.'}</p>}
+ {!trimming&&<button className={approved?'secondary':'primary'} disabled={working||busy} onClick={()=>{say('');edit(replacement??0)}}>Enter items manually</button>}
  </div>}
  {image&&version!==null&&photoPreview}
  </section>
@@ -253,5 +284,11 @@ export function Receipt({invitation,receipt,actor,busy,publish,scan,checkAccess,
  {stale?<p>Check changed. Discard to see the current version.</p>:!valid(b)&&<p>Complete all items and match both amounts to publish.</p>}
  <button className="primary" disabled={stale||!canPublish}>{replacement!==null?'Publish replacement':'Publish check'}</button>
  <button className="secondary" type="button" onClick={()=>{if(confirm('Discard local corrections?'))discard()}}>Discard draft</button></section></fieldset></form>}
+ {active&&<details key={receipt?'published':'draft'} className="panel meal-options">
+  <summary>More options</summary>
+  {showScanner&&<Access actor={actor} {...access}/>}
+  {receipt&&<EvenSplit/>}
+  {mealControls}
+ </details>}
  </div>
 }

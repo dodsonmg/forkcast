@@ -5,7 +5,7 @@
 ## Invite or revoke
 
 1. Give the device a recognizable name and choose **Guest** (7 days or 10 scans) or **Trusted** (until revoked). Choose **Create private link** and copy it before refreshing. The owner can keep 20 pending links. Cancel any exposed link immediately.
-2. The recipient opens the single-use link within 15 minutes and chooses **Enable scanning here**. For a separate Home Screen installation, paste the link there under **Split → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
+2. The recipient opens the single-use link within 15 minutes and chooses **Enable scanning here**. For a separate Home Screen installation, paste the link there under **Split → More options → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
 3. Use **Check scan access** to verify permission without a paid scan. A fresh guest link can renew an unrevoked guest. Revoking a device blocks its browser credential and invalidates any pending invitations it issued. It cannot be renewed. This does not remove participation in meals.
 
 To authorize another device you own, use **My other device** and enter its verified approval ID. This grants full owner control, including the ability to revoke your other devices. Only a different owner browser can revoke the current one from the dashboard. If all owner devices are lost, use the recovery procedure below.
@@ -14,7 +14,7 @@ To authorize another device you own, use **My other device** and enter its verif
 
 The owner is one person with potentially multiple devices. The credential is a bearer token stored in browser storage. Anyone with access to that storage or scripts on the same origin can act as that device. Use only trusted devices and trusted code across the Pages origin. No device fingerprinting. Revocation blocks future requests, but cannot cancel work already dispatched. Meal-specific legacy grants are independent and should be retired separately if outstanding.
 
-For a new installation, bootstrap via the Supabase SQL editor. Get the approval ID directly from your own browser under Split → Scan access. Verify the device and all 64 characters. Never use a meal link, participant ID or the raw browser token. To recover, repeat on a fresh browser and immediately revoke lost devices. Replacement of a compromised device should include reviewing grants created while it was missing.
+For a new installation, bootstrap via the Supabase SQL editor. Get the approval ID directly from your own browser under Split → More options → Scan access. Verify the device and all 64 characters. Never use a meal link, participant ID or the raw browser token. To recover, repeat on a fresh browser and immediately revoke lost devices. Replacement of a compromised device should include reviewing grants created while it was missing.
 
 ```sql
 insert into forkcast_private.scan_devices(approval_id,label,kind,remaining,until_at)

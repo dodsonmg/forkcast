@@ -2,7 +2,7 @@
 
 ## Capture and review
 
-A meal can go straight to Split. One diner enters USD items manually or selects a photo. Selecting, trimming and removing a photo are local. Use **Send to OpenAI and scan** only after removing personal details. Scanning requires separate [permission](ACCESS.md). Manual entry and claiming are available without it.
+A meal can go straight to Split. One diner enters USD items manually or selects a photo on an approved device. Split checks access automatically without sending a photo. For access instructions or to retry, open **More options → Scan access**. Selecting, trimming and removing a photo are local. Use **Send to OpenAI and scan** only after removing personal details. Scanning requires separate [permission](ACCESS.md). Manual entry and claiming are available without it.
 
 Review the whole check before publication. The private draft survives switching meal tabs, but reloading or leaving can discard it. Other diners only see published check data.
 

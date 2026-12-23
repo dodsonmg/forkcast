@@ -26,10 +26,10 @@
 .panel.tally{overflow-wrap:anywhere;background:#e5ebdd;border-color:#cbd8c3}
 .tally small{display:block;margin-top:4px}
 .round{font-size:14px;border-top:1px solid #b9c9b2;margin-top:12px;padding-top:10px}
-.count,.suggest,.preference{display:flex;align-items:center;gap:6px}
+.count,.preference{display:flex;align-items:center;gap:6px}
 .count{justify-content:space-between;padding-top:4px}
-.suggest input{margin:0;flex:1}
-.suggest{margin-top:6px}
+
+
 .preference{padding:5px 5px 5px 10px;background:white;border:1px solid #e0e0d7;margin:6px 0;border-radius:12px}
 .preference span{flex:1;min-width:0;font-weight:600}
 .preference button{flex:0 0 44px;padding:0;font-size:20px}
@@ -148,3 +148,7 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .split-heading h2{flex:1}
 .split-heading .split-icon{display:grid;place-items:center;padding:0;margin:0;width:44px;height:44px;font-size:20px;border:0;background:transparent}
 #split-invite:not([hidden]){margin-bottom:12px}
+
+.scan-actions button:disabled{background:#e9ebe9!important;border-color:#d9ded9;color:#545d57!important;opacity:1}
+.meal-options details>summary{cursor:pointer;padding:12px 0;min-height:46px}
+.check>.meal-options:not(.full-check + .meal-options){border:1px solid #dce2dc;border-radius:16px}

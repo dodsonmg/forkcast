@@ -31,7 +31,7 @@ export function Redeem({endpoint,link='',close}:{endpoint:string,link?:string,cl
   try{
    const result=await access(endpoint,'redeem',{code:inviteCode(value)})
    say(result.kind==='trusted'?'Trusted scanning enabled until revoked.':'Guest scanning enabled for 7 days or 10 scans, whichever comes first.')
-   finish(true);set('')
+   finish(true);set('');window.dispatchEvent(new Event('forkcast-scan-access-changed'))
   }catch(e){
    say(e instanceof Error&&e.message==='denied'?'This link is expired, used, canceled or unavailable for this browser. Check scan access before requesting another.':'Could not verify enrollment. Check browser storage and your connection, then check scan access.')
   }finally{wait(false)}

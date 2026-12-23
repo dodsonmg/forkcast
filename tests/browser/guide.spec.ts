@@ -3,6 +3,8 @@ import {test,expect} from '@playwright/test'
 test('Home Help is optional, reversible and separate from meal entry',async({page,baseURL})=>{
  await page.goto(baseURL!)
  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+ await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href",/icon.svg$/)
+ await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href",/apple-touch-icon.png$/)
  const guide=page.getByRole('dialog')
  await expect(guide).toBeHidden()
  await button('Help').click()
@@ -47,13 +49,23 @@ test('guests see date and place changes without losing draft edits',async({brows
   await guest.getByLabel('Meal name').fill('Unfinished edit')
   const day=new Date(Date.now()+86400000*7).toISOString().slice(0,10)
   for(const p of [host,guest])await p.getByRole('button',{name:'Dates',exact:true}).click()
+  await host.setViewportSize({width:320,height:740})
+  async function suggestionSize(label:string,action:string){
+   const field=await host.getByLabel(label).boundingBox()
+   const button=await host.getByRole('button',{name:action,exact:true}).boundingBox()
+   expect(button!.y).toBeGreaterThanOrEqual(field!.y+field!.height)
+   expect(button!.width).toBeCloseTo(field!.width,0)
+   return [button!.width,button!.height]
+  }
+  const dateSize=await suggestionSize('Suggest a date','Add date')
   await host.getByLabel('Suggest a date').fill(day)
   await host.getByRole('button',{name:'Add date'}).click()
   await expect(guest.getByRole('article',{name:day})).toBeVisible({timeout:20000})
   for(const p of [host,guest])await p.getByRole('button',{name:'Places',exact:true}).click()
   await guest.getByLabel('Suggest a restaurant').fill('My draft')
   await host.getByLabel('Suggest a restaurant').fill('Garden')
-  await host.getByRole('button',{name:'Add',exact:true}).click()
+  expect(await suggestionSize('Suggest a restaurant','Add restaurant')).toEqual(dateSize)
+  await host.getByRole('button',{name:'Add restaurant',exact:true}).click()
   await expect(guest.getByRole('button',{name:'Remove Garden'})).toBeVisible({timeout:20000})
   await expect(guest.getByLabel('Suggest a restaurant')).toHaveValue('My draft')
   await guest.getByRole('button',{name:'Overview'}).click()

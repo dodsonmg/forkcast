@@ -2,6 +2,12 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Use a fork-carrying hedgehog for the browser and app icon.
+- Align the date and restaurant suggestion buttons below their inputs.
+- Collapse invitations on every Split screen and move scan access to More options. Manual entry stays available while Forkcast checks permission.
+
 ## 0.9.2
 
 - Publish Forkcast under the MIT License and clarify the separate terms for third-party receipt fixtures.

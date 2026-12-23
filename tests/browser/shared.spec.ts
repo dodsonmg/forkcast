@@ -126,6 +126,11 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(a.getByRole('heading',{name:'Split a check'})).toBeVisible();
  const pkg=JSON.parse(readFileSync('package.json','utf8'));
  await expect(a.locator('.version')).toHaveText('v'+pkg.version);
+ await expect(a.getByText('Manual entry only.',{exact:false})).toBeVisible();
+ await expect(button(a,'Take or choose a photo')).toBeDisabled();
+ await expect(button(a,'Enter items manually')).toBeEnabled();
+ await expect(a.getByText('Scan access',{exact:true})).toBeHidden();
+ await a.getByText('More options',{exact:true}).click();
  await a.getByText("Scan access",{exact:true}).click();
  await expect(a.locator(".check .actor")).toHaveText(/^[0-9a-f-]{36}$/);
  await expect(a.locator('.check .approval')).toHaveText(/^[a-f0-9]{64}$/);
@@ -134,6 +139,11 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect((await accessRequest).request().postDataJSON().payload).toEqual({});
  await expect(a.getByText('Scanning is switched off for everyone.')).toBeVisible();
  const approval=await a.locator('.check .approval').innerText();
+ const accessHeaders={'Access-Control-Allow-Origin':'http://127.0.0.1:4173'};
+ // Allow local editing once. The real pre-upload check below must still block sending.
+ await a.route('**/meal/scan',route=>route.fulfill({json:{allowed:true},headers:accessHeaders}),{times:1});
+ await button(a,'Check scan access').click();
+ await expect(button(a,'Take or choose a photo')).toBeEnabled();
  await a.getByLabel(/Scan receipt/).setInputFiles('tests/receipts/images/usd-01.png');
  await expect(a.getByAltText('Local check preview')).toBeVisible();
  await expect(a.getByLabel(/Scan receipt/)).toBeHidden();
@@ -168,10 +178,12 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  expect(typeof response.request().postDataJSON().device_token==='string').toBe(true);
  expect(response.request().postDataJSON().payload).toEqual({});
  await expect(a.getByText("Scanning is disabled. Your photo stayed on this device. Enter items manually.")).toBeVisible();
- const accessHeaders={'Access-Control-Allow-Origin':'http://127.0.0.1:4173'};
+
  await a.route('**/meal/scan',route=>route.fulfill({status:403,json:{error:'unavailable'},headers:accessHeaders}),{times:1});
  await button(a,'Check scan access').click();
  await expect(a.getByText(/No active scan permission/)).toBeVisible();
+ await expect(button(a,'Send to OpenAI and scan')).toBeDisabled();
+ await expect(button(a,'Enter items manually')).toBeEnabled();
  await a.route('**/meal/scan',route=>route.abort(),{times:1});
  await button(a,'Check scan access').click();
  await expect(a.getByText(/Could not check access/)).toBeVisible();
@@ -303,7 +315,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await Promise.all(pages.map(p=>button(p,'Places').click()));
  const suggest=async(p:typeof a,name:string)=>{
   await p.getByLabel('Suggest a restaurant').fill(name);
-  await button(p,'Add').click();
+  await button(p,'Add restaurant').click();
   await expect(button(p,'Remove '+name)).toBeVisible();
  };
  a.once('dialog',d=>d.accept());

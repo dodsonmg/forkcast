@@ -17,7 +17,7 @@ Already at the table? Choose **Split a check** to skip planning. Forkcast calcul
 ## Start or join
 
 - Choose **Create meal** or **Split a check**, enter your display name and create the meal. You can change the default meal name on Overview.
-- Use **Share meal** or **Copy link** on Overview or Split. On Split, these buttons move behind the share icon once another diner joins. Anyone with a meal link can join. Share it privately.
+- Use **Share meal** or **Copy link** on Overview or Split. On Split, open the share icon to reveal both buttons, including for the first invitation. Anyone with a meal link can join. Share it privately.
 - Open the invitation or paste it into **Join a meal** on Home. Safari and a Home Screen installation can use separate storage. Join from the one you plan to keep using.
 - **Help** on Home offers an illustrated introduction. The **?** beside **Split a check** opens a six-panel example without changing your draft.
 
@@ -38,7 +38,7 @@ See [receipt review and allocation](RECEIPTS.md) for examples and rounding rules
 
 ## Scan access and privacy
 
-Meal invitations do not grant paid scanning. Use **Split → Scan access → Check scan access** to check permission without sending a photo. An owner can issue a private, single-use link through **Manage Forkcast** on Home. Open it in the target browser or paste it under **Use a private scan link**. Links expire after 15 minutes. See [access, spending and recovery](ACCESS.md).
+Meal invitations do not grant paid scanning. Use **Split → More options → Scan access → Check scan access** to check permission without sending a photo. An owner can issue a private, single-use link through **Manage Forkcast** on Home. Open it in the target browser or paste it under **Use a private scan link**. Links expire after 15 minutes. See [access, spending and recovery](ACCESS.md).
 
 Only an explicit scan sends the photo through Forkcast to OpenAI. Remove personal details first. Forkcast does not save the photo. Provider safety logs may retain it. Other participants see the published check, not the photo or private draft.
 
