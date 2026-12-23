@@ -16,3 +16,7 @@ remaining=0,until_at='infinity' where not scan_devices.revoked;
 ```
 
 Check that one row changed. A revoked device cannot be renewed. Existing unrevoked grants stay in place. No public first-user setup. Dashboard access never grants meal access. Private owner operations share the scan reservation lock. Disposable PostgreSQL passed the foundation assertions locally. CI also checks the Supabase scheduler.
+
+## Device access
+
+20261223020100 adds private single-use link digests. An owner can issue up to 20 pending links, each valid 15 minutes. Guest access lasts seven days or ten scans, whichever comes first. A new link can renew a guest. Trusted access continues until revoked. An owner must verify another owner device directly by digest. Revoking an issuer invalidates its pending links. Browser revocation blocks that credential, not the physical hardware. An unused link is a bearer credential. Share privately and cancel if exposed. No QR renderer is required.

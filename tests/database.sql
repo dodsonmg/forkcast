@@ -28,6 +28,29 @@ begin
   or public.manage_scans(backup,'dashboard','{}') is not null or public.authorize_scan(actor,backup,null)
   or not public.authorize_scan(actor,first_key,null) then raise exception 'revocation'; end if;
 end $access$;
+do $links$
+declare
+ k text:=repeat('1',64); friend text:=repeat('5',64); g text:=repeat('6',64);
+ ticket jsonb; result jsonb;
+begin
+ if has_function_privilege('authenticated','public.scan_access(text,text,jsonb)','EXECUTE')
+  or public.scan_access(friend,'invite','{"kind":"guest","label":"Test"}') is not null
+  or public.scan_access(k,'invite','{"kind":"owner","label":"Test"}') is not null then raise exception 'role escalation'; end if;
+ ticket:=public.scan_access(k,'invite','{"kind":"trusted","label":"Test"}');
+ result:=public.scan_access(friend,'redeem',jsonb_build_object('code',ticket->>'code'));
+ if result->>'kind' is distinct from 'trusted' or public.scan_access(friend,'dashboard','{}') is not null
+  or public.scan_access(g,'redeem',jsonb_build_object('code',ticket->>'code')) is not null then raise exception 'single use'; end if;
+ ticket:=public.scan_access(k,'invite','{"kind":"guest","label":"Test"}');
+ if public.scan_access(k,'cancel',ticket->'pending'->0) is null
+  or public.scan_access(g,'redeem',jsonb_build_object('code',ticket->>'code')) is not null then raise exception 'cancel'; end if;
+ ticket:=public.scan_access(k,'invite','{"kind":"guest","label":"Test"}');
+ if public.scan_access(repeat('2',64),'redeem',jsonb_build_object('code',ticket->>'code')) is not null
+  then raise exception 'revoked enrollment'; end if;
+ result:=public.scan_access(g,'redeem',jsonb_build_object('code',ticket->>'code'));
+ if result->>'kind' is distinct from 'guest'
+  or not exists(select from forkcast_private.scan_devices where kind='guest' and remaining=10 and until_at=now()+interval '7 days')
+  then raise exception 'guest'; end if;
+end $links$;
 reset role;
 set local role service_role;
 do $rate$ begin if not public.forkcast_limit('other') or not public.forkcast_limit('other') or public.forkcast_limit('invalid') then raise exception 'rate limiter regression'; end if; end $rate$;

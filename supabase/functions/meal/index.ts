@@ -1,3 +1,4 @@
+import {validAccess} from './access.ts';
 import {rpcResult} from './rpc.ts';
 import {cleanPhoto,recognize} from './scan.ts';
 import {valid} from './receipt.ts';
@@ -23,6 +24,14 @@ Deno.serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>(scanning?2010000:49152)){await reader.cancel();return respond({error:'request_too_large'},413)}chunks.push(value)}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
   let b;try{b=JSON.parse(new TextDecoder().decode(bytes))}catch{return respond({error:'invalid_request'},400)}
+  if(new URL(req.url).pathname.endsWith('/access')){
+   if(size>1024||!validAccess(b))return respond({error:'invalid_request'},400);
+   if(!await rpc('forkcast_limit',{category:'other'}))return respond({error:'rate_limited'},429);
+   const data=await rpc('scan_access',b);
+   if(!data)return respond({error:'unavailable'},403);
+   if(b.command!=='redeem')data.enabled=!!Deno.env.get('FORKCAST_VISION_KEY')&&Deno.env.get('FORKCAST_SCANS')==='approved-4.1-mini-040-160';
+   return respond(data);
+  }
   if(!b||!['splitItems','claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
   if(scanning!==(b.action==='scan'))return respond({error:'invalid_request'},400);
