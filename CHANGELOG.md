@@ -2,7 +2,7 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
-## Unreleased
+## 0.9.3
 
 - Use the DTS and travel hedgehog holding a fork and knife for the browser and app icon.
 - Align the date and restaurant suggestion buttons below their inputs.
