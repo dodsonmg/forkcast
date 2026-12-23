@@ -90,3 +90,28 @@ try {
 }finally{
  await Promise.all([call('close',a,{},[200,404]),call('close',c,{},[200,404],other)])
 }
+
+// Twelve participants compete for eleven identical servings.
+const diners=Array.from({length:12},token)
+const table=token()
+const atTable=(action,key,payload,status=200)=>call(action,key,payload,status,table)
+try{
+ const host=await atTable('create',diners[0],{name:'Group',display_name:'Host'})
+ const guests=await Promise.all(diners.slice(1).map((key,i)=>atTable('join',key,{display_name:'Guest '+i})))
+ const item={id:crypto.randomUUID(),name:'Pizza',qty:11,unit:100,gross:1100,discount:0}
+ const bill={items:[item],subtotal:1100,discount:0,taxIncluded:false,tax:0,service:0,gratuity:0,total:1100}
+ await atTable('publishReceipt',diners[0],{version:0,bill,tip:0})
+ const claim={line:item.id,version:1,previous:0,qty:1}
+ const race=await Promise.all(diners.map(key=>atTable('claim',key,claim,[200,409])))
+ assert.equal(race.filter(r=>r.error==='claimed').length,1)
+ const lost=race.findIndex(r=>r.error==='claimed')
+ const won=(lost+1)%diners.length
+ const state=await atTable('get',diners[lost],{})
+ assert.equal(state.participants.length,12)
+ const ids=[host,...guests].map(p=>p.you)
+ assert.deepEqual(state.receipt.claims.map(c=>c.actor).sort(),ids.filter((_,i)=>i!==lost).sort())
+ await atTable('claim',diners[won],{...claim,previous:1,qty:0})
+ const retry=await atTable('claim',diners[lost],claim)
+ assert.deepEqual(retry.receipt.claims.map(c=>c.actor).sort(),ids.filter((_,i)=>i!==won).sort())
+ console.log('Twelve-person race and recovery passed')
+}finally{await atTable('close',diners[0],{},[200,404])}

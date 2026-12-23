@@ -15,3 +15,14 @@ it('accepts only explicit controls',()=>{
  expect(valid('dashboard',{actor:'you'})).toBe(false)
  expect(valid('limits',{month:100})).toBe(false)
 })
+
+import {inviteCode} from './Management'
+it('accepts a scan link only from this deployment and keeps meal links separate',()=>{
+ const app='https://example.org/forkcast/'
+ const fragment='#scan='+device_token
+ expect(inviteCode(app+fragment,app)).toBe(device_token)
+ for(const url of ['https://user@example.org/forkcast/','https://example.org/other/','https://other.example/forkcast/',app+'?extra=1'])
+  expect(inviteCode(url+fragment,app)).toBe('')
+ expect(inviteCode(app+'#meal='+device_token,app)).toBe('')
+ expect(inviteCode(app+fragment+'&extra',app)).toBe('')
+})

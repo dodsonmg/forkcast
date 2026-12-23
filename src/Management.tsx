@@ -5,11 +5,11 @@ type Entry={id:string,name:string,kind:'trusted'|'owner'|'guest',expires:string}
 type Board={paused:boolean,enabled:boolean,day:number,month:number,pending:Entry[],devices:(Entry&{current:boolean,uses:number,remaining:number})[]}
 const hex=/^[a-f0-9]{64}$/
 const base=()=>location.origin+location.pathname
-export function inviteCode(value:string){
+export function inviteCode(value:string,app=base()){
  try{
   const url=new URL(value.trim())
   const code=url.hash.slice(6)
-  return url.origin+url.pathname===base()&&!url.search&&url.hash.startsWith('#scan=')&&hex.test(code)?code:''
+  return !url.username&&!url.password&&url.origin+url.pathname===app&&!url.search&&url.hash.startsWith('#scan=')&&hex.test(code)?code:''
  }catch{return ''}
 }
 async function access(endpoint:string,command:string,args:object={}){

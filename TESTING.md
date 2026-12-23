@@ -7,7 +7,7 @@ Install Docker, Supabase CLI, Node 22, and PostgreSQL client. Run `npm install`,
 
 CI pins Supabase CLI 3.7.0 to avoid rate limits resolving the latest release. CI executes unit, build, database, API and six-user browser tests before Pages deployment. SQL assertions roll back. Browser test records disappear with the disposable stack even on failure. Development pushes and pull requests never run hosted tests. Main deployments run a bounded post-deployment smoke test; weekly and manual checks run separately. After each hosted migration, dispatch the live health workflow with the migration version (until a managed migration pipeline exists). CLI opt-in: node tests/smoke.mjs --live (one synthetic meal, maximum 12 calls, cleanup in finally; if network fails after create, expiry is fallback). Never run against actual meals. No traces/screenshots containing tokens are uploaded.
 
-Manual: iPhone Safari and Home Screen, iMessage invitation, real-world accessibility. Add security and regression tests for every new shared mutation. Current gaps: recovery after a lost create response, real scheduled cron execution, browser WebKit, financial/OCR tests. Global rate cap is not comprehensive abuse protection.
+Manual: iPhone Safari and Home Screen, iMessage invitation, real-world accessibility. Add security and regression tests for every new shared mutation. Current gaps: real scheduled cron execution, browser WebKit, financial/OCR tests. Global rate cap is not comprehensive abuse protection.
 
 ## v0.2 acceptance results — 2026-12-20
 User reported PASS for all eight manual checks: create, share, join, participant identities, edit shared details, close/reopen app, reopen invitation without duplicate identity, and delete. Hosted smoke test passed 11 requests (Actions run 50687082720). v0.2.1 passed the full local suite (#39), then main deployment and automatic hosted smoke (#40). Feature branch CI passed in #41.
@@ -95,3 +95,9 @@ v0.8 fixture tests require psql and disposable local Supabase only. tests/access
 ## v0.8.0 production
 
 Released 5a0b57b on December 23, 2026. Hosted migration versions 20261223025112 (scan_management, repository 20261223020000) and 20261223025307 (scan_invites, repository 20261223020100) were applied once. Match by name before future migration work. Do not reapply under repository timestamps. The meal function v14 matched all five source files. [Backend health](https://github.com/dodsonmg/forkcast/actions/runs/51232394891) and [CI, Pages and live smoke](https://github.com/dodsonmg/forkcast/actions/runs/51232480989) passed. The hosted JavaScript, CSS and both guide images matched the build. One owner browser was enrolled. An unapproved browser received 403. The user reported all eight manual checks passed, covering dashboard access, owner identity, spending, pause and resume, guest enrollment, link reuse prevention, revocation and owner scanning.
+
+## v0.9 readiness
+
+The browser recovery test drops successful local create and join responses and verifies readback, keyboard focus and participant continuity after reload. The API test races 12 diners for 11 servings and checks release and reassignment. Unit tests distinguish scan and meal invitations and reject credentials in pasted URLs.
+
+Before v1.0 verify Safari and Home Screen navigation with VoiceOver and large text, a long check with a real group, and recovery from a prolonged outage. Verify scan limits and rotation plans separately. A closed tab during an unresolved request can still lose the pending identity.

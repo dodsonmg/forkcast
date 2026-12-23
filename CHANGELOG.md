@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 (unreleased)
+- Recover lost create and join replies with a read. Move keyboard focus to the new screen heading. Reject pasted scan URLs with embedded credentials.
+- Exercise concurrent claims with twelve diners.
+
 ## 0.8.0
 - Add private single-use guest and trusted invitations, owner dashboard, revocation, usage and pause controls.
 - Add service-only device management and persistent owner scanning under shared spending limits.
