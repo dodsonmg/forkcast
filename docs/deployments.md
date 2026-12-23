@@ -2,6 +2,10 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v0.9.5 scan invitation migration
+
+Hosted migration `20261223185648` corresponds to [20261223170000_scan_invite_window.sql](../supabase/migrations/20261223170000_scan_invite_window.sql). Verified the 24-hour default for new links. Existing deadlines are unchanged. [Feature checks](https://github.com/dodsonmg/forkcast/actions/runs/51388232259) and [post-migration hosted health](https://github.com/dodsonmg/forkcast/actions/runs/51412725064) passed. No function update required.
+
 ## v0.9.1 production
 
 Deployed 9383bbe on December 23, 2026. [Production CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51246298904) passed. Live JavaScript, CSS and both guide images matched the tested build. The backend stayed at meal v14. Phone acceptance remains open.
