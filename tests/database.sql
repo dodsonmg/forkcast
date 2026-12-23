@@ -1,5 +1,34 @@
 \set ON_ERROR_STOP on
 begin;
+-- No public bootstrap, and knowledge of the displayed digest is insufficient.
+insert into forkcast_private.scan_devices(approval_id,label,kind,remaining,until_at)
+ values(encode(extensions.digest(repeat('1',64),'sha256'),'hex'),'Owner','owner',0,'infinity');
+set local role service_role;
+do $access$
+declare
+ first_key text:=repeat('1',64); backup text:=repeat('2',64);
+ approval text:=encode(extensions.digest(backup,'sha256'),'hex');
+ board jsonb; actor uuid; rid uuid:=gen_random_uuid();
+begin
+ if has_function_privilege('anon','public.manage_scans(text,text,jsonb)','EXECUTE')
+  or has_function_privilege('authenticated','public.manage_scans(text,text,jsonb)','EXECUTE')
+  or public.manage_scans(backup,'dashboard','{}') is not null then raise exception 'access leak'; end if;
+ actor:=(public.forkcast_event('create',repeat('3',64),repeat('4',64),'{"name":"Access","display_name":"Owner"}')->>'you')::uuid;
+ board:=public.manage_scans(first_key,'owner',jsonb_build_object('approval',approval,'label','Backup'));
+ if jsonb_array_length(board->'devices') is distinct from 2 or board::text like '%'||approval||'%'
+  or public.manage_scans(approval,'dashboard','{}') is not null
+  or public.manage_scans(backup,'dashboard','{}') is null
+  or not public.authorize_scan(actor,backup,rid) then raise exception 'owner enrollment'; end if;
+ perform public.settle_scan(rid,100);
+ if public.manage_scans(first_key,'pause','{"paused":true}') is null
+  or public.authorize_scan(actor,backup,null) or public.authorize_scan(actor,first_key,gen_random_uuid()) then raise exception 'pause'; end if;
+ perform public.manage_scans(first_key,'pause','{"paused":false}');
+ if public.manage_scans(first_key,'revoke',board->'devices'->0) is not null
+  or public.manage_scans(first_key,'revoke',board->'devices'->1) is null
+  or public.manage_scans(backup,'dashboard','{}') is not null or public.authorize_scan(actor,backup,null)
+  or not public.authorize_scan(actor,first_key,null) then raise exception 'revocation'; end if;
+end $access$;
+reset role;
 set local role service_role;
 do $rate$ begin if not public.forkcast_limit('other') or not public.forkcast_limit('other') or public.forkcast_limit('invalid') then raise exception 'rate limiter regression'; end if; end $rate$;
 reset role;

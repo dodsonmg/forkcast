@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.7.3 (unreleased)
+## 0.8.0 (unreleased)
+- Add service-only device management and persistent owner scanning under shared spending limits.
 - Check scan permission for the current meal without selecting or sending a receipt.
 
 ## 0.7.2
