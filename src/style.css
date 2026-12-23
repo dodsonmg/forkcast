@@ -137,3 +137,9 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .split-heading .help-link,.guide>.help-link{font-size:.9rem;padding:0;margin:0}
 .guide>.help-link{display:block;margin:0 auto 6px}
 .guide-art.split-art{background-image:url('./split-guide.webp');background-size:200% 300%}
+.manage{margin:0 0 16px}
+.admin fieldset{padding:0;border:0;min-width:0;margin:0}
+.admin h2{margin-top:0}
+.admin select{display:block;width:100%;min-height:46px;font:inherit;border:1px solid #ccd6cc;background:white;color:inherit;border-radius:12px;padding:6px}
+.admin-row{border-top:1px solid #ccd6cc;padding:12px 0;overflow-wrap:anywhere}
+.admin-row button{white-space:normal;overflow-wrap:anywhere}

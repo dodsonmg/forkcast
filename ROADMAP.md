@@ -42,9 +42,9 @@ Offer a short, skippable cartoon walkthrough that people can reopen from Help. S
 
 Batch equal splits of individual dishes with explicit claiming and undo. Keep one-tap whole claims and the separate Split evenly calculator.
 
-## Planned • scan approval
+## Scan approval • v0.8 implementation and follow-up
 
-Today, v0.5.4 supports operator-approved browser IDs across meals, with an expiry and a scan allowance. A meal invitation alone never grants paid scanning. Voting, claiming items and viewing results remain available to invited participants without scan approval.
+The v0.7.2 production baseline supports operator-approved browser IDs across meals, with an expiry and a scan allowance. A meal invitation alone never grants paid scanning. Voting, claiming items and viewing results remain available to invited participants without scan approval.
 
 - Enroll a browser once through a private, expiring, single-use link or QR code. Keep ordinary updates seamless. Explain when separate browser storage, a new phone or cleared site data requires enrollment again.
 - Give the owner persistent access across meals without a per-device scan count. Retain global daily and monthly spending limits, server-side membership checks and the emergency off switch.

@@ -1,9 +1,10 @@
 // Only the digest is displayed. Never include the credential in a meal snapshot.
 const storageKey='forkcast.scan-device.v1'
-export function deviceToken(){
+export function deviceToken(create=true){
  try{
   const cached=localStorage.getItem(storageKey)
   if(cached&&/^[a-f0-9]{64}$/.test(cached))return cached
+  if(!create)return null
   const secret=hex(crypto.getRandomValues(new Uint8Array(32)))
   localStorage.setItem(storageKey,secret)
   return secret
@@ -18,3 +19,4 @@ export async function approvalId(){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))
  return hex(new Uint8Array(bytes))
 }
+export const endpoint=(import.meta.env.VITE_MEAL_API as string|undefined)||'https://lqjgfnajuihvpnkkviem.supabase.co/functions/v1/meal';

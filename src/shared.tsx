@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {Management} from "./Management"
 import {Guide} from "./Guide"
 import {version} from '../package.json'
 import {useState,useEffect,useRef} from 'react';
@@ -7,7 +8,7 @@ import {dateSummary,rankDates,pollBounds,type DateOption} from './datePoll';
 import {formatDate,type Choice} from './model';
 import {Places} from './Places';
 import {runoff,type Poll} from './runoff';
-import {deviceToken} from './device'
+import {deviceToken,endpoint} from './device'
 import {EvenSplit} from './Claims'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
@@ -16,7 +17,6 @@ type EventData={receipt?:Published;dateVoting:boolean;placeVoting:boolean;places
 type Credential={event:string;participant:string};
 type Saved={credential:Credential;data:EventData};
 const STORAGE='forkcast.shared.v1', NAME='forkcast.displayName';
-const endpoint=(import.meta.env.VITE_MEAL_API as string|undefined)||'https://lqjgfnajuihvpnkkviem.supabase.co/functions/v1/meal';
 export function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
 export function inviteFromHash(hash:string){const m=/^#meal=([a-f0-9]{64})$/.exec(hash);return m?m[1]:''}
 export function inviteUrl(event:string){return location.origin+location.pathname+'#meal='+event}
@@ -269,6 +269,7 @@ export function SharedMeals({onLocal}:{onLocal:()=>void}){
  <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()}</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button>
  </>
  return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v{version}</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
+ <Management endpoint={endpoint} home={!current&&!creating&&!joining&&!invite}/>
  <div className="banner">Plan a meal or go straight to Split.<Guide/></div>
  {saving&&current&&tab==='Places'?<p role="status" className="panel places-status">Saving or refreshing…</p>:message&&<p role="status" className={current&&tab==="Places"?"panel places-status":"panel"}>{message}</p>}
  {joining?<JoinByLink onCancel={()=>setJoining(false)} onJoin={event=>{

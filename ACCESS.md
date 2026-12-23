@@ -20,3 +20,9 @@ Check that one row changed. A revoked device cannot be renewed. Existing unrevok
 ## Device access
 
 20261223020100 adds private single-use link digests. An owner can issue up to 20 pending links, each valid 15 minutes. Guest access lasts seven days or ten scans, whichever comes first. A new link can renew a guest. Trusted access continues until revoked. An owner must verify another owner device directly by digest. Revoking an issuer invalidates its pending links. Browser revocation blocks that credential, not the physical hardware. An unused link is a bearer credential. Share privately and cancel if exposed. No QR renderer is required.
+
+## Dashboard and release checks
+
+Manage Forkcast appears on Home after a server check with a saved browser credential. Reload Home after bootstrap. Refresh the dashboard to see changes. The server checks each operation. Day and month are rolling 24-hour and 31-day reserved cost totals including pending reservations, not provider invoices. Device counts start after migration. The environment switch overrides the dashboard pause. Pausing stops new reservations but cannot cancel in-flight work.
+
+Before release verify main ancestry, apply 20261223020000 then 20261223020100 on the intended project, deploy the meal function with existing configuration, verify old client compatibility and bootstrap the owner before promoting Pages. Verify deployment and hosted smoke, then confirm mobile enrollment, revocation and access checks without paid scans. Keep the new server controls if reverting the frontend. Pause scans via the environment switch before any backend rollback.

@@ -1,0 +1,17 @@
+import {expect,it} from 'vitest'
+import {validAccess} from '../supabase/functions/meal/access'
+const device_token='0'.repeat(64)
+const valid=(command:string,args:object)=>validAccess({command,args,device_token})
+it('keeps owner promotion separate from bearer links',()=>{
+ expect(valid('invite',{label:'A',kind:'owner'})).toBe(false)
+ expect(valid('owner',{label:'A',approval:device_token})).toBe(true)
+ expect(valid('redeem',{code:device_token,kind:'owner'})).toBe(false)
+ expect(valid('invite',{kind:'guest',label:' '})).toBe(false)
+ expect(valid('invite',{kind:'trusted',label:'A'})).toBe(true)
+})
+it('accepts only explicit controls',()=>{
+ expect(valid('pause',{paused:'false'})).toBe(false)
+ expect(valid('pause',{paused:false})).toBe(true)
+ expect(valid('dashboard',{actor:'you'})).toBe(false)
+ expect(valid('limits',{month:100})).toBe(false)
+})

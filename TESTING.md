@@ -89,3 +89,5 @@ Production v0.7.1 (5d00f97) passed [CI, Pages and hosted smoke](https://github.c
 Production v0.7.2 (56ff5b4) passed [CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51210435386). Live scripts, styles and guide images matched the tested build.
 
 For v0.7.3 compare Scan access in Safari and the Home Screen app using the same meal. No photo is needed. Access may differ by browser. CI exercises the disabled local endpoint and simulated permission responses.
+
+v0.8 fixture tests require psql and disposable local Supabase only. tests/access.mjs races two redemptions. tests/browser/access.spec.ts creates isolated owner and guest browser credentials on loopback and cleans them up. See ACCESS.md for manual checks.

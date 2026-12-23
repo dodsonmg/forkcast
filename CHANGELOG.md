@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.8.0 (unreleased)
+- Add private single-use guest and trusted invitations, owner dashboard, revocation, usage and pause controls.
 - Add service-only device management and persistent owner scanning under shared spending limits.
 - Check scan permission for the current meal without selecting or sending a receipt.
 

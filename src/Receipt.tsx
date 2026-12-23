@@ -1,3 +1,5 @@
+import {endpoint} from './device'
+import {Redeem} from './Management'
 import {Guide} from "./Guide"
 import {EntryInput} from './EntryInput'
 import {useState,useEffect,useRef} from 'react'
@@ -70,6 +72,7 @@ function Access({actor,checkAccess}:Pick<Props,'actor'|'checkAccess'>){
  <button type="button" className="secondary" disabled={checking} onClick={verify}>Check scan access</button>
  <p role="status">{status}</p>
  <p>App updates keep your approval. Safari and the Home Screen app may need separate approvals. Use the browser where you plan to scan.</p>
+ <details><summary>Use a private scan link</summary><Redeem endpoint={endpoint}/></details>
  <p>Send this approval ID privately to the operator to request scanning across meals in this browser. Clearing site data resets it.</p>
  <code className="approval">{id===undefined?'Loading…':id??'Device storage unavailable'}</code>
  {id&&<button className="secondary" type="button" onClick={async()=>{
