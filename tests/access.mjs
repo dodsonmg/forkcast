@@ -16,6 +16,11 @@ try{
  assert.equal((await call(a,'pause',{paused:true})).status,403)
  assert.equal((await call(owner,'invite',{label:'Test',kind:'owner'})).status,400)
  assert.equal((await call(owner,'pause',{paused:true,extra:1})).status,400)
+ for(const paused of [true,false]){
+  const response=await call(owner,"pause",{paused})
+  assert.equal(response.status,200,"pause response")
+  assert.equal((await response.json()).paused,paused)
+ }
  const issue=async()=>{const r=await call(owner,'invite',{label:'Guest',kind:'guest'});assert.equal(r.status,200);return r.json()}
  const {code}=await issue()
  const results=await Promise.all([a,b].map(k=>call(k,'redeem',{code})))
@@ -28,4 +33,4 @@ try{
  sql(`update forkcast_private.scan_invites set expires=now()-interval '1 second' where digest='${digest(next.code)}'`)
  assert.equal((await call(a,'redeem',{code:next.code})).status,403)
  console.log('Access API and simultaneous redemption passed')
-}finally{sql(`delete from forkcast_private.scan_devices where approval_id in (${ids})`)}
+}finally{sql(`update forkcast_private.scan_control set paused=false where singleton;delete from forkcast_private.scan_devices where approval_id in (${ids})`)}

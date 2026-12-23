@@ -26,3 +26,7 @@ Check that one row changed. A revoked device cannot be renewed. Existing unrevok
 Manage Forkcast appears on Home after a server check with a saved browser credential. Reload Home after bootstrap. Refresh the dashboard to see changes. The server checks each operation. Day and month are rolling 24-hour and 31-day reserved cost totals including pending reservations, not provider invoices. Device counts start after migration. The environment switch overrides the dashboard pause. Pausing stops new reservations but cannot cancel in-flight work.
 
 Before release verify main ancestry, apply 20261223020000 then 20261223020100 on the intended project, deploy the meal function with existing configuration, verify old client compatibility and bootstrap the owner before promoting Pages. Verify deployment and hosted smoke, then confirm mobile enrollment, revocation and access checks without paid scans. Keep the new server controls if reverting the frontend. Pause scans via the environment switch before any backend rollback.
+
+## Release verification
+
+The first CI run passed single-use link racing and database assertions but timed out on the dashboard pause control. Limit updates to the singleton control row and assert both API responses directly. The disposable PostgreSQL budget test races the last two requests at the 24-hour ceiling and also verifies the 31-day cap.

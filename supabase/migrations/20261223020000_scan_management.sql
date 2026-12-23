@@ -42,7 +42,7 @@ begin
    where device_id=target and device_id<>me and not revoked;
   if not found then return null; end if;
  elsif command='pause' and jsonb_typeof(args->'paused')='boolean' then
-  update forkcast_private.scan_control set paused=(args->>'paused')::boolean;
+  update forkcast_private.scan_control set paused=(args->>'paused')::boolean where singleton;
  elsif command is distinct from 'dashboard' then return null;
  end if;
  return jsonb_build_object(

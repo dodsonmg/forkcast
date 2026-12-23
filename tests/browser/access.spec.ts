@@ -20,8 +20,13 @@ test('Owner grants, pauses and revokes access without a meal',async({page,browse
   await button('Manage Forkcast').click()
   await expect(page.getByText('Phone (this browser)')).toBeVisible()
   page.on('dialog',d=>d.accept())
-  await button('Pause scanning').click()
-  await button('Resume scanning').click()
+  for(const paused of [true,false]){
+   const response=page.waitForResponse(r=>r.url().endsWith('/meal/access')&&r.request().method()==='POST'&&r.request().postDataJSON().command==='pause',{timeout:10000})
+   await button(paused?'Pause scanning':'Resume scanning').click()
+   const result=await response
+   expect(result.status()).toBe(200)
+   expect((await result.json()).paused).toBe(paused)
+  }
   await expect(button('Pause scanning')).toBeVisible()
   await page.getByLabel('Device name').fill('Friend')
   await button('Create private link').click()
@@ -45,6 +50,6 @@ test('Owner grants, pauses and revokes access without a meal',async({page,browse
   await expect(button('Revoke Tablet')).toBeVisible()
  }finally{
   await guest.close()
-  sql(`update forkcast_private.scan_control set paused=false;delete from forkcast_private.scan_devices where approval_id in (${ids})`)
+  sql(`update forkcast_private.scan_control set paused=false where singleton;delete from forkcast_private.scan_devices where approval_id in (${ids})`)
  }
 })

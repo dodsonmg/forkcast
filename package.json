@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run src",
     "test:e2e": "playwright test",
-    "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs && node tests/access.mjs",
+    "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs && node tests/access.mjs && node tests/budget.mjs",
     "test:smoke:live": "node tests/smoke.mjs --live"
   },
   "dependencies": {
