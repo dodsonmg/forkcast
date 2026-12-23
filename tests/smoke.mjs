@@ -4,9 +4,23 @@ import {disposable,hostedSite} from '../supabase/functions/meal/site.mjs';
 const live=process.argv.includes('--live');
 const {endpoint,origin}=live?hostedSite(process.env.FORKCAST_SITE):disposable;
 const token=()=>randomBytes(32).toString('hex');const event=token(),a=token(),b=token();let calls=0;
-async function req(action,participant_token,payload={},event_token=event){if(++calls>12)throw Error('Request cap');const r=await fetch(endpoint,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({action,event_token,participant_token,payload}),signal:AbortSignal.timeout(15000)});assert.equal(r.headers.get('access-control-allow-origin'),origin);const body=await r.json();console.log(action+' HTTP '+r.status+(typeof body.error==='string'?' '+body.error.replace(/[^a-zA-Z0-9_]/g,'').slice(0,64):''));return {status:r.status,body}}
+async function req(action,participant_token,payload={},event_token=event,requestOrigin=origin){
+ if(++calls>12)throw Error('Request cap');
+ const r=await fetch(endpoint,{
+  method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Origin:requestOrigin},
+  body:JSON.stringify({action,event_token,participant_token,payload}),signal:AbortSignal.timeout(15000)
+ });
+ // The Supabase gateway can rewrite CORS headers. Test enforcement separately.
+ if(requestOrigin===origin)assert.ok([origin,'*'].includes(r.headers.get('access-control-allow-origin')),'Browser origin blocked');
+ const body=await r.json();
+ console.log(action+' HTTP '+r.status+(typeof body.error==='string'?' '+body.error.replace(/[^a-zA-Z0-9_]/g,'').slice(0,64):''));
+ return {status:r.status,body}
+}
 let created=false;
 try{
+ const forbidden=await req('get',a,{},event,'https://wrong-origin.invalid');
+ assert.equal(forbidden.status,403);
+ assert.equal(forbidden.body.error,'origin_not_allowed');
  created=true; // attempt cleanup even if create succeeded but its response was lost
  const x=await req('create',a,{name:'Synthetic smoke test',display_name:'Test A'});assert.equal(x.status,200);
  assert.equal((await req('get',b)).status,403);
