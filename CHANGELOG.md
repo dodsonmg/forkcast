@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.1 (unreleased)
+## 0.7.1
 - Add a six-panel stick-figure walkthrough for sharing a check, available from Split and Help.
 - Share the meal from Split without interrupting a private receipt draft.
 - Show the selected receipt above matching photo controls and distinguish the upload action.

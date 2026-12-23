@@ -2,7 +2,7 @@
 
 Mobile-first, account-free meal planning. Dates, Places and Split are independent.
 
-## v0.7.1 • in development
+## v0.7.1 • released
 
 Tap **How to split** beside the Split heading or **How to split a check** in Help. Follow two friends through a $12 pizza, $1 tax and $2.40 tip. No live check or scan is needed to read the guide.
 
