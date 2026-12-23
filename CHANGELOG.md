@@ -2,7 +2,7 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
-## Unreleased
+## 0.9.6
 
 - Remove the whole-check calculator from Home and Split. Diners can still share individual items equally.
 
