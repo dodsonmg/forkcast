@@ -26,10 +26,6 @@ export function distribute(amount:number,weights:number[]){
  for(let j=0;j<spare;j++)parts[order[j].i]++
  return parts
 }
-export function evenly(total:number,count:number){
- if(!Number.isInteger(count)||count<1||count>999||!Number.isSafeInteger(total)||total<0)return []
- return distribute(total,Array(count).fill(1))
-}
 
 export type Splits=Record<string,number>
 export function portions(b:Bill,splits:Splits){

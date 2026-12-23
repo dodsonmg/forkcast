@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest'
-import {allocate,distribute,evenly,tipCents} from './allocation'
+import {allocate,distribute,tipCents} from './allocation'
 const item={id:'x',name:'Pizza',qty:3,unit:1200,gross:3600,discount:0}
 const bill={items:[item],discount:0,subtotal:3600,tax:0,taxIncluded:false,service:0,gratuity:0,total:3600}
 const a={line:'x',actor:'a',qty:2},b={line:'x',actor:'b',qty:1}
@@ -27,8 +27,8 @@ it('handles included taxes and deterministic odd cents',()=>{
  const check={...bill,taxIncluded:true,tax:300,gratuity:400,total:4000}
  const {rows}=allocate(check,[b,a],0,['b','a'])
  expect(rows.map(r=>r.total)).toEqual([2667,1333])
- expect(evenly(10000,3)).toEqual([3334,3333,3333])
- expect(evenly(100,0)).toEqual([])
+ expect(distribute(10000,[1,1,1])).toEqual([3334,3333,3333])
+ expect(()=>distribute(100,[])).toThrow('No allocation basis')
  expect(distribute(99999999,[99999998,1])).toEqual([99999998,1])
 })
 it('rejects stale, duplicate and excessive claims and undefined proportional charges',()=>{

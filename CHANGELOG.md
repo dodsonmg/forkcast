@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Remove the whole-check calculator from Home and Split. Diners can still share individual items equally.
+
 ## 0.9.5
 
 - Give new Guest and Trusted scan invitations 24 hours for one redemption. Show the expiry date and time for pending links.

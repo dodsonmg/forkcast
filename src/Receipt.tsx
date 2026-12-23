@@ -4,7 +4,7 @@ import {Guide} from "./Guide"
 import {EntryInput} from './EntryInput'
 import {useState,useEffect,useRef,useCallback} from 'react'
 import {totals,valid,type Bill} from '../supabase/functions/meal/receipt'
-import {Claims,EvenSplit,TipInput,type Change,type People} from './Claims'
+import {Claims,TipInput,type Change,type People} from './Claims'
 import {noTip,tipCents} from './allocation'
 import {combineItems} from './check'
 import {approvalId} from './device'
@@ -222,14 +222,12 @@ export function Receipt({active,mealControls,invitation,receipt,actor,busy,publi
  </div>}
  {image&&version!==null&&photoPreview}
  </section>
- {version===null&&replacement===null&&<>
- {receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} split={split} busy={busy} offline={offline}/>
+ {version===null&&replacement===null&&receipt&&<><Claims receipt={receipt} actor={actor} people={people} change={change} split={split} busy={busy} offline={offline}/>
  <details className="panel full-check"><summary>View full receipt</summary>
  <Summary b={receipt.bill}/>
  {receipt.owner===actor?<div className="check-tools"><button className="secondary" onClick={()=>{setTip({mode:'amount',input:money(receipt.tip??0)});set(draft(receipt.bill));edit(receipt.version)}}>Correct check</button>
  <button className="secondary" onClick={()=>{setTip(noTip);set(draft());replace(receipt.version)}}>Replace check</button></div>:<p>Only the person who published can correct this check.</p>}
  </details></>}
- {!receipt&&<EvenSplit/>}</>}
  {version!==null&&<form onSubmit={async e=>{
   e.preventDefault()
   if(!canPublish||busy||stale)return
@@ -276,7 +274,7 @@ export function Receipt({active,mealControls,invitation,receipt,actor,busy,publi
  {b.service>0&&<p>Service is a separate charge. Check whether it covers gratuity.</p>}
  {canPublish&&<p>Group total with tip · ${money(b.total+tip)}</p>}
  {base<0&&<p>Included tax exceeds the item subtotal.</p>}
- {b.subtotal===0&&b.total+tip>0&&<p>Charges need a positive item subtotal. Check discounts or use Split evenly.</p>}
+ {b.subtotal===0&&b.total+tip>0&&<p>Charges need a positive item subtotal. Check item prices and discounts.</p>}
  {source&&<label className="receipt-option confirmation" ><input required type="checkbox"/><span>I verified quantities, charges and discounts</span></label>}
  {d.items.length===0&&<p>Add at least one item.</p>}
  {t.subtotal<0&&<p>The check discount exceeds the item subtotal.</p>}
@@ -287,7 +285,6 @@ export function Receipt({active,mealControls,invitation,receipt,actor,busy,publi
  {active&&<details key={receipt?'published':'draft'} className="panel meal-options">
   <summary>More options</summary>
   {showScanner&&<Access actor={actor} {...access}/>}
-  {receipt&&<EvenSplit/>}
   {mealControls}
  </details>}
  </div>

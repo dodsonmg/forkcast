@@ -9,7 +9,6 @@ import {formatDate,type Choice} from './model';
 import {Places} from './Places';
 import {runoff,type Poll} from './runoff';
 import {deviceToken,endpoint} from './device'
-import {EvenSplit} from './Claims'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
 type Person={id:string;name:string};
@@ -341,6 +340,6 @@ export function SharedMeals(){
  checkAccess={()=>scanClient(current.credential,AbortSignal.timeout(12000)).check()}
  scan={(image,signal)=>scanClient(current.credential,signal).send(image)}/></div>
  {tab!=='Split'&&mealControls}</>:<>
- <section className="hero"><div className="home-help"><Guide/></div><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1 tabIndex={-1} ref={heading}>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><EvenSplit/><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}</>}
+ <section className="hero"><div className="home-help"><Guide/></div><p className="eyebrow">GOOD FOOD. GOOD COMPANY.</p><h1 tabIndex={-1} ref={heading}>Make a meal of it.</h1><p>Create a meal and invite friends with a link.</p><button className="primary" disabled={saving} onClick={()=>start('Overview')}>＋ Create meal</button><button className="secondary" disabled={saving} onClick={()=>{setMessage('');setJoining(true)}}>Join a meal</button><button className="secondary" disabled={saving} onClick={()=>start('Split')}>Split a check</button></section><h2>Your shared meals</h2>{!saved.length&&<p className="muted">No shared meals yet.</p>}{saved.map(s=><button className="meal" disabled={saving} key={s.credential.event} onClick={()=>void run(()=>refresh(s,false))}><strong>{s.data.name}</strong><span>{[formatDate(s.data.date),s.data.place].filter(Boolean).join(' · ')||'Planning in progress'}</span><b>›</b></button>)}</>}
  <footer>Forkcast · A little easier together.</footer></main>
 }

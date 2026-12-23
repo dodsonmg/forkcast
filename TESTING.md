@@ -68,7 +68,7 @@ Keep scan secrets unset. The browser test exercises real disabled scan preflight
 
 ## Claiming and sharing
 
-With two browsers, publish three $12 pizzas, $3 tax and a 20% extra tip. Claim two on one phone, and claim one on the other. Verify $30.80 and $15.40 and automatic reconciliation within the refresh interval. Release one, close the tab and rejoin. Verify saved quantities and provisional status. Race the last unit. Only one claim may succeed. Check corrections and replacement with claims present. Verify that a $100 even split among three produces one $33.34 and two $33.33 amounts.
+With two browsers, publish three $12 pizzas, $3 tax and a 20% extra tip. Claim two on one phone, and claim one on the other. Verify $30.80 and $15.40 and automatic reconciliation within the refresh interval. Release one, close the tab and rejoin. Verify saved quantities and provisional status. Race the last unit. Only one claim may succeed. Check corrections and replacement with claims present. Confirm the whole-check calculator is absent on Home, before publication and under More options.
 
 No paid scan needed. At 320px split two pizzas into two and three shares, leave one whole, cancel and retry. Verify zero initial claims, release before undo, and confirm a concurrent claim blocks a conflicting batch. API and browser regressions exercise these cases.
 

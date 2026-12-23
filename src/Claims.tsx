@@ -1,27 +1,11 @@
 import {EntryInput} from './EntryInput'
 import {useState} from 'react'
-import {allocate,portions,evenly,type Tip} from './allocation'
-import {money,cents,type Published} from './check'
+import {allocate,portions,type Tip} from './allocation'
+import {money,type Published} from './check'
 
 export type People={id:string,name:string}[]
 export type Change=(line:string,previous:number,qty:number)=>Promise<void>
 const usd=(n:number)=>'$'+money(n)
-
-export function EvenSplit(){
- const [total,setTotal]=useState(''),[extra,setExtra]=useState('0'),[count,setCount]=useState('2')
- const n=/^[1-9]\d{0,2}$/.test(count)?Number(count):0
- const sum=cents(total)+cents(extra)
- const parts=evenly(sum,n)
- const high=parts.filter(v=>v===parts[0]).length
- return <details className="panel even"><summary>Split evenly</summary>
- <p>Quick calculation for this device. Include any existing gratuity in the check total.</p>
- <label>Check total with tax<EntryInput inputMode="decimal" value={total} onValue={setTotal}/></label>
- <label>Extra tip ($)<EntryInput inputMode="decimal" value={extra} zeroDefault onValue={setExtra}/></label>
- <label>People<EntryInput inputMode="numeric" value={count} onValue={setCount}/></label>
- <div role="status">{parts.length?<><h3>{usd(sum)} total</h3>
- {high===n?<p>{usd(parts[0])} each</p>:<p>{high} × {usd(parts[0])} and {n-high} × {usd(parts[n-1])}</p>}</>:<p>Enter amounts and a headcount from 1 to 999.</p>}</div>
- </details>
-}
 
 export function TipInput({value,onChange,amount,base}:{value:Tip,onChange:(v:Tip)=>void,amount:number,base:number}){
  return <div className="tip-entry"><h3>Additional tip</h3>

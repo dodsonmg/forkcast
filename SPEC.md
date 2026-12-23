@@ -27,7 +27,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Autosave claims atomically. Show remaining quantities under Available and hide exhausted rows. Keep personal claims under Your items. A release restores availability. On a collision, refresh availability and explain the conflict without losing other claims.
 - Keep claims editable. Show the personal total in both the sticky summary and the breakdown. Open the breakdown on reconciliation and allow manual collapse. Closing a browser preserves saved claims. Reconcile automatically when quantities and amounts balance, even if some participants never claim anything. Recalculate after edits.
 - The scanner reviews the private draft and publishes only confirmed structured fields. Allow later corrections with version checks, warn before affecting claims, retain unaffected claims by stable line ID and flag incompatible claims for review.
-- Split entry prioritizes Scan receipt (camera or existing image). Enter items manually opens the same editor. Split evenly is a secondary shortcut using the total including tax, additional tip and headcount. Apply deterministic penny rounding. No receipt required.
+- Split entry prioritizes Scan receipt (camera or existing image). Enter items manually opens the same editor. Apply deterministic penny rounding to item shares and charges.
 
 ## 4. Persistence and security
 - Backend: Supabase; backend owns event data and enforces access checks.

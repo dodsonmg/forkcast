@@ -12,7 +12,7 @@ Already at the table? Choose **Split a check** to skip planning. Forkcast calcul
 | --- | --- |
 | Find a night everyone can make | **Dates** for Yes, Maybe and No votes |
 | Pick a restaurant | **Places** for ranked choices |
-| Work out what you owe | **Split** for item claims or an even split |
+| Work out what you owe | **Split** to claim items and share dishes |
 
 ## Start or join
 
@@ -32,7 +32,7 @@ Dates rank by Yes, then Maybe. No votes count as responses but do not break ties
 1. One person chooses **Enter items manually** or scans a photo with approval. Check the items, discounts, charges and tip before publishing. Only the publisher can correct or replace the check under **View full receipt**.
 2. Tap **+** to claim an available item for yourself or your household. Tap **−** to release it. For a shared dish, choose **Share items**, set equal portions and tap **Save splits**. Each person claims their own portions.
 3. **Your total** stays visible as you scroll. **Your breakdown** includes that same total and opens automatically when everything is claimed. You can collapse it and keep editing. Releasing an item makes totals provisional again.
-4. Compare **Group totals** with the check plus any extra tip. **Split evenly** is a separate calculator on Home and Split. After publication, find it under **More options**.
+4. Compare **Group totals** with the check plus any extra tip.
 
 See [receipt review and allocation](RECEIPTS.md) for examples and rounding rules.
 
