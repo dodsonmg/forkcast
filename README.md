@@ -63,3 +63,7 @@ You can host Forkcast with GitHub Pages and your own Supabase project. Manual ch
 Forkcast uses React, TypeScript, Vite and Supabase. Follow the [local setup and regression tests](TESTING.md) before running the app. **The default frontend points to production.** Use the local API override with disposable Supabase.
 
 [Architecture](ARCHITECTURE.md) · [Specification](SPEC.md) · [Roadmap](ROADMAP.md) · [Receipt fixtures](tests/receipts/README.md)
+
+## License
+
+Forkcast’s original code and documentation are available under the [MIT License](LICENSE). The adapted CORD receipt images and labels retain their [CC BY 4.0 license and attribution](tests/receipts/README.md#credits-and-license). Third-party dependencies retain their respective licenses.

@@ -30,7 +30,7 @@ Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation 
 
 ## Phone acceptance
 
-- On the same browser, refresh the app and check v0.9.1, existing meals and any owner access. The local example launcher should be gone. Do not clear site data.
+- On the same browser, refresh the app and check the version against package.json, existing meals and any owner access. The local example launcher should be gone. Do not clear site data.
 - Start directly in Split. Confirm both invitation buttons appear for one diner. Have a second phone join. After the next refresh, use the share icon to copy the invitation again without losing a draft.
 - Check Help on Home and the question mark on Split. Confirm there is no general banner on meal screens.
 - Claim two of three $12 pizzas on one device and one on the other, with $3 tax and 20% tip. Compare $30.80 and $15.40 in the sticky summaries and expanded breakdowns. Collapse one breakdown, refresh, then release and reclaim an item without leaving the screen. Group totals should reconcile to $46.20.

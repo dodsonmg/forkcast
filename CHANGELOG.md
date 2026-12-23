@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 0.9.2
+
+- Publish Forkcast under the MIT License and clarify the separate terms for third-party receipt fixtures.
+- Reorganize the guides and document independent Supabase setup and optional scanning. App behavior is unchanged.
+
 ## 0.9.1 · 2026-12-23
 - Retire Local meals & example tools. Remove the old prototype meals from each browser on startup.
 - Keep item controls visible, show the personal total in the breakdown and open it when reconciled.
