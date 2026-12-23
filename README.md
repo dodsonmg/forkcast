@@ -48,6 +48,16 @@ Visible, idle meals check for changes every ten seconds. Use **Refresh meal** to
 
 Home remembers meals in this browser. Clearing site data loses local access and approvals. Shared meals expire 30 days after the confirmed date or, without a date, 30 days after creation. **Close and delete meal** removes the meal for everyone.
 
+## Run your own installation
+
+You can host Forkcast with GitHub Pages and your own Supabase project. Manual checks work without an AI key. For optional receipt scanning, use a restricted OpenAI key stored only in Supabase Edge Function secrets.
+
+1. Set your frontend API endpoint, allowed browser origin and live test destinations **before enabling Actions**. A stock copy points at the original service.
+2. Apply the migrations to a fresh project, deploy the meal function and publish the frontend. Verify a manual split from two browsers.
+3. If you want scanning, register your owner browser, review spending limits and enable the provider in Supabase.
+
+[Follow the setup guide](docs/self-hosting.md) for the exact files, commands, secret names and verification steps.
+
 ## For contributors
 
 Forkcast uses React, TypeScript, Vite and Supabase. Follow the [local setup and regression tests](TESTING.md) before running the app. **The default frontend points to production.** Use the local API override with disposable Supabase.
