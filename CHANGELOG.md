@@ -2,7 +2,7 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
-## Unreleased
+## 0.9.9
 
 - Accept private scan links on Home. Owners can rename pending links and devices and review invitation outcomes for 31 days.
 
