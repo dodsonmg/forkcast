@@ -2,7 +2,7 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
-## Unreleased
+## 0.9.7
 
 - Require the public `FORKCAST_SITE` setting in GitHub Actions and Supabase for hosted installations. [Configure both before upgrading](docs/self-hosting.md). Development now uses local Supabase automatically.
 

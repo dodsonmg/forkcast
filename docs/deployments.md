@@ -2,6 +2,10 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v0.9.7 installation configuration
+
+Deployed the meal Edge Function v16 from [tested commit f15f3dc](https://github.com/dodsonmg/forkcast/actions/runs/51463679649). The configured Pages origin reached request validation and a different origin was rejected with HTTP 403. No database migration was needed.
+
 ## v0.9.5 scan invitation migration
 
 Hosted migration `20261223185648` corresponds to [20261223170000_scan_invite_window.sql](../supabase/migrations/20261223170000_scan_invite_window.sql). Verified the 24-hour default for new links. Existing deadlines are unchanged. [Feature checks](https://github.com/dodsonmg/forkcast/actions/runs/51388232259) and [post-migration hosted health](https://github.com/dodsonmg/forkcast/actions/runs/51412725064) passed. No function update required.
