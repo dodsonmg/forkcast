@@ -14,7 +14,7 @@ Add a compact, owner-only history to **Manage Forkcast** so the owner can see wh
 ### v0.9.9 · Scan invitation controls
 
 - In **Manage Forkcast**, let owners edit the private label on a pending invitation or authorized device. Preserve the link, access level, deadlines, usage history and remaining credits. Leave meal display names unchanged.
-- On Home, offer a compact **Use a private scan link** option. Let recipients paste the link and tap **Enable scanning here** without creating or joining a meal. Keep the existing Split entry point.
+- On Home, offer a compact **Use a private scan link** option. Let recipients paste the link and tap **Accept and enable scanning here** without creating or joining a meal. Keep the existing Split entry point.
 - Explain that the 24-hour deadline applies only to acceptance. No receipt is required. Show the resulting Guest limits or Trusted access duration on success.
 
 ### Field testing
