@@ -38,7 +38,7 @@ export function Redeem({endpoint,link='',close}:{endpoint:string,link?:string,cl
  }
  return <div>
  {!done&&<>
- <p>Enable receipt scanning in this browser. To use the Home Screen app instead, paste the link there under Split → Scan access.</p>
+ <p>Enable receipt scanning in this browser. To use the Home Screen app instead, paste the link there under Split → More options → Scan access.</p>
  {!link&&<label>Private scan link<input type="password" autoComplete="off" value={value} onChange={e=>set(e.target.value)}/></label>}
  <button type="button" className="primary" disabled={busy||!inviteCode(value)} onClick={accept}>Enable scanning here</button></>}
  {status&&<p role="status">{status}</p>}

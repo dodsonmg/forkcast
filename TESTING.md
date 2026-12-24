@@ -16,6 +16,8 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
+The setup tests verify saved plans, target matching, cancellation, a built frontend and cleanup after a lost response. The API suite runs the installation check against disposable Supabase. The interactive `npm run verify:site` is only for a deliberate [hosted installation check](docs/self-hosting.md#3-publish-and-verify-manual-entry).
+
 Also run the [offline receipt suite](tests/receipts/README.md) in its own directory. The SQL assertions roll back. API and browser tests use isolated fixtures and local Supabase, including the real Edge Function. The access and budget fixtures use psql on loopback. Browser tests simulate specific failures and replay one frozen recognition response. Never connect these tests to a linked project. When finished, use `supabase stop --no-backup` only on the disposable stack.
 
 ## Run the app locally

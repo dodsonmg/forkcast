@@ -33,7 +33,7 @@ jobs:
           RELEASE_BASE: ${{ github.event.before }}
         run: node scripts/release-version.mjs "$RELEASE_BASE"
       - run: npm install
-      - run: node --test scripts/build.test.mjs
+      - run: node --test scripts/build.test.mjs scripts/setup.test.mjs
       - run: npm test
       - run: npm run build:local
         if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'

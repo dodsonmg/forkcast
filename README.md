@@ -52,8 +52,8 @@ Home remembers meals in this browser. Clearing site data loses local access and 
 
 You can host Forkcast with GitHub Pages and your own Supabase project. Manual checks work without an AI key. For optional receipt scanning, use a restricted OpenAI key stored only in Supabase Edge Function secrets.
 
-1. Set your Supabase project reference and frontend origin in one [installation setting](.env.example). Use the same value in GitHub Actions and Supabase. Hosted builds and checks require explicit settings.
-2. Apply the migrations to a fresh project, deploy the meal function and publish the frontend. Verify a manual split from two browsers.
+1. In your fork, run `npm run setup` to review your GitHub, Supabase and hosting targets and generate the installation steps.
+2. Follow the printed commands. After publishing, run `npm run verify:site` to check the deployment and a temporary two-person split.
 3. If you want scanning, register your owner browser, review spending limits and enable the provider in Supabase.
 
 [Follow the setup guide](docs/self-hosting.md) for the exact files, commands, secret names and verification steps.

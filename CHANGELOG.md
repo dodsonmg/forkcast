@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## Unreleased
+
+- Add guided setup and a deployment check for independent installations. Correct the Home Screen scan invitation instructions.
+
 ## 0.9.7
 
 - Require the public `FORKCAST_SITE` setting in GitHub Actions and Supabase for hosted installations. [Configure both before upgrading](docs/self-hosting.md). Development now uses local Supabase automatically.

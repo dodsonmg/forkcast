@@ -1,16 +1,18 @@
 {
   "name": "forkcast",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "verify:site": "node scripts/verify-site.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:local": "npm run build -- --mode disposable",
     "test": "vitest run src",
     "test:e2e": "playwright test",
-    "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs && node tests/access.mjs && node tests/budget.mjs",
+    "test:api": "node tests/smoke.mjs && node tests/poll.mjs && node tests/claims.mjs && node tests/access.mjs && node tests/budget.mjs && node tests/installation.mjs",
     "test:smoke:live": "node tests/smoke.mjs --live"
   },
   "dependencies": {

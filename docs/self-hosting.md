@@ -4,68 +4,46 @@ This guide is for the person operating a separate installation. The frontend run
 
 ## 1. Configure your installation
 
-Use your own repository and a fresh Supabase project. No source edits are needed. Start with Node 22, the GitHub CLI and Supabase CLI. From the repository root, copy [the sample](../.env.example) to the ignored file `.env.site`. Replace both placeholders in the copy.
+Fork the repository into your account, clone **your fork** and open a terminal in its root. Use Node 22, the GitHub CLI and [Supabase CLI](../TESTING.md#local-setup). The printed commands use a POSIX shell. Review any costs before creating resources.
 
-- **projectRef** is the 20-letter reference in your Supabase project URL. The API address is derived from it.
-- **origin** is the lowercase HTTPS origin of your frontend. For `https://your-name.github.io/forkcast/` use `https://your-name.github.io` without the path or a trailing slash.
-
-The following shell commands load only the public installation setting and show the targets. Keep this terminal open for the rest of the setup. If you reopen it, repeat this block.
+1. [Create a Supabase project](https://supabase.com/dashboard/new) for this installation. Choose a region and store the database password in your password manager. Find the 20-letter project reference in Project Settings. Never paste a password or key into Forkcast setup.
+2. Choose the public site address. The default is the GitHub Pages URL for your repository. For a custom domain, use the final HTTPS address including the path and trailing slash. Use an origin you control. Scripts on other paths of the same origin share browser storage.
+3. Run the following commands. Supply your GitHub repository as `OWNER/REPO`, the site URL and the project reference.
 
 ```sh
-unset FORKCAST_SITE
-export FORKCAST_SITE="$(node --env-file=.env.site -p 'process.env.FORKCAST_SITE || ""')"
-node scripts/site.mjs
+npm install
+npm run setup
 ```
 
-Stop if either address is wrong. Never add an AI key, database password or service credential to this setting. To use the dashboards instead of the CLI commands below, paste the same JSON object, without the outer shell quotes, into both locations.
+Check the displayed targets, then type `y` to create the ignored `.env.site` file. This only saves public settings locally and prints commands for your installation. **Run the printed commands one step at a time.** Stop on an error. Show the plan again with `npm run setup -- --show`. Existing files are never overwritten.
 
-- GitHub repository → Settings → Secrets and variables → Actions → **Variables** → `FORKCAST_SITE`.
-- Supabase project → Edge Functions → **Secrets** → `FORKCAST_SITE`.
-
-GitHub builds and both hosted smoke workflows read the repository variable. The deployed function checks its own project and allows the specified frontend origin. Missing or malformed settings stop hosted builds and checks before any meal request. A fork has to supply its own settings. Development and disposable tests always use loopback.
-
-Use a dedicated origin if other people can publish JavaScript under your Pages domain. Browser storage is shared across paths on the same origin. CORS limits browser origins but cannot keep an internet-facing API private. Anyone able to reach the API can attempt meal creation under its rate limits. Paid recognition has additional authorization.
+The [public setting](../.env.example) is the same JSON object in GitHub Actions repository variables and Supabase Edge Function secrets. Only the origin (without the path) goes into that object. The full URL and repository name stay in the local plan. Never put service credentials in the plan or GitHub variables. Development and tests use loopback.
 
 ## 2. Install the database and API
 
-Use Node 22 and the Supabase CLI version in [the test guide](../TESTING.md). Run the local suite first with Docker and disposable Supabase. Stop the local stack before linking. In the new hosted project, confirm PostgreSQL 17 compatibility, pgcrypto in the extensions schema, pg_cron availability and the Data API for public RPCs. Keep the forkcast_private schema private.
+Authenticate with GitHub and Supabase using the printed commands. Check the repository and the project before linking. Use a fresh PostgreSQL 17 project with pgcrypto, pg_cron and the Data API enabled for public RPCs. Keep the private schema unexposed. Stop any local test stack first.
 
-Derive the CLI target from the validated setting. Authenticate when prompted.
+Review the database dry run against [the migration directory](../supabase/migrations). Stop on unrelated migrations, unexpected existing tables or a different linked project. The [upstream ledger](deployments.md) describes a separate installation. Do not run the fresh-install sequence against an existing installation.
 
-```sh
-PROJECT_REF=$(node scripts/site.mjs --project-ref)
-supabase login
-supabase link --project-ref "$PROJECT_REF"
-supabase db push --dry-run
-```
-
-Confirm the target is the new project. Review the pending files against [supabase/migrations](../supabase/migrations). Stop on unexpected objects or unrelated migrations. For a fresh installation use the repository filenames as supplied. The [upstream deployment ledger](deployments.md) describes a different database.
-
-```sh
-supabase db push
-supabase migration list
-supabase secrets set --project-ref "$PROJECT_REF" "FORKCAST_SITE=$FORKCAST_SITE"
-supabase functions deploy meal --project-ref "$PROJECT_REF"
-```
-
-Deploy the full [meal function](../supabase/functions/meal). The checked-in [configuration](../supabase/config.toml) sets `verify_jwt = false` for this function because Forkcast uses its own event, participant and device credentials. Keep those checks, rate limits and database permissions intact. Supabase supplies the project URL and service role inside the hosted function. Do not expose them as a credential pair in the frontend. Leave scanning disabled.
+Apply the migrations, check the migration list, set `FORKCAST_SITE` and deploy the complete [meal function](../supabase/functions/meal). [Function configuration](../supabase/config.toml) uses Forkcast event, participant and device credentials with `verify_jwt = false`. Keep authorization checks and rate limits intact. Leave scanning off. Confirm the scheduled jobs `forkcast-expire-meals` and `forkcast-expire-limits` are present in Supabase.
 
 ## 3. Publish and verify manual entry
 
-From the same terminal, verify the addresses again and build. For GitHub Pages, confirm the repository printed by `gh repo view` is yours before setting the Actions variable.
+In the fork, select **Settings → Pages → GitHub Actions** and enable workflows. Use the printed commands to set the repository variable and run **Test and deploy** on main. Pages publishes only the frontend. Wait for all jobs, including the hosted smoke check. Later pushes to main require a version increase.
 
 ```sh
-node scripts/site.mjs
-npm install
-npm test
-npm run build
-gh repo view --json nameWithOwner
-gh variable set FORKCAST_SITE --body "$FORKCAST_SITE"
+npm run verify:site
 ```
 
-Select **GitHub Actions** as the Pages source and run **Test and deploy** manually on main for the first deployment. Subsequent pushes to main require a higher package version. Pages does not deploy Supabase. For another static host, publish only `dist/` at the configured origin. Use a dedicated repository variable even for scheduled health checks. If you change a setting, update both locations and rebuild. Existing installations should preserve their project, origin, access settings and scan secrets.
+The check reads the plan, the repository variable used by the release and weekly health workflows, and the JavaScript served by the site. It stops on missing access, redirects or a target mismatch. If a URL redirects, use the final site URL. For a GitHub permission error check `gh auth status` and repository variable read access. To change an incorrect plan, move the old file aside and run setup again. Update only the affected settings and rebuild.
 
-Use two browser profiles to create and join a synthetic meal, enter an item manually, publish it, claim it and close the meal. Check the browser's network destination without copying request bodies or credentials. The hosted smoke test also creates and cleans up a synthetic meal. Verify its destination before enabling scheduled runs. Check the Supabase cron job list for forkcast-expire-meals and forkcast-expire-limits.
+Confirm the target by typing its project reference. The check uses two synthetic participant credentials, checks scan access with no image, publishes a $1 tea, claims it, verifies the claim from the other participant, deletes the meal and checks that it is gone. No AI key is needed. If cleanup cannot be confirmed, check service health before retrying. The ordinary meal expiry policy still applies.
+
+Finally, open the published site in two browser profiles. Test the invitation and manual split on a phone. Inspect the network destination without copying request bodies or credentials. Record setup time and any places you needed help.
+
+### Other static hosts and existing installations
+
+For manual configuration copy [the sample](../.env.example) to `.env.site`, edit the project and origin, and supply the JSON as `FORKCAST_SITE` to the hosted function, build and health checks. With the setting exported, run `node scripts/site.mjs` to inspect the addresses and `npm run build` to create `dist/`. Deploy only that folder. The guided verifier requires a GitHub repository and the additional local URL and repository fields generated by setup. Keep existing installation settings and scanning credentials when upgrading.
 
 ## 4. Optional paid scanning
 

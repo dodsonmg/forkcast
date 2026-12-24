@@ -15,8 +15,7 @@ Aim for a **15–20 minute setup** for someone familiar with GitHub and Supabase
 
 ### High priority
 
-- **Guide installation.** Walk the operator through creating and linking a fresh Supabase project, reviewing and applying migrations, deploying the meal function, and publishing GitHub Pages. Show the target project before making changes.
-- **Verify installation.** Check that the frontend, API and health checks all target the intended installation. Create a temporary meal, join from another session, publish and claim a manual item, then delete the meal. Check scan permission without sending a photo or incurring a charge.
+- **Field check.** Run the [guided setup and verifier](docs/self-hosting.md) on a new operator’s fork. Confirm the first deployment, meal deletion and scheduled health target.
 - **Measure the result.** Have a new operator time a clean installation and record any steps requiring source edits or help. Verify that no requests reached the original Forkcast backend.
 
 ## Other checks before v1.0

@@ -38,6 +38,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Explicit Close/Delete prompts for confirmation and immediately deletes event and related server data.
 - Automatic expiry: 30 days after scheduled meal date if set, otherwise 30 days after creation. Ensure changing/clearing date recalculates expiry; define safe handling of dates in past and long-term future. Scheduled cleanup job required.
 - Guest and Trusted scan invitations are single-use, cancelable and valid for 24 hours from issue. Guest access lasts 7 days or 10 scans from redemption, whichever comes first. Trusted access lasts until revoked. Owner approval requires a verified device ID.
+- Show installation targets before any changes. Verify the published frontend and workflow configuration before creating a synthetic two-person split. Check permission without an image and clean up on failure.
 - Require explicit project and frontend origin configuration for hosted builds, functions and smoke checks. Keep development and automated regression tests isolated from hosted services. Manual entry must work without paid scanning.
 - Apply basic input validation, size limits, upload restrictions and rate limiting; avoid exposing backend admin secrets in browser. Keep images local unless the scanner explicitly chooses authorized hosted recognition. Follow the access, retention and budget requirements in [receipt handling](RECEIPTS.md).
 
