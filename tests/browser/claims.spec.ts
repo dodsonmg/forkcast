@@ -210,7 +210,11 @@ test('six diners independently reconcile a discounted dinner with service, gratu
   await button(host,'Publish check').click()
   await expect(button(host,'Claim Soup')).toBeVisible()
   await Promise.all(pages.slice(1).map(p=>button(p,'Split').click()))
+  // The draft menu is replaced when the published receipt reaches a diner.
+  // Confirm all six clients have the check before opening the published menu.
+  await Promise.all(pages.map((p,i)=>expect(button(p,'Claim '+dishes[i])).toBeVisible({timeout:20000})))
   await Promise.all(pages.map(p=>p.getByText('More options',{exact:true}).click()))
+  await Promise.all(pages.map(p=>expect(button(p,'Refresh meal')).toBeEnabled()))
   // Wait for each real write before starting another wave. No mocked responses.
   async function wave(actions:string[]){
    await Promise.all(pages.map(async(p,i)=>{
