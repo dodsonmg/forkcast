@@ -2,6 +2,17 @@
 
 ## Next up
 
+### v0.9.9 · Scan invitation history
+
+Add a compact, owner-only history to **Manage Forkcast** so the owner can see which friends may need a fresh link.
+
+- Show the owner’s device label, Guest or Trusted access, and whether each invitation is pending, accepted, expired unused or canceled.
+- Record acceptance only when a device successfully redeems the link. Show the local acceptance date and time, scan usage and remaining Guest credits. Keep acceptance visible if access later expires or is revoked.
+- Explain that the label identifies the intended recipient. A forwarded link cannot verify who redeemed it.
+- Keep private links and credentials out of history. Use a limited retention period and leave unknown past acceptance times blank.
+
+### Field testing
+
 Guide a new operator through installation and verify the result on a fresh project. Continue collecting phone feedback in parallel.
 
 ## Independent deployments for v1.0
