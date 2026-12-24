@@ -2,7 +2,10 @@ import {useEffect,useState} from 'react'
 import {deviceToken} from './device'
 
 type Entry={id:string,name:string,kind:'trusted'|'owner'|'guest',expires:string}
-type Board={paused:boolean,enabled:boolean,day:number,month:number,pending:Entry[],devices:(Entry&{current:boolean,uses:number,remaining:number})[]}
+type Outcome=Pick<Entry,'id'|'kind'|'name'>&{
+ status:'accepted'|'expired'|'canceled',time:string,device:string|null,uses:number,renewed:boolean
+}
+type Board={history:Outcome[],paused:boolean,enabled:boolean,day:number,month:number,pending:Entry[],devices:(Entry&{current:boolean,uses:number,remaining:number})[]}
 const hex=/^[a-f0-9]{64}$/
 const base=()=>location.origin+location.pathname
 export function inviteCode(value:string,app=base()){
@@ -40,7 +43,7 @@ export function Redeem({endpoint,link='',close}:{endpoint:string,link?:string,cl
  {!done&&<>
  <p><strong>Accept within 24 hours of link creation.</strong> You can scan later. No receipt is needed now.</p>
  <p>This link works once. Scanning will be enabled only in this browser or app.</p>
- {link&&<p>Prefer the Home Screen app? Before accepting, copy the original link and paste it there under <strong>Split → More options → Scan access → Use a private scan link</strong>.</p>}
+ {link&&<p>Prefer the Home Screen app? Before accepting, copy the original link and paste it there under <strong>Home → Use a private scan link</strong>.</p>}
  {!link&&<label>Private scan link<input type="password" autoComplete="off" value={value} onChange={e=>set(e.target.value)}/></label>}
  <button type="button" className="primary" disabled={busy||!inviteCode(value)} onClick={accept}>Accept and enable scanning here</button></>}
  {status&&<p role="status">{status}</p>}
@@ -69,8 +72,41 @@ export function Management({endpoint,home}:{endpoint:string,home:boolean}){
   return ()=>{live=false}
  },[endpoint,home])
  if(link)return <section className="panel"><h2>Scan invitation</h2><Redeem key={link} link={link} endpoint={endpoint} close={()=>setLink('')}/></section>
- if(!home||!owner)return null
+ if(!home)return null
+ if(!owner)return <details className="scan-link"><summary>Use a private scan link</summary><Redeem endpoint={endpoint}/></details>
  return open?<Dashboard endpoint={endpoint} close={()=>toggle(false)}/>:<button className="secondary manage" onClick={()=>toggle(true)}>Manage Forkcast</button>
+}
+
+function Rename({entry,save}:{entry:Entry,save:(label:string)=>void}){
+ const [draft,edit]=useState<string|null>(null)
+ if(draft===null)return <button className="textbutton" aria-label={'Rename '+entry.name} onClick={()=>edit(entry.name)}>Rename</button>
+ return <form onSubmit={e=>{e.preventDefault();save(draft.trim());edit(null)}}>
+ <label>Private label<input maxLength={48} required value={draft} onChange={e=>edit(e.target.value)}/></label>
+ <div className="invite-actions">
+ <button disabled={!draft.trim()||draft.trim()===entry.name}>Save label</button>
+ <button type="button" onClick={()=>edit(null)}>Cancel</button>
+ </div></form>
+}
+
+function History({board}:{board:Board}){
+ const titles={accepted:'Accepted',expired:'Expired unused',canceled:'Canceled'}
+ return <details className="scan-link">
+ <summary>Invitation history · last 31 days</summary>
+ <p>Labels show who you invited. Anyone with a forwarded link could have accepted it.</p>
+ {!board.history.length&&<p>No recent invitations have closed.</p>}
+ {board.history.map(h=>{
+  const device=board.devices.find(d=>d.id===h.device)
+  const ended=device?.expires&&Date.parse(device.expires)<=Date.now()
+  return <div className="admin-row" key={h.id}>
+   <strong>{h.name} · {h.kind}</strong>
+   <div>{titles[h.status]} · {new Date(h.time).toLocaleString()}</div>
+   {h.status==='accepted'&&<>
+    <div>{h.uses} scans · {h.renewed?'Replaced by a later invitation':!device?'Revoked':device.kind==='owner'?'Now an owner':ended?'Expired':device.kind==='guest'?device.remaining+' left':'Until revoked'}</div>
+    {device&&device.name!==h.name&&<small>Current device label · {device.name}</small>}
+   </>}
+  </div>
+ })}
+ </details>
 }
 
 const cost=(micros:number)=>'$'+(micros/1e6).toFixed(4)
@@ -83,14 +119,14 @@ function Dashboard({endpoint,close}:{endpoint:string,close:()=>void}){
  const [approval,identify]=useState('')
  const [url,issue]=useState('')
  async function run(command='dashboard',args:object={}){
-  wait(true);say('');issue('')
+  wait(true);say('');if(command!=='renameInvite'&&command!=='renameDevice')issue('')
   try{
    const {code,...next}=await access(endpoint,command,args)
    set(next as Board)
    if(code)issue(base()+'#scan='+code)
    if(command==='owner'||code){name('');identify('');choose('guest')}
   }catch{
-   set(undefined);say('Could not verify this change or your access. Refresh before retrying.')
+   issue('');set(undefined);say('Could not verify this change or your access. Refresh before retrying.')
   }finally{wait(false)}
  }
  useEffect(()=>{void run()},[endpoint])
@@ -109,8 +145,10 @@ function Dashboard({endpoint,close}:{endpoint:string,close:()=>void}){
  <strong>{d.name}{d.current?' (this browser)':''}</strong>
  <div>{d.kind} · {d.uses} scans</div>
  {d.expires&&<small>{d.remaining} left · expires {new Date(d.expires).toLocaleString()}</small>}
+ <Rename key={d.name} entry={d} save={label=>run('renameDevice',{id:d.id,label})}/>
  {!d.current&&<button className="secondary" onClick={()=>confirm('Revoke '+d.name+' permanently? This also cancels their pending links.')&&run('revoke',{id:d.id})}>Revoke {d.name}</button>}
  </div>)}
+ {board.history&&<History board={board}/>}
  <h3>Approve a device</h3>
  <label>Device name<input maxLength={48} value={label} onChange={e=>name(e.target.value)}/></label>
  <label>Access<select value={kind} onChange={e=>choose(e.target.value)}>
@@ -127,6 +165,7 @@ function Dashboard({endpoint,close}:{endpoint:string,close:()=>void}){
  <button className="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(url);alert('Link copied.')}catch{alert('Select and copy the link above.')}}}>Copy private link</button></>}
  {board.pending.length>0&&<h3>Pending invitations</h3>}
  {board.pending.map(i=><div key={i.id} className="admin-row">{i.name} · {i.kind} · expires {new Date(i.expires).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}
+ <Rename key={i.name} entry={i} save={label=>run('renameInvite',{id:i.id,label})}/>
  <button className="secondary" onClick={()=>run('cancel',{id:i.id})}>Cancel link for {i.name}</button></div>)}
  </>}
  </fieldset></section>

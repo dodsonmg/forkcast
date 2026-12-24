@@ -5,11 +5,17 @@
 ## Invite or revoke
 
 1. Give the device a recognizable name and choose **Guest** (7 days or 10 scans) or **Trusted** (until revoked). Choose **Create private link** and copy it before refreshing. The owner can keep 20 pending links. Cancel any exposed link immediately.
-2. Opening the link leaves it pending. Within 24 hours of creation, the recipient chooses **Accept and enable scanning here** in the browser or app where they want to scan. No receipt is required. For a separate Home Screen installation, paste the link there under **Split → More options → Scan access → Use a private scan link**. Use an unpublished check to see these controls.
+2. Opening the link leaves it pending. Within 24 hours of creation, the recipient chooses **Accept and enable scanning here** in the browser or app where they want to scan. No receipt is required. For a separate Home Screen installation, paste the original link in that app under **Home → Use a private scan link**. You can also use **Split → More options → Scan access** before publishing a check.
    Guest limits start at redemption. Pending invitations show the actual local expiry date and time. Links issued before the 24-hour migration retain their original deadlines.
 3. Use **Check scan access** to verify permission without a paid scan. A fresh guest link can renew an unrevoked guest. Revoking a device blocks its browser credential and invalidates any pending invitations it issued. It cannot be renewed. This does not remove participation in meals.
 
 To authorize another device you own, use **My other device** and enter its verified approval ID. This grants full owner control, including the ability to revoke your other devices. Only a different owner browser can revoke the current one from the dashboard. If all owner devices are lost, use the recovery procedure below.
+
+## Labels and invitation history
+
+Use **Rename** on a pending link or device. This changes only its private label. A pending link still works until its original deadline. Device access, scan credits and meal names stay the same.
+
+**Invitation history** shows the last 31 days of accepted, canceled and expired unused links, with times in your local time zone. Pending links remain separate. The label at acceptance identifies the intended recipient. A forwarded link cannot prove who used it. Device renames leave the original entry intact. Scan counts cover requests reserved on that device from acceptance until its next accepted invitation. Remaining Guest credits reflect the current grant. Revocation and expiry leave the acceptance record visible. Earlier redemptions have no recorded time and cannot be reconstructed.
 
 ## Bootstrap and recovery
 

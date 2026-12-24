@@ -152,3 +152,4 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .meal-options details>summary{cursor:pointer;padding:12px 0;min-height:46px}
 .check>.meal-options:not(.full-check + .meal-options){border:1px solid #dce2dc;border-radius:16px}
 .guide-art.home-art{background-image:url('./home-guide.webp');background-size:200% 100%}
+.scan-link{margin:12px 0;overflow-wrap:anywhere}.scan-link summary{cursor:pointer;padding:10px 0;font-weight:600}.admin-row .textbutton{display:block;min-height:44px}

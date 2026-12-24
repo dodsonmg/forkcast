@@ -26,3 +26,10 @@ it('accepts a scan link only from this deployment and keeps meal links separate'
  expect(inviteCode(app+'#meal='+device_token,app)).toBe('')
  expect(inviteCode(app+fragment+'&extra',app)).toBe('')
 })
+
+it.each(['renameInvite','renameDevice'])('%s only accepts a private label and UUID',command=>{
+ const id='12345678-0000-0000-0000-123456789abc'
+ expect(valid(command,{id,label:'Phone'})).toBe(true)
+ for(const args of [{id,label:' '},{id,label:'a'.repeat(49)},{id,label:'Phone',kind:'owner'},{id:device_token,label:'Phone'}])
+  expect(valid(command,args)).toBe(false)
+})

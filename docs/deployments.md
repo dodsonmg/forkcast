@@ -2,6 +2,10 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v0.9.8 installation guide and scan invitations
+
+[Production checks, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51497656259) passed at `067a79a`. No migration or function change.
+
 ## v0.9.7 installation configuration
 
 Deployed the meal Edge Function v16 from [tested commit f15f3dc](https://github.com/dodsonmg/forkcast/actions/runs/51463679649). The configured Pages origin reached request validation and a different origin was rejected with HTTP 403. No database migration was needed.

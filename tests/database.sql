@@ -50,6 +50,11 @@ begin
  if result->>'kind' is distinct from 'guest'
   or not exists(select from forkcast_private.scan_devices where kind='guest' and remaining=10 and until_at=now()+interval '7 days')
   then raise exception 'guest'; end if;
+ if has_table_privilege('anon','forkcast_private.invitation_history','SELECT')
+  or has_table_privilege('authenticated','forkcast_private.invitation_history','SELECT')
+  or (select count(*) from forkcast_private.invitation_history where outcome='accepted')<>2
+  or (select count(*) from forkcast_private.invitation_history where outcome='canceled')<>1
+  then raise exception 'invitation history or privileges'; end if;
 end $links$;
 reset role;
 set local role service_role;

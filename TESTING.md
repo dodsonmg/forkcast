@@ -40,6 +40,8 @@ Open http://127.0.0.1:4173 in two independent browser profiles. Keep invitation 
 
 ## Recovery and access control
 
+The access suite checks ownership, concurrent redemption, single use, history retention, label changes, and Home redemption without a meal. For manual verification, rename a pending link, accept it in another browser on Home, then refresh the owner dashboard. Check the acceptance time, rename the device and verify the original label and credits. Revoke the test device and confirm the accepted entry remains.
+
 The browser recovery test drops successful local create and join responses and verifies readback, keyboard focus and participant continuity after reload. The API test races 12 diners for 11 servings and checks release and reassignment. Unit tests distinguish scan and meal invitations and reject credentials in pasted URLs.
 
 Device access tests require psql and disposable local Supabase only. tests/access.mjs checks both 24-hour invitation deadlines, concurrent redemption, cancellation and expiry. tests/browser/access.spec.ts creates isolated owner and guest browser credentials on loopback and cleans them up. See ACCESS.md for manual checks.

@@ -4,6 +4,7 @@ export function validAccess(b:any){
  const a=b.args
  if(!a||Array.isArray(a)||typeof a!=='object')return false
  const size=Object.keys(a).length
+ const id=typeof a.id==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(a.id)
  const label=typeof a.label==='string'&&a.label.trim().length>0&&a.label.length<=48&&!/[\u0000-\u001f]/.test(a.label)
  switch(b.command){
   case 'dashboard':return size===0
@@ -11,7 +12,8 @@ export function validAccess(b:any){
   case 'invite':return size===2&&label&&['trusted','guest'].includes(a.kind)
   case 'owner':return size===2&&label&&hex(a.approval)
   case 'redeem':return size===1&&hex(a.code)
-  case 'cancel':case 'revoke':return size===1&&typeof a.id==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(a.id)
+  case 'renameInvite':case 'renameDevice':return size===2&&id&&label
+  case 'cancel':case 'revoke':return size===1&&id
   default:return false
  }
 }

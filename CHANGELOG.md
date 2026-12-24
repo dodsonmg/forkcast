@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- Accept private scan links on Home. Owners can rename pending links and devices and review invitation outcomes for 31 days.
+
+## 0.9.8
+
 - Add guided setup and a deployment check for independent installations. Correct the Home Screen scan invitation instructions.
 
 ## 0.9.7
