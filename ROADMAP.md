@@ -28,6 +28,14 @@ Aim for a **15–20 minute setup** for someone familiar with GitHub and Supabase
 - **Recognition.** Review representative US receipts with difficult quantities, discounts and service charges. Keep manual correction available even when totals match.
 - **Operations.** Check scan spending caps, provider key expiry and rotation, and expiry cleanup. Verify release and rollback procedures.
 
+## Planned enhancement: restaurant search and address lookup
+
+- Add optional place search/autocomplete to restaurant entry, including candidate restaurants in Places. Show names and addresses to distinguish branches; allow selection to populate the shared restaurant name and address, with a provider place identifier where permitted.
+- Preserve manual entry and editing, including when lookup is disabled, unavailable or over quota. Offer a map/directions link for the selected address.
+- Evaluate Google Places and alternatives before choosing a provider. Verify licensing, attribution and persistent storage rights for names, addresses and identifiers; do not assume search results may be stored indefinitely.
+- Keep lookup optional for independent deployments. Use operator-controlled configuration, appropriate key restrictions, rate limits and spending controls; do not expose server credentials or introduce paid usage without approval. Test selection, ambiguous names, manual fallback and shared persistence.
+- Schedule after the current v1.0 field-testing priorities unless explicitly reprioritized.
+
 ## Possible follow-ups
 
 Defer one-click deployment and support for additional AI providers until the guided installation is reliable. QR enrollment and configurable guest renewal are also candidates for later evaluation. Other deferred ideas and product boundaries are listed in the [specification](SPEC.md#9-explicitly-deferred-enhancements).
