@@ -4,6 +4,8 @@ For maintainers verifying a deployment or comparing database history. Entries de
 
 ## v0.9.9 invitation history
 
+[Production build, Pages deployment and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51502350775) passed at `814b532`.
+
 Hosted migration `20261224033919` corresponds to [20261224040000_invitation_history.sql](../supabase/migrations/20261224040000_invitation_history.sql). Verified row-level security, denial of anonymous reads and the active hourly cleanup job. Deployed meal v17 from [tested commit 20303e7](https://github.com/dodsonmg/forkcast/actions/runs/51500597242). An unauthorized device rename returned HTTP 403.
 
 ## v0.9.8 installation guide and scan invitations
