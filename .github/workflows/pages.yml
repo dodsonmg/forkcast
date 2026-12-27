@@ -9,11 +9,13 @@ permissions:
   contents: read
 concurrency:
   group: forkcast-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      publish: ${{ steps.route.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,14 +23,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check all paths in the main push
+        id: changes
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          RELEASE_BASE: ${{ github.event.before }}
+        run: node scripts/docs-only.mjs "$RELEASE_BASE" >> "$GITHUB_OUTPUT"
+      - id: route
+        run: echo "publish=${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || steps.changes.outputs.docs == 'false') }}" >> "$GITHUB_OUTPUT"
       - name: Validate hosted destination before release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.route.outputs.publish == 'true'
         env:
           FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}
         run: node scripts/site.mjs
-      - run: node --test scripts/release-version.test.mjs scripts/site.test.mjs
+      - run: node --test scripts/docs-only.test.mjs scripts/release-version.test.mjs scripts/site.test.mjs
       - name: Require an increment for each new production release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: steps.route.outputs.publish == 'true' && github.event_name == 'push'
         env:
           RELEASE_BASE: ${{ github.event.before }}
         run: node scripts/release-version.mjs "$RELEASE_BASE"
@@ -36,9 +46,9 @@ jobs:
       - run: node --test scripts/build.test.mjs scripts/setup.test.mjs
       - run: npm test
       - run: npm run build:local
-        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        if: steps.route.outputs.publish != 'true'
       - run: npm run build
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.route.outputs.publish == 'true'
         env:
           FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}
       - name: Receipt OCR regression
@@ -79,11 +89,11 @@ jobs:
         if: always() && steps.stack.outcome != 'skipped' && steps.stack.outcome != ''
         run: supabase stop --no-backup
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.route.outputs.publish == 'true'
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.build.outputs.publish == 'true'
     needs: build
     permissions:
       pages: write
