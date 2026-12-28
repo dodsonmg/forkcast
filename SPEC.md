@@ -12,7 +12,7 @@ Build a mobile-first web app for the owner and invited friends with account-free
 - Home: list locally remembered active events with name, known date and restaurant; open overview; clear deleted/expired entries. Home includes Help. Owner browsers also show Manage Forkcast. There is no cross-device recovery of meal identity.
 - Overview: show confirmed date, restaurant, current results; rename, share (copy URL), access Dates/Places/Split, return Home, close/delete event.
 - Dates: any participant can add date-only options, choose Yes/Maybe/No per option, edit vote; autosave with saving/error feedback; see counts and expandable voter names; highlight highest Yes count, Maybe as tiebreak; anyone can manually confirm a date. Manual date entry skips polling.
-- Places: any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; dragging a ranked name or using up/down arrows reorders ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
+- Places: optional operator-hosted restaurant search in Overview and Places can fill the editable name and address. Manual entry must remain available. Any participant can type restaurant names, add/remove options, manually select a restaurant or vote. My Ranking and Results are two modes within one Places screen. Partial rankings supported; dragging a ranked name or using up/down arrows reorders ranked options; unranked options may be added to ranking. Save changes and show current instant-runoff leader and concise results. Individual ballots need not appear in main results.
 - Split: one person photographs/uploads receipt; authorized owner-funded receipt recognition or manual entry, deterministic financial validation, local side-by-side image review and correction of names, quantities, unit/line prices, subtotal, tax, discounts, included gratuity/service charges. Only confirmed structured receipt data is published to the meal. For hosted recognition, disclose the provider and obtain consent before transmitting the image through the protected backend. Other participants see clean item selection interface, not photo. Participants claim whole quantities and see provisional totals, reconciliation warnings and final amounts owed. No payer tracking or payment integration.
 
 ## 3. Financial and receipt rules
@@ -82,7 +82,7 @@ Use this template for each release. See [test procedures](TESTING.md) and [deplo
 - Organizer-only administrative permissions.
 - Public paid scanning, user-supplied provider keys and multi-tenant billing.
 - Cross-device identity recovery and personal Home sync.
-- Restaurant search/maps integration.
+- Commercial place providers and persistent provider identifiers.
 
 ## 10. Build guidance
 

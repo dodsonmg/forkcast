@@ -54,3 +54,9 @@ For manual configuration copy [the sample](../.env.example) to `.env.site`, edit
 5. If you want an end-to-end test, send one synthetic receipt with no personal information. This incurs a provider charge. Review the returned items and totals, check dashboard usage, discard the draft and delete the test meal.
 
 To stop new scans, pause them in **Manage Forkcast** or remove the server approval flag. Verify manual entry still works. Revoke lost devices and rotate compromised keys immediately. No provider key is required for planning, manual checks or claiming items.
+
+## Optional restaurant search
+
+Leave the GitHub Actions repository variable `FORKCAST_PHOTON` unset for manual entry. To enable search, set it to the full HTTPS /api endpoint of your own [Photon](https://github.com/komoot/photon) installation and rebuild Pages. This public URL is embedded in the frontend. Never include credentials. Avoid public demo servers. Permit GET from your frontend origin, enforce rate limits at your proxy, constrain response size and disable query logging. The browser limits requests to one per second per mounted form. Hosting and capacity limits remain the operator's responsibility.
+
+Search sends only the entered text and fixed filters when pressed. The server also sees network metadata. Confirm your dataset permits shared storage and attribution under [OpenStreetMap terms](https://www.openstreetmap.org/copyright). Review any additional local terms before enabling. Results use the existing editable 100-character restaurant field. Only saved text is shared. Directions opens Google Maps with this text when tapped. Disabling search in a later build leaves saved text intact.
