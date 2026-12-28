@@ -1,3 +1,4 @@
+import {Attribution,Directions,RestaurantLookup} from './RestaurantLookup'
 import {useState} from 'react';
 import {runoff,type Poll} from './runoff';
 
@@ -31,11 +32,14 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
   if(await change('suggest',{name:input.trim()}))setInput('');
  }
  return <section className="places">
+  <Directions place={place}/>
+  {(place.includes(" — ")||options.some(o=>o.name.includes(" — ")))&&<Attribution/>}
   <PollFlow voting={voting} stage={stage} busy={busy} decision={place} reopen={()=>select('')}
    count={options.length} ballotLabel="My Ranking"
    suggestions={<>
    <form className="panel" onSubmit={e=>{e.preventDefault();void add()}}>
     <label htmlFor="restaurant">Suggest a restaurant<input id="restaurant" maxLength={100} required disabled={busy} value={input} onChange={e=>setInput(e.target.value)}/></label>
+     <RestaurantLookup value={input} busy={busy} onPick={setInput}/>
      <button className="primary" disabled={busy||!input.trim()}>Add restaurant</button>
    </form>
     {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name}</span>

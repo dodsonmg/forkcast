@@ -41,6 +41,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           FORKCAST_SITE: ${{ vars.FORKCAST_SITE }}
+          FORKCAST_PHOTON: ${{ vars.FORKCAST_PHOTON }}
       - name: Receipt OCR regression
         working-directory: tests/receipts
         run: |
@@ -70,6 +71,7 @@ jobs:
       - run: npm run test:api
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: TEST_PHOTON=1 npm run test:e2e -- lookup.spec.ts
       - name: Collect local API diagnostics
         if: failure() && steps.stack.outcome == 'success'
         run: |
