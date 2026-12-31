@@ -2,6 +2,14 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.0.0 web release
+
+[Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53034216101) and [production CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/53034867399) passed at `421bd9a`. A clean Chrome session displayed v1.0.0 and received HTTP 200 for `index-DEqSfPQ9.js` and `index-CNjxx02c.css`. No migration or function change. For a frontend rollback, restore the v0.9.9 app from `814b532` under a higher patch version and follow the [release checks](../TESTING.md#release-checks).
+
+- Installation isolation (#2) — missing configuration blocked hosted checks before fetch. Two simulated installations each routed all 12 smoke requests to their own endpoint. A fresh hosted fork remains unverified.
+- Scanning and recovery (#3, #6) — disposable tests covered manual operation, pause and resume, both spending windows and recovery after lost responses. A replacement owner revoked a synthetic lost device. Repeating bootstrap for that device did not restore dashboard access.
+- Operations (#8) — database assertions checked scheduled expiry and cascading cleanup. No paid scan, provider key rotation or production rollback was performed.
+
 ## v0.9.9 invitation history
 
 [Production build, Pages deployment and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/51502350775) passed at `814b532`.
