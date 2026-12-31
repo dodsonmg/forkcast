@@ -61,10 +61,12 @@ try {
  await stage(b,'dates',false,4,409);
  const add=async(p,name)=>call('suggest',p,{name});
  const rank=(p,...ids)=>call('rank',p,{ids});
- await Promise.all([add(a,'Garden'),add(b,'Cafe')]);
+ await Promise.all([add(a,'Garden'),call('suggest',b,{name:'Cafe',googleId:'ChIJ_test'})]);
  await call('suggest',b,{name:'  cafe  '},400);
  await call('suggest',b,{name:' '},400);
  const [cafe,garden]=(await call('get',a)).places.options.map(o=>o.id);
+ assert.equal((await call('get',a)).places.links[cafe],'ChIJ_test');
+ await call('lookup',a,{input:'Cafe'},403);
  const ids=[garden,cafe];
  await call('rank',b,{ids},409);
  await stage(a,'places',true,4);

@@ -1,3 +1,4 @@
+import {lookup} from './lookup.ts';
 import {validAccess} from './access.ts';
 import {rpcResult} from './rpc.ts';
 import {cleanPhoto,recognize} from './scan.ts';
@@ -26,14 +27,31 @@ Deno.serve(async req=>{
   if(new URL(req.url).pathname.endsWith('/access')){
    if(size>1024||!validAccess(b))return respond({error:'invalid_request'},400);
    if(!await rpc('forkcast_limit',{category:'other'}))return respond({error:'rate_limited'},429);
-   const data=await rpc('scan_access',b);
+   const toggle=b.command==='pausePlaces';
+   const data=await rpc('scan_access',toggle?{...b,command:'dashboard',args:{}}:b);
    if(!data)return respond({error:'unavailable'},403);
    if(b.command!=='redeem')data.enabled=!!Deno.env.get('FORKCAST_VISION_KEY')&&Deno.env.get('FORKCAST_SCANS')==='approved-4.1-mini-040-160';
+   if(b.command!=='redeem'){
+    const info=await rpc('lookup_control',{device_token:b.device_token,pause_value:toggle?b.args.paused:null});
+    if(!info)return respond({error:'unavailable'},403);
+    data.lookup={...info,configured:!!Deno.env.get('FORKCAST_PLACES_KEY')};
+   }
    return respond(data);
   }
-  if(!b||!['splitItems','claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
+  if(!b||!['lookup','splitItems','claim','scan','publishReceipt','stage','create','join','get','update','close','propose','vote','suggest','removePlace','rank'].includes(b.action)||typeof b.event_token!=='string'||typeof b.participant_token!=='string'||!/^[a-f0-9]{64}$/.test(b.event_token)||!/^[a-f0-9]{64}$/.test(b.participant_token))return respond({error:'invalid_request'},400);
   const payload=b.payload??{};if(typeof payload!=='object'||Array.isArray(payload))return respond({error:'invalid_request'},400);
   if(scanning!==(b.action==='scan'))return respond({error:'invalid_request'},400);
+  if(b.action==='lookup'){
+   const input=payload.input;
+   if(typeof input!=='string'||input.trim().length<3||input.length>100)return respond({error:'invalid_request'},400);
+   const secret=Deno.env.get('FORKCAST_PLACES_KEY');
+   if(!secret)return respond({error:'disabled'},403);
+   if(!await rpc('forkcast_limit',{category:'other'}))return respond({error:'rate_limited'},429);
+   const meal=await rpc('forkcast_event',{action:'get',event_token:b.event_token,participant_token:b.participant_token,payload:{}});
+   if(!meal?.you)return respond({error:'unavailable'},403);
+   const choices=await lookup(input.trim(),secret,()=>rpc('reserve_lookup',{}));
+   return choices?respond({choices}):respond({error:'unavailable'},429);
+  }
   if(scanning){
    const secret=Deno.env.get('FORKCAST_VISION_KEY');
    if(!secret||Deno.env.get('FORKCAST_SCANS')!=='approved-4.1-mini-040-160')return respond({error:'disabled'},403);
@@ -70,7 +88,7 @@ Deno.serve(async req=>{
     typeof payload.voting!=='boolean'||!Number.isSafeInteger(payload.version)))return respond({error:'invalid_request'},400);
   if(['suggest','removePlace','rank'].includes(b.action)){
    const id=(value:unknown)=>typeof value==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-   if(Object.keys(payload).length!==1||
+   if(Object.keys(payload).length!==(b.action==='suggest'&&'googleId' in payload?2:1)||
      (b.action==='suggest'&&(typeof payload.name!=='string'||!payload.name.trim()||payload.name.length>100||payload.name.includes('\0')))||
      (b.action==='removePlace'&&!id(payload.id))||
      (b.action==='rank'&&(!Array.isArray(payload.ids)||payload.ids.length>30||!payload.ids.every(id)||new Set(payload.ids).size!==payload.ids.length))
@@ -89,7 +107,8 @@ Deno.serve(async req=>{
   if(b.action==='update'){if(typeof payload.place!=='string'||payload.place.length>100||!Number.isInteger(payload.version)||typeof payload.date!=='string'||(payload.date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(payload.date)))return respond({error:'invalid_details'},400);
   if(payload.date){const d=new Date(payload.date+'T00:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==payload.date)return respond({error:'invalid_details'},400)}}
   const allowed=await rpc('forkcast_limit',{category:['create','join'].includes(b.action)?b.action:'other'});if(!allowed)return respond({error:'rate_limited'},429);
-  const result=await rpc('forkcast_event',{action:b.action,event_token:b.event_token,participant_token:b.participant_token,payload});
+  const result=await rpc('meal_with_places',{action:b.action,event_token:b.event_token,participant_token:b.participant_token,payload});
+  if(!Deno.env.get('FORKCAST_PLACES_KEY')&&result.lookupEnabled)result.lookupEnabled=false;
   const code=result.error==='not_found'?404:result.error==='unauthorized'?403:['stage_changed','conflict','claimed','confirm_release'].includes(result.error)?409:result.error?400:200;
   return respond(result,code);
  }catch{return respond({error:'server_error'},500)}

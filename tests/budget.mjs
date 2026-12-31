@@ -29,3 +29,18 @@ try{
  delete from forkcast_private.scan_devices where device_id='${device}';
  delete from forkcast_private.events where id='${event}'`)
 }
+
+// The disposable installation has no provider key. Race for the last slot in each window.
+const take=()=>query('set role service_role; select public.reserve_lookup()')
+try{
+ assert.equal(await take(),'f')
+ await query('update forkcast_private.lookup_control set paused=false')
+ for(const [limit,age] of [[30,'5 seconds'],[200,'1 hour'],[3000,'2 days']]){
+  await query(`delete from forkcast_private.lookup_usage;
+   insert into forkcast_private.lookup_usage select now()-interval '${age}' from generate_series(1,${limit-1})`)
+  assert.deepEqual((await Promise.all([take(),take()])).sort(),['f','t'])
+ }
+ console.log('Concurrent Google Places limits passed')
+}finally{
+ await query('update forkcast_private.lookup_control set paused=true; delete from forkcast_private.lookup_usage')
+}

@@ -13,6 +13,12 @@ sql(`insert into forkcast_private.scan_devices(approval_id,label,kind,remaining,
 try{
  assert.equal((await call(owner,'dashboard',{},'https://invalid.example')).status,403)
  assert.equal((await call(digest(owner),'dashboard')).status,403)
+ assert.equal((await call(a,'pausePlaces',{paused:false})).status,403)
+ for(const paused of [false,true]){
+  const board=await (await call(owner,'pausePlaces',{paused})).json()
+  assert.equal(board.lookup.paused,paused)
+  assert.equal(board.lookup.configured,false)
+ }
  assert.equal((await call(a,'pause',{paused:true})).status,403)
  assert.equal((await call(owner,'invite',{label:'Test',kind:'owner'})).status,400)
  assert.equal((await call(owner,'pause',{paused:true,extra:1})).status,400)

@@ -1,17 +1,19 @@
+import {MapLink,RestaurantLookup,type LookupAuth} from './RestaurantLookup'
 import {useState} from 'react';
 import {runoff,type Poll} from './runoff';
 
 import {PollFlow,type FlowProps} from './PollFlow';
 type Props=FlowProps&{
- poll:Poll;
+ auth?:LookupAuth;googleId?:string;poll:Poll;
  place:string;
  busy:boolean;
  change:(action:'suggest'|'removePlace'|'rank',payload:object)=>Promise<boolean>;
- select:(place:string)=>void;
+ select:(place:string,id?:string)=>void;
 };
 
-export function Places({poll,place,busy,change,select,voting,stage}:Props){
+export function Places({auth,googleId,poll,place,busy,change,select,voting,stage}:Props){
 
+ const [link,setLink]=useState<string>();
  const [input,setInput]=useState('');
  const {mine,options,ballots}=poll;
  const [drag,setDrag]=useState<{id:string,order:string,start:number,offset:number,to:number}|null>(null);
@@ -28,17 +30,19 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
  }
  async function add(){
   if(!input.trim()||busy)return;
-  if(await change('suggest',{name:input.trim()}))setInput('');
+  if(await change('suggest',{name:input.trim(),googleId:link})){setInput('');setLink(undefined)}
  }
  return <section className="places">
+  <MapLink id={googleId} label={place}/>
   <PollFlow voting={voting} stage={stage} busy={busy} decision={place} reopen={()=>select('')}
    count={options.length} ballotLabel="My Ranking"
    suggestions={<>
    <form className="panel" onSubmit={e=>{e.preventDefault();void add()}}>
-    <label htmlFor="restaurant">Suggest a restaurant<input id="restaurant" maxLength={100} required disabled={busy} value={input} onChange={e=>setInput(e.target.value)}/></label>
+    <label htmlFor="restaurant">Suggest a restaurant<input id="restaurant" maxLength={100} required disabled={busy} value={input} onChange={e=>{setInput(e.target.value);setLink(undefined)}}/></label>
+     <RestaurantLookup auth={auth} id={link} label={input} busy={busy} link={(id,q)=>{setLink(id);if(!input.trim())setInput(q||'')}}/>
      <button className="primary" disabled={busy||!input.trim()}>Add restaurant</button>
    </form>
-    {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name}</span>
+    {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name} <MapLink id={poll.links?.[o.id]} label={o.name}/></span>
      <button disabled={busy} className="remove-button" aria-label={'Remove '+o.name} onClick={()=>{
       if(confirm('Remove '+o.name+' from everyone’s rankings?'))void change('removePlace',{id:o.id});
      }}>Remove</button>
@@ -97,7 +101,7 @@ export function Places({poll,place,busy,change,select,voting,stage}:Props){
   </div>
    {!place&&<>
     <h2>Choose a restaurant</h2>
-    {options.map(o=><button className="place-confirm" key={o.id} disabled={busy} onClick={()=>select(o.name)}>
+    {options.map(o=><button className="place-confirm" key={o.id} disabled={busy} onClick={()=>select(o.name,poll.links?.[o.id])}>
      <span>{o.name}</span><span>Confirm</span>
     </button>)}
    </>}

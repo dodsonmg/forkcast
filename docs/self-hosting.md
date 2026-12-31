@@ -54,3 +54,13 @@ For manual configuration copy [the sample](../.env.example) to `.env.site`, edit
 5. If you want an end-to-end test, send one synthetic receipt with no personal information. This incurs a provider charge. Review the returned items and totals, check dashboard usage, discard the draft and delete the test meal.
 
 To stop new scans, pause them in **Manage Forkcast** or remove the server approval flag. Verify manual entry still works. Revoke lost devices and rotate compromised keys immediately. No provider key is required for planning, manual checks or claiming items.
+
+## Optional Google Places search
+
+Apply the [lookup migration](../supabase/migrations/20261231234630_google_places.sql) before deploying the updated meal function, then publish the frontend. Leave the key unset for manual entry. Search starts paused.
+
+1. Enable Places API (New) on the operator’s Google Cloud project. Restrict a dedicated server key to that API and store it only in Supabase Edge Function secrets as `FORKCAST_PLACES_KEY`. Keep the key out of Pages and GitHub variables.
+2. Review [Google pricing](https://developers.google.com/maps/billing-and-pricing/pricing) and [policies](https://developers.google.com/maps/documentation/places/web-service/policies). Publish applicable terms and a privacy policy. Set billing alerts and lower Google quotas where available.
+3. Use an enrolled owner device on Home → Manage Forkcast → Enable restaurant search. All meal participants can then use Autocomplete. To stop new reservations, pause search in that dashboard. In-flight calls can finish.
+
+One installation shares 30 requests per rolling minute, 200 per rolling day and 3,000 per rolling 31 days. Each autocomplete request counts, including failures after reservation. The last 3,000 reservation timestamps are retained until pruned on later requests. No photo, details or text search methods are called. These limits cannot cap charges for other uses of the key or billing account. Rotate an exposed key immediately.

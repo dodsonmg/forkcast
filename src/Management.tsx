@@ -5,7 +5,7 @@ type Entry={id:string,name:string,kind:'trusted'|'owner'|'guest',expires:string}
 type Outcome=Pick<Entry,'id'|'kind'|'name'>&{
  status:'accepted'|'expired'|'canceled',time:string,device:string|null,uses:number,renewed:boolean
 }
-type Board={history:Outcome[],paused:boolean,enabled:boolean,day:number,month:number,pending:Entry[],devices:(Entry&{current:boolean,uses:number,remaining:number})[]}
+type Board={lookup?:{paused:boolean,configured:boolean,used:number},history:Outcome[],paused:boolean,enabled:boolean,day:number,month:number,pending:Entry[],devices:(Entry&{current:boolean,uses:number,remaining:number})[]}
 const hex=/^[a-f0-9]{64}$/
 const base=()=>location.origin+location.pathname
 export function inviteCode(value:string,app=base()){
@@ -140,6 +140,11 @@ function Dashboard({endpoint,close}:{endpoint:string,close:()=>void}){
  <p>Last 24 hours · {cost(board.day)} / $0.10<br/>Last 31 days · {cost(board.month)} / $1.00</p>
  <small>Includes reserved costs. Provider billing may differ.</small>
  <button className="secondary" onClick={()=>confirm(board.paused?'Resume scanning for approved devices?':'Pause new scans for everyone?')&&run('pause',{paused:!board.paused})}>{board.paused?'Resume scanning':'Pause scanning'}</button>
+ {board.lookup?.configured&&<>
+  <h3>Google Places · {board.lookup.paused?'Paused':'Enabled'}</h3>
+  <p>{board.lookup.used} / 3,000 searches in 31 days. Up to 200 per day and 30 per minute across all meals.</p>
+  <button className="secondary" onClick={()=>confirm(board.lookup!.paused?'Enable Google Places for all meal participants? Requests may incur Google charges.':'Pause restaurant searches for everyone?')&&run('pausePlaces',{paused:!board.lookup!.paused})}>{board.lookup.paused?'Enable restaurant search':'Pause restaurant search'}</button>
+ </>}
  <h3>Devices · scans in 31 days</h3>
  {board.devices.map(d=><div className="admin-row" key={d.id}>
  <strong>{d.name}{d.current?' (this browser)':''}</strong>

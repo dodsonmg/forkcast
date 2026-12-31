@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {RestaurantLookup} from './RestaurantLookup'
 import {Management} from "./Management"
 import {Guide} from "./Guide"
 import {version} from '../package.json'
@@ -12,7 +13,7 @@ import {deviceToken,endpoint} from './device'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
 type Person={id:string;name:string};
-type EventData={receipt?:Published;dateVoting:boolean;placeVoting:boolean;places:Poll;id:string;name:string;date:string;place:string;version:number;expires_at:string;you:string;options:DateOption[];participants:Person[]};
+type EventData={googleId?:string;lookupEnabled?:boolean;receipt?:Published;dateVoting:boolean;placeVoting:boolean;places:Poll;id:string;name:string;date:string;place:string;version:number;expires_at:string;you:string;options:DateOption[];participants:Person[]};
 type Credential={event:string;participant:string};
 type Saved={credential:Credential;data:EventData};
 const STORAGE='forkcast.shared.v1', NAME='forkcast.displayName';
@@ -114,7 +115,7 @@ export function SharedMeals(){
  const [joining,setJoining]=useState(false);
  const [creating,setCreating]=useState(false);
  const [name,setName]=useState(preferred);
- const [draft,setDraft]=useState({name:'',date:'',place:''});
+ const [draft,setDraft]=useState({name:'',date:'',place:'',googleId:''});
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [tab,setTab]=useState<'Overview'|'Dates'|'Places'|'Split'>('Overview');
@@ -136,11 +137,11 @@ export function SharedMeals(){
  function persist(next:Saved[]){localStorage.setItem(STORAGE,JSON.stringify(next));setSaved(next)}
  function remember(entry:Saved){persist([entry,...saved.filter(s=>s.credential.event!==entry.credential.event)])}
  function remove(event:string){persist(saved.filter(s=>s.credential.event!==event));if(active===event)setActive('')}
- function open(entry:Saved,t:typeof tab='Overview'){setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place});setTab(t)}
+ function open(entry:Saved,t:typeof tab='Overview'){setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place,googleId:entry.data.googleId||''});setTab(t)}
  function clearInvite(){setJoining(false);setInvite('');history.replaceState(null,'',location.pathname+location.search)}
  function fail(e:unknown){setMessage(e instanceof ApiError?e.message:'Connection or local storage error. Please retry.')}
  async function run(work:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setMessage('');try{await work()}catch(e){fail(e)}finally{lock.current=false;setBusy(false)}}
- async function refresh(entry:Saved,show=true){try{const data=await api('get',entry.credential);const next={credential:entry.credential,data};remember(next);if(show)setDraft({name:data.name,date:data.date,place:data.place});else open(next);if(show){setMessage('Meal refreshed.')}}catch(e){if(e instanceof ApiError&&e.code==='not_found')remove(entry.credential.event);throw e}}
+ async function refresh(entry:Saved,show=true){try{const data=await api('get',entry.credential);const next={credential:entry.credential,data};remember(next);if(show)setDraft({name:data.name,date:data.date,place:data.place,googleId:data.googleId||''});else open(next);if(show){setMessage('Meal refreshed.')}}catch(e){if(e instanceof ApiError&&e.code==='not_found')remove(entry.credential.event);throw e}}
  useEffect(()=>{const handler=()=>{setJoining(false);setInvite(inviteFromHash(location.hash));setCreating(false);pending.current=null};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
  useEffect(()=>{if(!invite)return;const entry=saved.find(s=>s.credential.event===invite);if(entry){clearInvite();void run(()=>refresh(entry,false))}},[invite]);
  function start(t:'Overview'|'Split'){pending.current=null;setStartTab(t);setCreating(true);setActive('');setMessage('')}
@@ -203,7 +204,7 @@ export function SharedMeals(){
   remember({...entry,data:{...entry.data,receipt:data.receipt,participants:data.participants}})
   setSplitOffline(false)
  }
- const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place};
+ const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place,googleId:current.data.googleId||''};
  const dirty=JSON.stringify(draft)!==JSON.stringify(details);
  const [pollOffline,setPollOffline]=useState(false)
  // Never advance a dirty editor's version behind the user's back.
@@ -226,7 +227,7 @@ export function SharedMeals(){
       if(data.version!==entry.data.version)setMessage('Meal details changed. Your edits are still here. Refresh to discard them.')
      }else if(JSON.stringify(data)!==JSON.stringify(entry.data)){
       remember({...entry,data})
-      setDraft({name:data.name,date:data.date,place:data.place})
+      setDraft({name:data.name,date:data.date,place:data.place,googleId:data.googleId||''})
      }
      return
     }
@@ -286,12 +287,12 @@ export function SharedMeals(){
   });
   return saved;
  }
- async function save(date?:string,place?:string){if(!current||!details||saving)return;
- const patch=place!==undefined?{...details,place}:date!==undefined?{...details,date}:undefined;
+ async function save(date?:string,place?:string,googleId=''){if(!current||!details||saving)return;
+ const patch=place!==undefined?{...details,place,googleId}:date!==undefined?{...details,date}:undefined;
  if(place===''&&details.place&&!confirm('Unconfirm the restaurant for everyone? Rankings will be kept.'))return;
  if(patch&&dirty&&!confirm('Discard unsaved edits and update this meal?'))return;
  if((patch??draft).date===''&&details.date&&!confirm('Unconfirm the date for everyone? Votes stay saved. Meals without a date expire 30 days after creation, which may be immediately for older meals.'))return;
- await run(async()=>{const data=await api('update',current.credential,{...(patch??draft),version:current.data.version});const entry={credential:current.credential,data};remember(entry);setDraft({name:data.name,date:data.date,place:data.place});setMessage('Saved for everyone.')})}
+ await run(async()=>{const data=await api('update',current.credential,{...(patch??draft),version:current.data.version});const entry={credential:current.credential,data};remember(entry);setDraft({name:data.name,date:data.date,place:data.place,googleId:data.googleId||''});setMessage('Saved for everyone.')})}
  function refreshApp(){
   if(saving)return;
   if(!navigator.onLine){setMessage('Reconnect to refresh Forkcast.');return}
@@ -314,7 +315,10 @@ export function SharedMeals(){
  }}/> :invite||creating?<section className="panel"><h1 tabIndex={-1} ref={heading}>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1 tabIndex={-1} ref={heading}>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {pollOffline&&tab!=='Split'&&<p role="status">Updates paused. Retrying automatically…</p>}
- {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value})}/></label><button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><Invitation key={current.data.id} title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/></>:tab==='Places'&&current.data.places?<Places key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={place=>void save(undefined,place)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
+ {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value,googleId:''})}/></label>
+ <RestaurantLookup key={current.data.id} auth={current.data.lookupEnabled?current.credential:undefined} busy={saving}
+ label={draft.place} id={draft.googleId} link={(id,q)=>setDraft({...draft,place:draft.place.trim()||q||'',googleId:id||''})}/>
+ <button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><Invitation key={current.data.id} title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/></>:tab==='Places'&&current.data.places?<Places auth={current.data.lookupEnabled?current.credential:undefined} googleId={current.data.googleId} key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={(place,id)=>void save(undefined,place,id)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt active={tab==='Split'} mealControls={mealControls} key={current.data.id}
  invitation={tab==='Split'&&<Invitation compact title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/>} receipt={current.data.receipt} actor={current.data.you} busy={saving}
  people={current.data.participants} change={(line,previous,qty)=>mutateCheck('claim',{line,previous,qty})}

@@ -8,7 +8,7 @@ export function validAccess(b:any){
  const label=typeof a.label==='string'&&a.label.trim().length>0&&a.label.length<=48&&!/[\u0000-\u001f]/.test(a.label)
  switch(b.command){
   case 'dashboard':return size===0
-  case 'pause':return size===1&&typeof a.paused==='boolean'
+  case 'pausePlaces':case 'pause':return size===1&&typeof a.paused==='boolean'
   case 'invite':return size===2&&label&&['trusted','guest'].includes(a.kind)
   case 'owner':return size===2&&label&&hex(a.approval)
   case 'redeem':return size===1&&hex(a.code)

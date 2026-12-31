@@ -153,3 +153,7 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .check>.meal-options:not(.full-check + .meal-options){border:1px solid #dce2dc;border-radius:16px}
 .guide-art.home-art{background-image:url('./home-guide.webp');background-size:200% 100%}
 .scan-link{margin:12px 0;overflow-wrap:anywhere}.scan-link summary{cursor:pointer;padding:10px 0;font-weight:600}.admin-row .textbutton{display:block;min-height:44px}
+
+.place-search:not(:empty){display:grid;gap:.55rem;margin:.65rem 0;overflow-wrap:anywhere}
+.place-search button{white-space:normal;text-align:left}
+.place-search small[translate]{font:500 14px Arial,sans-serif;color:#5e5e5e}

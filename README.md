@@ -27,6 +27,12 @@ Enter known details on **Overview**, or suggest options in **Dates** and **Place
 
 Dates rank by Yes, then Maybe. No votes count as responses but do not break ties. Places accepts partial rankings by dragging or using arrows, then uses instant runoff. Any participant can confirm a choice, reopen voting or reopen suggestions. A recommendation never confirms itself.
 
+## Link a restaurant
+
+If the owner enables search, choose **Find on Google Maps** in Overview or Places. Search by restaurant and city, then pick a branch. Forkcast suggests your own search words as the label if the restaurant field is empty. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
+
+Opening search and typing at least three characters sends the query through Forkcast to Google. Avoid including personal information. Forkcast stores your label and the selected place ID with the meal. Google predictions are temporary. See [Google Maps terms](https://www.google.com/help/terms_maps/) and [Google privacy policy](https://policies.google.com/privacy).
+
 ## Split the check
 
 1. One person chooses **Enter items manually** or scans a photo with approval. Check the items, discounts, charges and tip before publishing. Only the publisher can correct or replace the check under **View full receipt**.

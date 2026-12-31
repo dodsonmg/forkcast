@@ -91,3 +91,7 @@ Feature pushes under `feature/**` and pull requests run [CI](.github/workflows/p
 Before upgrading a hosted installation, set [FORKCAST_SITE](docs/self-hosting.md#1-configure-your-installation) in GitHub and Supabase. Verify the printed addresses with `node scripts/site.mjs` and run `npm run build` with that setting exported. Never publish the disposable build. Pages deploys only the frontend. For backend changes, check migration history, deploy compatible database changes and the meal function first, then verify hosted health. Never assume local timestamps exactly match the hosted ledger. Check the [v0.8 mapping](docs/deployments.md#v080-production). Verify the live app version and assets after Pages succeeds.
 
 If a frontend rollback is needed, restore the last known good code under a new patch version. Preserve additive tables. Prefer forward database repairs. Pause scans before a backend rollback. Consult [deployment records](docs/deployments.md) for release evidence.
+
+## Restaurant lookup
+
+Keep FORKCAST_PLACES_KEY unset on disposable Supabase. The API suite checks default pause, owner controls, shared IDs, missing-key rejection and races at each time limit. Vitest mocks the Google endpoint. Playwright substitutes sample predictions and a quota error while saving to the local meal API. Verify the map link survives reload and the returned street address stays out of local storage. Live provider quality and billing require a separate operator check.

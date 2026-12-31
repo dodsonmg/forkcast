@@ -1,4 +1,4 @@
-export type Poll={options:{id:string;name:string}[];mine:string[];ballots:string[][]};
+export type Poll={links?:Record<string,string>;options:{id:string;name:string}[];mine:string[];ballots:string[][]};
 type Round={counts:{id:string;votes:number}[];active:number;out:string[]};
 
 export function runoff({options,ballots}:Poll){
