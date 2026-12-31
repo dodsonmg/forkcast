@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.0.0
+
+- Release the account-free web app for planning dinners and splitting checks. Independent installations support manual entry without a scanning key.
+- Keep CI running for documentation updates while reserving automatic Pages deployments for versioned releases.
+
 ## 0.9.9
 
 - Accept private scan links on Home. Owners can rename pending links and devices and review invitation outcomes for 31 days.
