@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.1.0
+
+- Find a restaurant in Overview or Places and share a Google Maps directions link with the meal. Manual entry is always available.
+- Owners can enable or pause search and review usage. Forkcast limits Google Autocomplete requests across all meals.
+
 ## 1.0.0
 
 - Release the account-free web app for planning dinners and splitting checks. Independent installations support manual entry without a scanning key.

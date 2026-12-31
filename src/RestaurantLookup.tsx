@@ -53,6 +53,11 @@ export function RestaurantLookup({auth,label,id,link,busy}:{
      onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>setQuery(e.target.value)}/>
    </label>
    <small>Google receives this search after 3 characters. Your own restaurant label is shared with the meal.</small>
+   <details><summary>Search terms and privacy</summary>
+    <small>Use search to find a restaurant. By using it you agree to the <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer">Google Maps terms</a>.
+     Forkcast sends your search through its server to Google and counts each request by time. It stores your label and the selected place ID with the meal. Suggestions stay on screen only.
+     See <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a>.</small>
+   </details>
    <div role="status">{message}</div>
    {choices.map(c=><button disabled={busy} type="button" className="secondary" key={c.id}
     onClick={()=>{setSelected(c);link(c.id,input);setOpen(false);setQuery('')}}>{c.text}</button>)}

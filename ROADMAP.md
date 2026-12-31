@@ -4,8 +4,8 @@ Use [GitHub Issues](https://github.com/dodsonmg/forkcast/issues) for the live ba
 
 ## Next up
 
-Evaluate a [bundled iOS prototype](https://github.com/dodsonmg/forkcast/issues/23). Verify that Safari and native participants can join the same meal and split a check together. Preserve browser access and independent hosting.
+Review [restaurant lookup](https://github.com/dodsonmg/forkcast/issues/9) quality for local restaurants and chains. Check that participants can distinguish branches and use manual entry when search is unavailable.
 
-## Open decisions
+## Deferred
 
-Review [optional restaurant lookup](https://github.com/dodsonmg/forkcast/issues/9) for privacy, provider terms and manual fallback. Keep [installation and recovery checks](TESTING.md) repeatable as the app evolves.
+Keep the [iOS prototype](https://github.com/dodsonmg/forkcast/issues/23) on hold. Preserve browser access and independent hosting.
