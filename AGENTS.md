@@ -16,3 +16,7 @@ Update the document that owns the changed information. Link to it from other gui
 - docs/self-hosting.md covers independent installations. Keep the frontend, function and smoke-test configuration instructions aligned.
 - TESTING.md holds repeatable procedures. Put release evidence and hosted migration mappings in docs/deployments.md. Keep benchmark methods and dataset attribution in tests/receipts/README.md.
 - Verify relative links and heading anchors before publishing. Keep third-party notices intact. Never present a planned feature or unverified test as complete.
+
+## Release planning
+
+Track individual tasks in [GitHub Issues](https://github.com/dodsonmg/forkcast/issues). Assign selected release work to milestones. At each version change, reconcile ROADMAP.md with release objectives, record verified deployment evidence and close completed or declined issues with a rationale. Keep deferred work open.
