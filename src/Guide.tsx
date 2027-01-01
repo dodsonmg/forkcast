@@ -11,7 +11,9 @@ const pages=[
  </>],
  ['Pick a day and a place',<>
   Add suggestions in <kbd>Dates</kbd> or <kbd>Places</kbd>, then tap <kbd>Start voting</kbd> for everyone.
-  Vote <kbd>Yes</kbd>, <kbd>Maybe</kbd> or <kbd>No</kbd> on dates. Put your favorite restaurant first.
+  <br/><br/>For directions, type a restaurant and city and choose a Google suggestion. Places blocks repeats of the same Google location. Use <kbd>Location label</kbd> to distinguish branches, like “Fairfax” and “Arlington”.
+  For manual entry, turn off <kbd>Google Maps suggestions</kbd> before typing if the option appears.
+  <br/><br/>Vote <kbd>Yes</kbd>, <kbd>Maybe</kbd> or <kbd>No</kbd> on dates. Put your favorite restaurant first.
   Anyone can confirm a choice in <kbd>Results</kbd>. Already decided? Enter it on <kbd>Overview</kbd>.
  </>],
  ['Bring the check',<>

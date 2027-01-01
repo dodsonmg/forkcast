@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.2.1
+
+- Explain Google suggestions, duplicate locations, branch labels and manual entry in Home → Help.
+
 ## 1.2.0
 
 - Add a neighborhood or street label to a linked restaurant so diners can distinguish branches when voting. Directions stay with each location.

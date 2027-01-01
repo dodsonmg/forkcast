@@ -59,8 +59,14 @@ To stop new scans, pause them in **Manage Forkcast** or remove the server approv
 
 Apply the [lookup migration](../supabase/migrations/20261231234630_google_places.sql) before deploying the updated meal function, then publish the frontend. Leave the key unset for manual entry. Search starts paused.
 
-1. Enable Places API (New) on the operator’s Google Cloud project. Restrict a dedicated server key to that API and store it only in Supabase Edge Function secrets as `FORKCAST_PLACES_KEY`. Keep the key out of Pages and GitHub variables.
+1. In the [Google Cloud API Library](https://console.cloud.google.com/apis/library), select the intended project and check its **project ID**. Enable **Places API (New)**. If onboarding creates “My New Project”, switch back and verify that the API, billing account link and key all belong to the intended project. Restrict a dedicated server key to that API and store it only in Supabase Edge Function secrets as `FORKCAST_PLACES_KEY`. Keep the key out of Pages and GitHub variables.
 2. Review [Google pricing](https://developers.google.com/maps/billing-and-pricing/pricing) and [policies](https://developers.google.com/maps/documentation/places/web-service/policies). Publish applicable terms and a privacy policy. Set billing alerts and lower Google quotas where available.
-3. Use an enrolled owner device on Home → Manage Forkcast → Enable restaurant search. All meal participants can then use Autocomplete. To stop new reservations, pause search in that dashboard. In-flight calls can finish.
+3. Use an enrolled owner device on Home → Manage Forkcast → Enable restaurant search. Anyone who can open the site can create a meal and use Autocomplete without scan approval. A visitor can exhaust the shared allowance without joining your meal. The server keeps the Google key private. To stop new reservations, pause search in that dashboard. In-flight calls can finish.
+
+### Cost controls
+
+- In **Billing → Budgets & alerts**, create an [alerts-only budget](https://docs.cloud.google.com/billing/docs/how-to/budgets). Select the project, include all services and set a monthly amount such as $1. Choose actual spend thresholds of 50% and 100% and verify the recipients. Alerts can arrive late and never stop requests. If the form requires one eligible service and Places is missing, go back and choose alerts only.
+- Under **APIs & Services → Places API (New) → Quotas & System Limits**, look for the project’s daily and per-minute `AutocompletePlacesRequest` rows. If the free trial disables editing or shows a quota-increase warning, leave the defaults and use Forkcast’s controls. There is no need to raise quotas or select an unrelated service.
+- To stop new lookups, pause restaurant search in **Manage Forkcast**. Manual entry remains available.
 
 One installation shares 30 requests per rolling minute, 200 per rolling day and 3,000 per rolling 31 days. Each autocomplete request counts, including failures after reservation. The last 3,000 reservation timestamps are retained until pruned on later requests. No photo, details or text search methods are called. These limits cannot cap charges for other uses of the key or billing account. Rotate an exposed key immediately.

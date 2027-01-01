@@ -57,15 +57,18 @@ Mobile-first responsive: Home, Meal Overview, Dates (cards), Places (My Ranking/
 
 General Help on Home opens with optional Home Screen setup and the storage distinction, and ends with switching between saved meals. Split has a dedicated walkthrough. Keep sharing visible on Overview. On Split, always start with invitations collapsed behind the share icon. QR codes encode the meal invitation only and close when the document is hidden. Use a full-width add button below the input on both suggestion forms. Check scan permission without a photo when the scanner becomes visible. Disable photo selection until approved and keep manual entry available. Put scan access help under More options.
 
-## 8. Testing and acceptance checklist
+## 8. Release acceptance checklist (reusable template)
 
-Use this template for each release. See [test procedures](TESTING.md) and [deployment records](docs/deployments.md).
+Copy this checklist for each release. Leave the template blank here. Record verified results and outstanding manual checks in the deployment record. See [test procedures](TESTING.md) and [deployment records](docs/deployments.md).
 - [ ] Create meal after name confirmation generates editable name and unique share URL.
 - [ ] Split a check after name confirmation creates an event and opens Split, without requiring date/place.
 - [ ] Opening a link allows joining by name; same browser resumes participant; another device can join but doesn't automatically inherit identity.
+- [ ] Decode the QR in Overview and Split. Both codes match the invitation link and a new browser can join by name.
 - [ ] Multiple events appear on device-local Home; deleted events disappear.
 - [ ] Dates can be added, voted on and changed; autosave and visible results work; ties and manual confirmation behave correctly.
 - [ ] Places accepts manual entries, partial rankings, drag and arrow reordering; instant-runoff with exhausted ballots and ties matches reference test vectors.
+- [ ] Selecting a Google result fills the full name. Places rejects a repeated place ID. Distinct branches keep their labels and directions through ranking and confirmation.
+- [ ] Changing the location label preserves directions. Editing the restaurant name clears the link. Turning suggestions off before typing prevents lookups and still allows manual entry.
 - [ ] OCR tested on 15–20 real receipts including blur, discounts, duplicate items, abbreviated lines, included gratuity and service charges; separate recognition errors from parsing errors.
 - [ ] Scanning user can review photo locally and edit every extracted field; other users see only confirmed structured items.
 - [ ] Receipt totals reconcile; household claims, duplicate quantities, proportional tax/tip and penny rounding match independently calculated expected totals.
