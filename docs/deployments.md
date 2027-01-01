@@ -2,6 +2,12 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.1.1 restaurant selection
+
+[Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53064390942) passed at `8d64aa7`. Hosted migration `20270101005105` corresponds to [20270101004425_restaurant_identity.sql](../supabase/migrations/20270101004425_restaurant_identity.sql). Meal v21 matched the tested source. [Hosted health](https://github.com/dodsonmg/forkcast/actions/runs/53064972952) and [production checks, Pages and smoke](https://github.com/dodsonmg/forkcast/actions/runs/53065007710) passed.
+
+Verified v1.1.1 in a clean browser. Selecting the same location from two different queries filled its full name and blocked a repeat suggestion. Different branches returned distinct IDs. Both synthetic meals were deleted and returned HTTP 404 afterward. Existing suggestions and ballots were left intact.
+
 ## v1.1.0 Google Places
 
 [Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53058630679) passed at `585a530`. Hosted migration `20270101000643` corresponds to [20261231234630_google_places.sql](../supabase/migrations/20261231234630_google_places.sql). Search started paused. Verified that anonymous clients cannot execute the reservation function. Hosted meal v20 matched the tested files and passed [post-migration health](https://github.com/dodsonmg/forkcast/actions/runs/53059789162).
