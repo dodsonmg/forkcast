@@ -92,14 +92,14 @@ export function Claims({receipt,actor,people,change,split,busy,offline}:{
  })
  let result
  try{result=allocate(bill,claims,tip,people.map(p=>p.id),splits)}catch{
-  return <section className="panel" role="alert">Cannot allocate this check. Refresh the meal or ask the publisher to check the quantities and discounted subtotal.</section>
+  return <section className="panel" role="alert">Cannot allocate this check. Ask the publisher to check the quantities and discounted subtotal.</section>
  }
  const mine=result.rows.find(x=>x.actor===actor)!
  async function adjust(id:string,qty:number,delta:number){
   if(busy||saving)return
   say('');save(id)
   try{await change(id,qty,qty+delta)}
-  catch(e){say(e instanceof Error?e.message:'Refresh the meal and retry.')}
+  catch(e){say(e instanceof Error?e.message:'Try again.')}
   finally{save('')}
  }
  const groups=lines.filter(i=>i.mine>0)
@@ -111,7 +111,7 @@ export function Claims({receipt,actor,people,change,split,busy,offline}:{
  return <section className="panel claiming">
  <div className="my-total" role="status">
  <div><span>Your total</span><strong>{usd(mine.total)}</strong></div>
- <small>{offline?'Offline or out of date · Refresh to verify':saving?'Saving…':result.left?
+ <small>{offline?'Offline or out of date · Retrying…':saving?'Saving…':result.left?
   result.left+(result.left===1?' item remains':' items remain')+' · Amount may change':'✓ Check reconciled'}</small>
  {notice&&<p role="alert">{notice}</p>}
  </div>

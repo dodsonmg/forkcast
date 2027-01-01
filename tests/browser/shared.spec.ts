@@ -1,3 +1,4 @@
+import {foreground} from './foreground'
 import {readFileSync} from 'node:fs';
 import {photo} from '../../supabase/functions/meal/scan';
 import {test,expect} from '@playwright/test';
@@ -8,11 +9,20 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.goto(baseURL!);await a.getByRole('button',{name:'Create meal'}).click();await a.getByLabel('Your name').fill('Alice');await a.getByRole('button',{name:'Create meal'}).click();await expect(a.getByText('Participants · 1')).toBeVisible();
  await a.getByText('Invitation link',{exact:true}).click();const link=await a.getByLabel('Invitation link').inputValue();
  for(let i=1;i<pages.length;i++){const p=pages[i];await p.goto(link);await p.getByLabel('Your name').fill('Friend '+i);await p.getByRole('button',{name:'Join meal'}).click();await expect(p.getByText('Friend '+i+' (you)',{exact:true})).toBeVisible();}
- await a.getByRole('button',{name:'Refresh meal'}).click();await expect(a.getByText('Participants · 6')).toBeVisible();
+ await foreground(a);await expect(a.getByText('Participants · 6')).toBeVisible();
  await a.getByLabel('Meal name').fill('Shared test');await a.getByRole('button',{name:'Save details'}).click();await expect(a.getByText('Saved for everyone.')).toBeVisible();
- await b.getByLabel('Meal name').fill('Stale edit');await b.getByRole('button',{name:'Save details'}).click();await expect(b.getByText('Someone changed this meal. Refresh before saving again.')).toBeVisible();
- b.once('dialog',d=>d.accept());await b.getByRole('button',{name:'Refresh meal'}).click();await expect(b.getByLabel('Meal name')).toHaveValue('Shared test');
- await contexts[1].setOffline(true);await b.getByRole('button',{name:'Refresh meal'}).click();await expect(b.getByText('Connection or local storage error. Please retry.')).toBeVisible();await contexts[1].setOffline(false);
+ await b.getByLabel('Meal name').fill('Stale edit');await b.getByRole('button',{name:'Save details'}).click();await expect(b.getByText('Someone changed this meal. Reload before saving again.')).toBeVisible();
+ b.once('dialog',d=>d.dismiss());await b.getByRole('button',{name:'Reload meal'}).click();
+ await expect(b.getByLabel('Meal name')).toHaveValue('Stale edit');
+ b.once('dialog',d=>d.accept());await b.getByRole('button',{name:'Reload meal'}).click();await expect(b.getByLabel('Meal name')).toHaveValue('Shared test');
+ await expect(b.getByRole('button',{name:'Reload meal'})).toHaveCount(0)
+ await contexts[1].setOffline(true)
+ await b.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+ const retry=b.getByRole('button',{name:'Retry sync'})
+ await expect(retry).toBeVisible()
+ await retry.click()
+ await contexts[1].setOffline(false)
+ await expect(retry).toBeHidden({timeout:15000})
  await b.reload();await b.getByRole('button',{name:/Shared test/}).click();await expect(b.getByText('Friend 1 (you)',{exact:true})).toBeVisible();
  const day=(offset:number)=>new Date(Date.now()+86400000*offset).toISOString().slice(0,10);
  const [first,second,manual]=[day(7),day(8),day(9)];
@@ -24,8 +34,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
   await expect(card(p,date)).toBeVisible();
  };
  const refresh=async(p:typeof a)=>{
-  await button(p,'Refresh meal').click();
-  await expect(p.getByText('Meal refreshed.')).toBeVisible();
+  await foreground(p);
   await expect(button(p,'Dates')).toHaveAttribute('aria-current','page');
  };
  const transition=async(p:typeof a,action:string)=>{
@@ -109,7 +118,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  b.once('dialog',d=>d.accept());
  await button(b,'Reopen voting').click();
  await expect(button(b,'My votes')).toBeVisible();
- await button(a,'Refresh meal').click();
+ await foreground(a);
  await expect(a.getByLabel('Confirmed date')).toHaveValue('');
  await expect(a.getByLabel('Confirmed restaurant')).toHaveValue('Garden');
  await button(a,'Dates').click();
@@ -267,7 +276,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(button(a,'Correct check')).toBeVisible();
  await expect(b.getByText("View full receipt",{exact:true})).toBeVisible({timeout:20000});
  await b.getByText("More options",{exact:true}).click();
- await button(b,"Refresh meal").click();
+ await foreground(b);
  await b.getByText('View full receipt',{exact:true}).click();
  await expect(b.getByText(/2 × Tea/)).toBeVisible();
  await expect(b.getByText('Service charge · $1.00')).toBeVisible();
@@ -302,14 +311,13 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  }
  a.once('dialog',d=>d.dismiss());
  await button(a,'Publish replacement').click();
- await button(b,'Refresh meal').click();
- await expect(b.getByText('Meal refreshed.')).toBeVisible();
+ await foreground(b);
  await expect(b.getByText(/2 × Tea/)).toBeVisible();
  a.once('dialog',d=>d.accept());
  await button(a,'Publish replacement').click();
  await a.getByText('View full receipt',{exact:true}).click();
  await expect(a.getByText(/1 × Replacement soup/)).toBeVisible();
- await button(b,'Refresh meal').click();
+ await foreground(b);
  await expect(b.getByText(/1 × Replacement soup/)).toBeVisible();
  // Independent partial rankings across all six existing identities.
  await Promise.all(pages.map(p=>button(p,'Places').click()));
@@ -321,14 +329,13 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  a.once('dialog',d=>d.accept());
  await button(a,'Reopen suggestions').click();
  await expect(a.getByLabel('Suggest a restaurant')).toBeVisible();
- await button(b,'Refresh meal').click();
+ await foreground(b);
  await expect(b.getByLabel('Suggest a restaurant')).toBeVisible();
  await suggest(a,'Orchard');
  await suggest(b,'Bistro');
  await suggest(a,'Terrace');
  const reloadPlaces=async(p:typeof a)=>{
-  await button(p,'Refresh meal').click();
-  await expect(p.getByText('Meal refreshed.')).toBeVisible();
+  await foreground(p);
   await expect(button(p,'My Ranking')).toBeVisible();
  };
  await transition(a,'Start voting');
@@ -394,7 +401,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(a.getByText('Leading · Bistro',{exact:true})).toBeVisible();
  expect(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  b.once('dialog',d=>d.accept());await b.getByRole('button',{name:'Close and delete meal'}).click();await expect(b.getByText('Meal closed for everyone.')).toBeVisible();
- await a.getByRole('button',{name:'Refresh meal'}).click();await expect(a.getByText('This meal has been closed or expired.')).toBeVisible();
+ await foreground(a);await expect(a.getByText('This meal has been closed or expired.')).toBeVisible();
  }finally{await Promise.all(contexts.map(c=>c.close()))}
 });
 

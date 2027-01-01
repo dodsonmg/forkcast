@@ -1,3 +1,4 @@
+import {foreground} from './foreground'
 import {test,expect,type Page} from '@playwright/test'
 
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
@@ -103,8 +104,7 @@ test('household claims, automatic breakdown, reload, live updates and reversible
   await expect(personal).toBeVisible()
   await a.getByText('Your breakdown',{exact:true}).click()
   await a.getByText('More options',{exact:true}).click()
-  await button(a,'Refresh meal').click()
-  await expect(a.getByText('Meal refreshed.')).toBeVisible()
+  await foreground(a)
   await expect(personal).toBeHidden()
   await a.getByText('More options',{exact:true}).click()
   await button(a,'Release Pizza').click()
@@ -129,7 +129,7 @@ test('household claims, automatic breakdown, reload, live updates and reversible
   await expect(button(a,'Close and delete meal')).toHaveCount(0)
   await a.getByText('More options',{exact:true}).click()
   await expect(a.getByText('Split evenly',{exact:true})).toHaveCount(0)
-  await button(a,'Refresh meal').click()
+  await foreground(a)
   await expect(button(a,'Claim Pizza')).toBeVisible()
   let resume!:()=>void
   const gate=new Promise<void>(resolve=>{resume=resolve})
@@ -214,14 +214,14 @@ test('six diners independently reconcile a discounted dinner with service, gratu
   // Confirm all six clients have the check before opening the published menu.
   await Promise.all(pages.map((p,i)=>expect(button(p,'Claim '+dishes[i])).toBeVisible({timeout:20000})))
   await Promise.all(pages.map(p=>p.getByText('More options',{exact:true}).click()))
-  await Promise.all(pages.map(p=>expect(button(p,'Refresh meal')).toBeEnabled()))
+  await Promise.all(pages.map(p=>expect(button(p,'Split')).toBeEnabled()))
   // Wait for each real write before starting another wave. No mocked responses.
   async function wave(actions:string[]){
    await Promise.all(pages.map(async(p,i)=>{
     const saved=p.waitForResponse(r=>r.url().endsWith('/meal')&&r.request().method()==='POST'&&r.request().postDataJSON().action==='claim')
     await button(p,actions[i]).click()
     expect((await saved).status()).toBe(200)
-    await expect(button(p,'Refresh meal')).toBeEnabled()
+    await expect(button(p,'Split')).toBeEnabled()
    }))
   }
   await wave(dishes.map(d=>'Claim '+d))
@@ -233,12 +233,12 @@ test('six diners independently reconcile a discounted dinner with service, gratu
   }))
   // Transfer dishes and drinks between pairs, then reverse the transfers.
   await wave(names.map((_,i)=>i%2?'Release Tea':'Release '+dishes[i]))
-  await Promise.all(pages.map(p=>button(p,'Refresh meal').click()))
+  await Promise.all(pages.map(p=>foreground(p)))
   await Promise.all(pages.map(p=>expect(total(p)).toContainText('6 items remain')))
   await wave(names.map((_,i)=>i%2?'Claim '+dishes[i-1]:'Claim Tea'))
   await Promise.all(pages.map(p=>expect(total(p)).toContainText('Check reconciled',{timeout:20000})))
   await wave(names.map((_,i)=>i%2?'Release '+dishes[i-1]:'Release Tea'))
-  await Promise.all(pages.map(p=>button(p,'Refresh meal').click()))
+  await Promise.all(pages.map(p=>foreground(p)))
   await Promise.all(pages.map(p=>expect(total(p)).toContainText('6 items remain')))
   await wave(names.map((_,i)=>i%2?'Claim Tea':'Claim '+dishes[i]))
   const amounts=await Promise.all(pages.map(async(p,i)=>{

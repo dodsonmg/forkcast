@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 
-test('Google search is opt-in, saves a link and keeps manual entry after a quota rejection',async({page,baseURL})=>{
+test('inline search, duplicate prevention, directions layout and manual fallback',async({page,baseURL})=>{
  let queries=0
  await page.route('**/meal',async route=>{
   const req=route.request()
@@ -13,6 +13,7 @@ test('Google search is opt-in, saves a link and keeps manual entry after a quota
   const response=await route.fetch()
   await route.fulfill({response,json:{...await response.json(),lookupEnabled:true}})
  })
+ await page.setViewportSize({width:320,height:780})
  await page.goto(baseURL!)
  const button=(name:string)=>page.getByRole('button',{name,exact:true})
  await button('＋ Create meal').click()
@@ -20,26 +21,38 @@ test('Google search is opt-in, saves a link and keeps manual entry after a quota
  await button('Create meal').click()
  await button('Places').click()
  const suggestion=page.getByLabel('Suggest a restaurant')
- for(const input of ["Ruthie's all","Ruthie's"]){
-  await button('Find on Google Maps').click()
-  await page.getByLabel('Search Google Maps').fill(input)
-  await button("Ruthie's All Day, 12 Birch St").click()
-  await expect(suggestion).toHaveValue("Ruthie's All Day")
-  if(queries===1){
-   await button('Add restaurant').click()
-   await expect(suggestion).toHaveValue('')
-  }else{
-   await expect(page.getByText(/This location is already listed/)).toBeVisible()
-   await expect(button('Add restaurant')).toBeDisabled()
-  }
- }
+ await expect(button('Refresh meal')).toHaveCount(0)
+ const maps=page.getByRole('checkbox',{name:'Google Maps suggestions'})
+ await maps.uncheck()
+ await suggestion.fill('Private party')
+ await page.waitForTimeout(600)
+ expect(queries).toBe(0)
+ await maps.check()
+ await suggestion.fill("Ruthie's all")
+ const result=page.getByRole('button',{name:/Ruthie's All Day.*12 Birch St/})
+ await result.click()
+ await expect(suggestion).toHaveValue("Ruthie's All Day")
+ await button('Add restaurant').click()
+ await expect(suggestion).toHaveValue('')
+ const row=page.locator('.remove-row')
+ const directions=row.getByRole('link',{name:/Directions in Google Maps/})
+ await expect(directions).toBeVisible()
+ const rect=await row.locator('span').first().boundingBox()
+ const link=await directions.boundingBox()
+ expect(link!.y).toBeGreaterThanOrEqual(rect!.y+rect!.height-1)
+ expect(await directions.evaluate(a=>{
+  const range=document.createRange()
+  range.selectNodeContents(a)
+  return range.getClientRects().length
+ })).toBe(1)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ await suggestion.fill("Ruthie's")
+ await expect(result).toBeDisabled()
+ await expect(result).toContainText('Already suggested')
  await button('Overview').click()
  const label=page.getByLabel('Confirmed restaurant')
- await label.fill('Our cafe')
- expect(queries).toBe(2)
- await button('Find on Google Maps').click()
- await page.getByLabel('Search Google Maps').fill("Ruthie's all")
- await button("Ruthie's All Day, 12 Birch St").click()
+ await label.fill("Ruthie's all")
+ await result.click()
  await button('Save details').click()
  await expect(page.getByText('Saved for everyone.')).toBeVisible()
  await page.reload()
@@ -47,9 +60,9 @@ test('Google search is opt-in, saves a link and keeps manual entry after a quota
  await expect(page.getByRole('link',{name:/Directions in Google Maps/})).toHaveAttribute('href',/destination_place_id=ChIJ_example/)
  await expect(label).toHaveValue("Ruthie's All Day")
  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('12 Birch St')
- await button('Find on Google Maps').click()
- await page.getByLabel('Search Google Maps').fill('Other')
+ await label.fill('Other')
  await expect(page.getByText(/Search unavailable/)).toBeVisible()
+ await maps.uncheck()
  await label.fill('Manual')
  await expect(page.getByRole('link',{name:/Directions in Google Maps/})).toHaveCount(0)
  await button('Save details').click()

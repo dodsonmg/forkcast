@@ -22,7 +22,7 @@ export function inviteFromHash(hash:string){const m=/^#meal=([a-f0-9]{64})$/.exe
 export function inviteUrl(event:string){return location.origin+location.pathname+'#meal='+event}
 function read():Saved[]{try{const v=JSON.parse(localStorage.getItem(STORAGE)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function preferred(){try{return localStorage.getItem(NAME)||''}catch{return ''}}
-class ApiError extends Error{constructor(public code:string){super(({stage_changed:'This poll is in a different stage. Refresh meal to continue.',duplicate_place:'Already suggested. Refresh to see the latest list.',places_full:'A meal can have up to 30 suggestions.',invalid_place:'That suggestion changed. Refresh and try again.',not_found:'This meal has been closed or expired.',unauthorized:'Your participant identity is no longer valid.',conflict:'Someone changed this meal. Refresh before saving again.',rate_limited:'Too many requests. Try again shortly.',invalid_details:'Check the date and restaurant. Dates may be up to 29 days in the past or two years ahead.',invalid_name:'Please enter a valid name.',meal_full:'This meal has reached its participant limit.'} as Record<string,string>)[code]||'Could not contact the meal service. Please retry.')}}
+class ApiError extends Error{constructor(public code:string){super(({stage_changed:'This poll is in a different stage. Reload to continue.',duplicate_place:'Already suggested.',places_full:'A meal can have up to 30 suggestions.',invalid_place:'That suggestion changed. Reload and try again.',not_found:'This meal has been closed or expired.',unauthorized:'Your participant identity is no longer valid.',conflict:'Someone changed this meal. Reload before saving again.',rate_limited:'Too many requests. Try again shortly.',invalid_details:'Check the date and restaurant. Dates may be up to 29 days in the past or two years ahead.',invalid_name:'Please enter a valid name.',meal_full:'This meal has reached its participant limit.'} as Record<string,string>)[code]||'Could not contact the meal service. Please retry.')}}
 function scanClient(credential:Credential,signal:AbortSignal){
   const device_token=deviceToken();
   async function request(payload:object){
@@ -118,6 +118,9 @@ export function SharedMeals(){
  const [draft,setDraft]=useState({name:'',date:'',place:'',googleId:''});
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
+ const [recovery,setRecovery]=useState<'reload'|'retry'>();
+ const syncNow=useRef<()=>void>(()=>{});
+ function changed(text:string){setRecovery('reload');setMessage(text)}
  const [tab,setTab]=useState<'Overview'|'Dates'|'Places'|'Split'>('Overview');
  const [startTab,setStartTab]=useState<'Overview'|'Split'>('Overview');
 
@@ -139,8 +142,14 @@ export function SharedMeals(){
  function remove(event:string){persist(saved.filter(s=>s.credential.event!==event));if(active===event)setActive('')}
  function open(entry:Saved,t:typeof tab='Overview'){setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place,googleId:entry.data.googleId||''});setTab(t)}
  function clearInvite(){setJoining(false);setInvite('');history.replaceState(null,'',location.pathname+location.search)}
- function fail(e:unknown){setMessage(e instanceof ApiError?e.message:'Connection or local storage error. Please retry.')}
- async function run(work:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setMessage('');try{await work()}catch(e){fail(e)}finally{lock.current=false;setBusy(false)}}
+ function fail(e:unknown){
+  if(current){
+   if(e instanceof ApiError&&['conflict','stage_changed','invalid_place'].includes(e.code))setRecovery('reload')
+   else if(!(e instanceof ApiError)||e.code==='server_error')setRecovery('retry')
+  }
+  setMessage(e instanceof ApiError?e.message:'Connection or local storage error. Please retry.')
+ }
+ async function run(work:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setRecovery(undefined);setMessage('');try{await work()}catch(e){fail(e)}finally{lock.current=false;setBusy(false)}}
  async function refresh(entry:Saved,show=true){try{const data=await api('get',entry.credential);const next={credential:entry.credential,data};remember(next);if(show)setDraft({name:data.name,date:data.date,place:data.place,googleId:data.googleId||''});else open(next);if(show){setMessage('Meal refreshed.')}}catch(e){if(e instanceof ApiError&&e.code==='not_found')remove(entry.credential.event);throw e}}
  useEffect(()=>{const handler=()=>{setJoining(false);setInvite(inviteFromHash(location.hash));setCreating(false);pending.current=null};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
  useEffect(()=>{if(!invite)return;const entry=saved.find(s=>s.credential.event===invite);if(entry){clearInvite();void run(()=>refresh(entry,false))}},[invite]);
@@ -188,11 +197,11 @@ export function SharedMeals(){
     // In particular, a ballot response must never rebase a stale details draft.
     const next={...entry,data:{...entry.data,options:data.options,places:data.places,participants:data.participants}};
     remember(next);
-    if(data.version!==entry.data.version)setMessage('Meal details changed. Refresh to see them.');
+    if(data.version!==entry.data.version)changed('Meal details changed.');
    }catch(e){
     if(e instanceof ApiError&&e.code==='not_found')remove(entry.credential.event);
     fail(e);
-    throw new Error(e instanceof ApiError?e.message:'Save unconfirmed. Refresh or retry.');
+    throw new Error(e instanceof ApiError?e.message:'Save unconfirmed. Try again.');
    }finally{setInFlight(n=>n-1)}
   });
   queue.current=request.catch(()=>{});
@@ -207,6 +216,9 @@ export function SharedMeals(){
  const details=current&&{name:current.data.name,date:current.data.date,place:current.data.place,googleId:current.data.googleId||''};
  const dirty=JSON.stringify(draft)!==JSON.stringify(details);
  const [pollOffline,setPollOffline]=useState(false)
+ useEffect(()=>{
+  setRecovery(undefined);setPollOffline(false);setSplitOffline(false)
+ },[active])
  // Never advance a dirty editor's version behind the user's back.
  useEffect(()=>{
   if(!current||saving||invite||creating||joining)return
@@ -218,13 +230,16 @@ export function SharedMeals(){
    try{
     const data=await api('get',entry.credential)
     if(cancelled||lock.current)return
+    if(recovery==='retry'||(!dirty&&tab!=='Split'&&recovery==='reload')){
+     setRecovery(undefined);setMessage('')
+    }
     if(tab!=='Split'){
      setPollOffline(false)
      if(dirty){
       const {options,places,participants}=data
       const merged={...entry.data,options,places,participants}
       if(JSON.stringify(merged)!==JSON.stringify(entry.data))remember({...entry,data:merged})
-      if(data.version!==entry.data.version)setMessage('Meal details changed. Your edits are still here. Refresh to discard them.')
+      if(data.version!==entry.data.version)changed('Meal details changed. Your edits are still here.')
      }else if(JSON.stringify(data)!==JSON.stringify(entry.data)){
       remember({...entry,data})
       setDraft({name:data.name,date:data.date,place:data.place,googleId:data.googleId||''})
@@ -240,11 +255,13 @@ export function SharedMeals(){
     else setPollOffline(true)
    }finally{reading=false}
   }
+  syncNow.current=sync
   if(tab==='Split')void sync()
+  window.addEventListener('online',sync)
   const timer=setInterval(sync,10000)
   document.addEventListener('visibilitychange',sync)
-  return ()=>{cancelled=true;clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
- },[current,tab,saving,invite,creating,joining,dirty])
+  return ()=>{cancelled=true;syncNow.current=()=>{};window.removeEventListener('online',sync);clearInterval(timer);document.removeEventListener('visibilitychange',sync)}
+ },[current,tab,saving,invite,creating,joining,dirty,recovery])
  async function mutateCheck(action:'claim'|'splitItems',payload:object){
   if(!current?.data.receipt||lock.current||saving)throw Error('Wait for the current save.')
   const version=current.data.receipt.version
@@ -255,7 +272,7 @@ export function SharedMeals(){
   }catch(error){
    const code=error instanceof ApiError?error.code:''
    try{mergeSplit(current,await api('get',current.credential))}
-   catch{setSplitOffline(true);throw Error('Could not verify this change. Reconnect and refresh the meal.')}
+   catch{setSplitOffline(true);throw Error('Could not verify this change. Reconnect and retry.')}
    throw Error(code==='claimed'?(action==='claim'?'That item was just claimed.':'An item has been claimed. Check the latest items before splitting.'):code==='conflict'?'The check changed. Review the refreshed quantities.':'Save uncertain. Check your refreshed items.')
   }finally{lock.current=false;setBusy(false)}
  }
@@ -278,7 +295,8 @@ export function SharedMeals(){
     const data=await api(action,current.credential,payload);
     remember({...current,data:{...current.data,places:data.places,participants:data.participants,options:data.options}});
     saved=true;
-    setMessage(data.version!==current.data.version?'Saved. Refresh to see changed meal details.':
+    if(data.version!==current.data.version)changed('Saved. Meal details changed.')
+    else setMessage(
       action==='rank'?'Ranking saved.':action==='suggest'?'Restaurant added.':'Suggestion removed.');
    }catch(error){
     if(error instanceof ApiError&&error.code==='not_found')remove(current.credential.event);
@@ -301,8 +319,19 @@ export function SharedMeals(){
   url.searchParams.set('refresh',Date.now().toString());
   location.replace(url.href);
  }
+ function reloadMeal(){
+  if(!current||saving||(dirty&&!confirm('Discard unsaved Overview changes and reload this meal?')))return
+  void run(async()=>{
+   await refresh(current)
+   setPollOffline(false);setSplitOffline(false)
+  })
+ }
+ function retrySync(){
+  syncNow.current()
+ }
+ const offline=tab==='Split'?splitOffline:pollOffline
  const mealControls=current&&<>
- <button className="secondary" disabled={saving} onClick={()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;void run(()=>refresh(current))}}>Refresh meal</button><p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()}</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button>
+ <p className="muted">Expires {new Date(current.data.expires_at).toLocaleDateString()}</p><button className="danger" disabled={saving} onClick={()=>{if(confirm('Close this meal for everyone? This permanently deletes its shared data.'))void run(async()=>{await api('close',current.credential);remove(current.credential.event);setMessage('Meal closed for everyone.')})}}>Close and delete meal</button>
  </>
  return <main><header><button className="brand" disabled={saving} onClick={()=>{setActive('');setCreating(false);clearInvite();setMessage('')}}>Forkcast<span>✦</span></button><div className="app-version"><span className="version">v{version}</span><button disabled={saving} onClick={refreshApp}>↻ Refresh app</button></div></header>
  <Management endpoint={endpoint} home={!current&&!creating&&!joining&&!invite}/>
@@ -314,10 +343,12 @@ export function SharedMeals(){
    setInvite(event);
  }}/> :invite||creating?<section className="panel"><h1 tabIndex={-1} ref={heading}>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1 tabIndex={-1} ref={heading}>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
- {pollOffline&&tab!=='Split'&&<p role="status">Updates paused. Retrying automatically…</p>}
- {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label><label className="confirm-label">Confirmed restaurant<input maxLength={100} value={draft.place} onChange={e=>setDraft({...draft,place:e.target.value,googleId:''})}/></label>
+ {offline&&<p role="status">Updates paused. Retrying automatically…</p>}
+ {recovery==='reload'&&<button className="secondary" disabled={saving} onClick={reloadMeal}>Reload meal</button>}
+ {(offline||recovery==='retry')&&<button className="secondary" disabled={saving} onClick={retrySync}>Retry sync</button>}
+ {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
  <RestaurantLookup key={current.data.id} auth={current.data.lookupEnabled?current.credential:undefined} busy={saving}
- label={draft.place} id={draft.googleId} link={(id,name)=>setDraft({...draft,place:name??draft.place,googleId:id||''})}/>
+ label={draft.place} id={draft.googleId} link={(id,name)=>setDraft({...draft,place:name,googleId:id||''})}/>
  <button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><Invitation key={current.data.id} title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/></>:tab==='Places'&&current.data.places?<Places auth={current.data.lookupEnabled?current.credential:undefined} googleId={current.data.googleId} key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={(place,id)=>void save(undefined,place,id)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt active={tab==='Split'} mealControls={mealControls} key={current.data.id}
  invitation={tab==='Split'&&<Invitation compact title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/>} receipt={current.data.receipt} actor={current.data.you} busy={saving}

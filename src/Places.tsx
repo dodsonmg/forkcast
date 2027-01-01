@@ -34,20 +34,20 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
   if(await change('suggest',{name:input.trim(),googleId:link})){setInput('');setLink(undefined)}
  }
  return <section className="places">
-  <MapLink id={googleId} label={place}/>
-  <PollFlow voting={voting} stage={stage} busy={busy} decision={place} reopen={()=>select('')}
+  <PollFlow decisionLink={<MapLink id={googleId} label={place}/>} voting={voting} stage={stage} busy={busy} decision={place} reopen={()=>select('')}
    count={options.length} ballotLabel="My Ranking"
    suggestions={<>
    <form className="panel" onSubmit={e=>{e.preventDefault();void add()}}>
-    <label htmlFor="restaurant">Suggest a restaurant<input id="restaurant" maxLength={100} required disabled={busy} value={input} onChange={e=>{setInput(e.target.value);setLink(undefined)}}/></label>
-     <RestaurantLookup auth={auth} id={link} label={input} busy={busy} link={(id,name)=>{setLink(id);if(name)setInput(name)}}/>
+    <RestaurantLookup required auth={auth} id={link} label={input} busy={busy} listed={Object.values(poll.links??{})}
+     link={(id,name)=>{setLink(id);setInput(name)}}/>
      {duplicate&&<p role="status">This location is already listed as “{duplicate.name}”.</p>}
      <button className="primary" disabled={busy||!input.trim()||!!duplicate}>Add restaurant</button>
    </form>
-    {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name} <MapLink id={poll.links?.[o.id]} label={o.name}/></span>
+    {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name}</span>
      <button disabled={busy} className="remove-button" aria-label={'Remove '+o.name} onClick={()=>{
       if(confirm('Remove '+o.name+' from everyone’s rankings?'))void change('removePlace',{id:o.id});
      }}>Remove</button>
+     <MapLink id={poll.links?.[o.id]} label={o.name}/>
     </div>)}
    </>}
    ballot={<>

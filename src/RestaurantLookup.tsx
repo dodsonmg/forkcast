@@ -1,28 +1,43 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useId,useRef,useState} from 'react'
 import {endpoint} from './device'
 
 export type LookupAuth={event:string;participant:string}
 type Choice={id:string;text:string;name:string}
+const preference='forkcast.manualPlaces'
 
 export function MapLink({id,label}:{id?:string;label:string}){
  if(!id||!label.trim())return null
  const query=new URLSearchParams({api:'1',destination:label,destination_place_id:id})
- return <a target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?'+query}>Directions in Google Maps ↗</a>
+ return <a className="map-link" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?'+query}>Directions in Google Maps ↗</a>
 }
 
-export function RestaurantLookup({auth,label,id,link,busy}:{
- auth?:LookupAuth;label:string;id?:string;link:(id?:string,name?:string)=>void;busy:boolean
+function address(c:Choice){
+ return c.text.startsWith(c.name)?c.text.slice(c.name.length).replace(/^[,\s]+/,''):c.text
+}
+
+export function RestaurantLookup({auth,label,id,link,busy,required=false,listed=[]}:{
+ auth?:LookupAuth;label:string;id?:string;link:(id:string|undefined,name:string)=>void;busy:boolean
+ required?:boolean;listed?:string[]
 }){
- const [open,setOpen]=useState(false)
- const [query,setQuery]=useState('')
+ const field=useId()
+ const inputRef=useRef<HTMLInputElement>(null)
+ const [manual,setManual]=useState(()=>{try{return localStorage.getItem(preference)==='1'}catch{return true}})
+ const [typed,setTyped]=useState('')
  const [choices,setChoices]=useState<Choice[]>([])
  const [message,say]=useState('')
  const [selected,setSelected]=useState<Choice>()
- const input=query.trim()
+ // A saved label, background update or selected prediction must never start a search.
+ const input=auth&&!manual&&!id&&typed===label?typed.trim():''
  const event=auth?.event,participant=auth?.participant
+ function dismiss(){setTyped('');setChoices([]);say('')}
+ function edit(value:string){
+  setSelected(undefined)
+  if(value.trim()!==input){setChoices([]);say('')}
+  setTyped(auth&&!manual?value:'')
+  link(undefined,value)
+ }
  useEffect(()=>{
-  setChoices([]);say('')
-  if(!open||!event||!participant||input.length<3)return
+  if(!event||!participant||input.length<3)return
   const controller=new AbortController()
   const timer=setTimeout(async()=>{
    say('Searching…')
@@ -34,34 +49,54 @@ export function RestaurantLookup({auth,label,id,link,busy}:{
     const {choices}=await r.json()
     if(controller.signal.aborted)return
     setChoices(choices)
-    say(choices.length?'Choose a location to link.':'No matches. Try adding a city.')
+    say(choices.length?'':'No matches. Try adding a city or use the name as entered.')
    }catch{
     if(!controller.signal.aborted)say('Search unavailable. You can still enter a restaurant manually.')
    }
   },450)
   return ()=>{clearTimeout(timer);controller.abort()}
- },[open,input,event,participant])
- return <div className="place-search">
-  {id&&<><MapLink id={id} label={label}/>
-   {selected?.id===id&&<span>Google Maps · {selected.text}</span>}
-   <button type="button" className="secondary" disabled={busy} onClick={()=>{link();setSelected(undefined)}}>Remove map link</button></>}
-  {auth&&<><button type="button" className="secondary" disabled={busy} aria-expanded={open}
-   onClick={()=>{setOpen(!open);setQuery('')}}>{open?'Cancel search':'Find on Google Maps'}</button>
-  {open&&<>
-   <label>Search Google Maps
-    <input disabled={busy} maxLength={100} value={query} placeholder="Restaurant and city" autoComplete="off"
-     onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>setQuery(e.target.value)}/>
-   </label>
-   <small>Google receives this search after 3 characters. Review the selected name before sharing it with the meal.</small>
-   <details><summary>Search terms and privacy</summary>
-    <small>Use search to find a restaurant. By using it you agree to the <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer">Google Maps terms</a>.
-     Forkcast sends your search through its server to Google and counts each request by time. The meal saves the name you confirm and the selected place ID. The address and other predictions stay on screen only.
+ },[input,event,participant])
+ useEffect(()=>{if(!label||!event||busy)dismiss()},[label,event,busy])
+ return <div className="restaurant-field" onKeyDown={e=>{
+  if(e.key==='Escape'){dismiss();inputRef.current?.focus()}
+ }}>
+  <label className={required?'':'confirm-label'} htmlFor={field}>{required?'Suggest a restaurant':'Confirmed restaurant'}</label>
+  <div className="restaurant-input">
+   <input ref={inputRef} id={field} required={required} disabled={busy} maxLength={100} autoComplete="off"
+    placeholder={auth&&!manual?'Restaurant and city':'Restaurant name'} value={label}
+    aria-describedby={auth?field+'-hint':undefined} onChange={e=>edit(e.target.value)}/>
+   {label&&<button type="button" aria-label="Clear restaurant" disabled={busy}
+    onClick={()=>{edit('');inputRef.current?.focus()}}>×</button>}
+  </div>
+  {input.length>=3&&<div aria-live="polite">
+   {message&&<small>{message}</small>}
+   {!!choices.length&&<div className="restaurant-matches">
+    {choices.map(c=>{
+     const duplicate=listed.includes(c.id)
+     return <button type="button" key={c.id} disabled={busy||duplicate}
+      onClick={()=>{dismiss();setSelected(c);link(c.id,c.name)}}>
+      {c.name}{address(c)&&<small>{address(c)}</small>}{duplicate&&<small>Already suggested</small>}
+     </button>
+    })}
+    <small translate="no">Google Maps</small>
+    <button type="button" onClick={dismiss}>Use “{input}” as entered</button>
+   </div>}
+  </div>}
+  {id&&<>
+   {selected?.id===id&&address(selected)&&<small>{address(selected)} · Google Maps</small>}
+   <MapLink id={id} label={label}/>
+   <button className="textbutton" type="button" disabled={busy} onClick={()=>{link(undefined,label);setSelected(undefined)}}>Remove map link</button>
+  </>}
+  {auth&&<div className="search-options">
+   <label id={field+'-hint'}><input type="checkbox" checked={!manual} onChange={e=>{
+    dismiss();setManual(!e.target.checked)
+    try{localStorage.setItem(preference,e.target.checked?'0':'1')}catch{/* In-memory preference only. */}
+   }}/>Google Maps suggestions</label>
+   <details><summary>Privacy</summary>
+    <small>With suggestions on, Google receives your search after three characters. Turn suggestions off before entering a private address. The meal saves the name you confirm and the selected place ID. The address and other predictions stay on screen only.
+     By using search you agree to the <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer">Google Maps terms</a>.
      See <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a>.</small>
    </details>
-   <div role="status">{message}</div>
-   {choices.map(c=><button disabled={busy} type="button" className="secondary" key={c.id}
-    onClick={()=>{setSelected(c);link(c.id,c.name);setOpen(false);setQuery('')}}>{c.text}</button>)}
-   {!!choices.length&&<small translate="no">Google Maps</small>}
-  </>}</>}
+  </div>}
  </div>
 }

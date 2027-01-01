@@ -238,8 +238,8 @@ export function Receipt({active,mealControls,invitation,receipt,actor,busy,publi
   if(!confirm(warning))return
   try{
    if(await publish(version,replacing||version===0?combineItems(b):b,tip,replacing,release))discard()
-   else say('Claims changed. Refresh the meal and review before publishing again.')
-  }catch{say('Could not publish. Refresh meal to check for changes or retry.')}
+   else say('Claims changed. Review the updated check before publishing again.')
+  }catch{say('Could not publish. Check your connection and try again.')}
  }}>
  <fieldset disabled={busy}><section className="panel"><h3>Review items · USD</h3>
  <p>Private until published. Enter prices before discounts. Use separate rows for different prices.</p>

@@ -51,16 +51,16 @@ SQL checks cover device grants across two meals, public ID replay, concurrent re
 ## Polls and invitations
 
 1. Create a synthetic meal, set a restaurant and a manual date without a poll. Join from the other profile.
-2. Reopen suggestions on Dates after the manual confirmation. Suggest one date each, refresh both and try a duplicate. Check weekday labels and two cards.
-3. Start voting, then vote Yes on opposite days. Refresh and check both lead. Add Maybe to break the tie and expand the names. Change Maybe to No and verify the tie returns.
+2. Reopen suggestions on Dates after the manual confirmation. Suggest one date each, wait for both to sync and try a duplicate. Check weekday labels and two cards.
+3. Start voting, then vote Yes on opposite days. Wait for sync and check both lead. Add Maybe to break the tie and expand the names. Change Maybe to No and verify the tie returns.
 4. Go offline and change a vote. Verify the warning and last acknowledged selection. Reconnect, retry and reload. Reopen the meal to verify persistence.
-5. Confirm the less popular date. Refresh the other profile and verify Overview, restaurant and the Split screen. Close the meal and check the other profile loses access. Stop the disposable stack when finished.
+5. Confirm the less popular date. Return to the other profile and verify Overview, restaurant and the Split screen. Close the meal and check the other profile loses access. Stop the disposable stack when finished.
 
-On two phones try a suggestion from each device, opposite first choices, moving a second choice up and unranking it. Refresh both and compare Results. Confirm a nonleader, unconfirm and manually enter a restaurant. Remove one suggestion and verify other choices and Dates are unchanged. Check long names, tap targets and readability in Safari.
+On two phones try a suggestion from each device, opposite first choices, moving a second choice up and unranking it. Wait for both to sync and compare Results. Confirm a nonleader, unconfirm and manually enter a restaurant. Remove one suggestion and verify other choices and Dates are unchanged. Check long names, tap targets and readability in Safari.
 
 For iOS acceptance, copy a link from Messages and paste it into Join a meal in the standalone Home Screen app. Join, relaunch and paste again. Verify the participant count stays unchanged. Test a malformed link and Cancel.
 
-Across two sessions, add options, start voting and try a stale suggestion. Refresh to see the new stage. Verify that viewing Results leaves the other session voting. Confirm a nonleader and check the read-only summary and collapsed results. Reopen voting and suggestions and check votes persist. Repeat for Places while Dates is in another stage. Confirm directly with no options and reopen suggestions.
+Across two sessions, add options, start voting and try a stale suggestion. Check the new stage appears automatically. Verify that viewing Results leaves the other session voting. Confirm a nonleader and check the read-only summary and collapsed results. Reopen voting and suggestions and check votes persist. Repeat for Places while Dates is in another stage. Confirm directly with no options and reopen suggestions.
 
 Exercise Help from Home. Close and reopen it, then follow an invitation directly. Try dragging a ranked name and moving it back with arrows. In a second session check suggestions, stage changes and confirmations after ten seconds without refreshing. Verify a pending Overview edit stays intact and stale saves are rejected.
 
@@ -94,4 +94,4 @@ If a frontend rollback is needed, restore the last known good code under a new p
 
 ## Restaurant lookup
 
-Keep FORKCAST_PLACES_KEY unset on disposable Supabase. The API suite checks default pause, owner controls, shared IDs, missing-key rejection and races at each time limit. Vitest mocks the Google endpoint. Playwright substitutes sample predictions and a quota error while saving to the local meal API. Verify the map link survives reload and the returned street address stays out of local storage. Live provider quality and billing require a separate operator check.
+Keep FORKCAST_PLACES_KEY unset on disposable Supabase. The API suite checks default pause, owner controls, shared IDs, missing-key rejection and races at each time limit. Vitest mocks the Google endpoint. Playwright substitutes sample predictions and a quota error while saving to the local meal API. At 320px verify directions appear below the name on a single line. Turn Google Maps suggestions off before typing and verify no lookup is sent. Check that a linked location is marked as already suggested. Verify the map link survives reload and the returned street address stays out of local storage. Live provider quality and billing require a separate operator check.

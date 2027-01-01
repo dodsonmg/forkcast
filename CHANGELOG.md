@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.1.2
+
+- Use one restaurant field in Overview and Places. Google Maps suggestions appear as you type and can be switched off on your device. Directions have their own line.
+- Meals update automatically. Retry and reload controls appear when updates fail or edits conflict.
+
 ## 1.1.1
 
 - Selecting a restaurant in Overview or Places fills in its full name. Places prevents a second suggestion for the same Google location, even with a different label.

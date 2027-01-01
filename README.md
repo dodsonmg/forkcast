@@ -29,9 +29,9 @@ Dates rank by Yes, then Maybe. No votes count as responses but do not break ties
 
 ## Link a restaurant
 
-If the owner enables search, choose **Find on Google Maps** in Overview or Places. Search by restaurant and city, then pick a branch. Selecting a result fills in the full restaurant name. Places checks the Google place ID to prevent duplicate suggestions, even when two diners search with different spellings. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
+In Overview or Places, type a restaurant name and city in the restaurant field. If search is enabled, pick a location from the suggestions or use your own wording. Selecting a result fills in the full restaurant name. Places checks the Google place ID to prevent duplicate suggestions, even when two diners search with different spellings. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
 
-Opening search and typing at least three characters sends the query through Forkcast to Google. Avoid including personal information. Forkcast stores your label and the selected place ID with the meal. Google predictions are temporary. See [Google Maps terms](https://www.google.com/help/terms_maps/) and [Google privacy policy](https://policies.google.com/privacy).
+With **Google Maps suggestions** checked, Forkcast sends your search to Google after three characters and a short pause. Uncheck it before typing for manual entry only. This preference is saved on your device. Avoid including personal information. Forkcast stores your label and the selected place ID with the meal. Google predictions are temporary. See [Google Maps terms](https://www.google.com/help/terms_maps/) and [Google privacy policy](https://policies.google.com/privacy).
 
 ## Split the check
 
@@ -50,7 +50,7 @@ Only an explicit scan sends the photo through Forkcast to OpenAI. Remove persona
 
 ## Refresh, recovery and cleanup
 
-Visible, idle meals check for changes every ten seconds. Use **Refresh meal** to request current data. Save edits first. **Refresh app** reloads the application and can discard unfinished drafts. After an interrupted create or join, Forkcast checks for a successful save. Retry on the same form if necessary.
+Visible, idle meals check for changes every ten seconds. Updates also resume when you return to the app or reconnect. If updates pause, use **Retry sync** to check again. If your edits conflict with a newer version, **Reload meal** asks before discarding unsaved Overview changes. **Refresh app** reloads the application and can discard unfinished drafts. After an interrupted create or join, Forkcast checks for a successful save. Retry on the same form if necessary.
 
 Home remembers meals in this browser. Clearing site data loses local access and approvals. Shared meals expire 30 days after the confirmed date or, without a date, 30 days after creation. **Close and delete meal** removes the meal for everyone.
 

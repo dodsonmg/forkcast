@@ -7,6 +7,7 @@ export type FlowProps={
 };
 type Props=FlowProps&{
  decision:string;
+ decisionLink?:ReactNode;
  reopen:()=>void;
  count:number;
  ballotLabel:string;
@@ -15,10 +16,10 @@ type Props=FlowProps&{
  results:ReactNode;
 };
 
-export function PollFlow({voting,busy,stage,decision,reopen,count,ballotLabel,suggestions,ballot,results}:Props){
+export function PollFlow({voting,busy,stage,decision,decisionLink,reopen,count,ballotLabel,suggestions,ballot,results}:Props){
  const [viewResults,setViewResults]=useState(false);
  if(decision)return <>
-  <div className="panel tally"><small>Confirmed</small><h2>{decision}</h2></div>
+  <div className="panel tally"><small>Confirmed</small><h2>{decision}</h2>{decisionLink}</div>
   {count>0&&<details className="manage-places"><summary>View results</summary>{results}</details>}
   <button className="secondary" disabled={busy} onClick={reopen}>{count?'Reopen voting':'Reopen suggestions'}</button>
  </>;

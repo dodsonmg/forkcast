@@ -154,6 +154,21 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .guide-art.home-art{background-image:url('./home-guide.webp');background-size:200% 100%}
 .scan-link{margin:12px 0;overflow-wrap:anywhere}.scan-link summary{cursor:pointer;padding:10px 0;font-weight:600}.admin-row .textbutton{display:block;min-height:44px}
 
-.place-search:not(:empty){display:grid;gap:.55rem;margin:.65rem 0;overflow-wrap:anywhere}
-.place-search button{white-space:normal;text-align:left}
-.place-search small[translate]{font:500 14px Arial,sans-serif;color:#5e5e5e}
+.restaurant-field{min-width:0;overflow-wrap:anywhere}
+.restaurant-input{position:relative}
+.restaurant-input input{font-size:16px;padding-right:44px}
+.restaurant-input button{position:absolute;right:1px;top:50%;transform:translateY(-50%);font-size:22px;border:none;background:transparent;padding:0}
+.restaurant-matches{border:1px solid #c9d1c5;border-radius:12px;background:#fff;margin-top:4px}
+.restaurant-matches button{display:block;width:100%;text-align:left;border:none;border-radius:10px;overflow-wrap:anywhere}
+.restaurant-matches button+button,.restaurant-matches small+button{border-top:1px solid #e0e0d7}
+.restaurant-matches button:disabled{opacity:1;background:#f4f5f1;color:#526456}
+.restaurant-matches button:hover:not(:disabled){background:#edf3e9}
+.restaurant-matches small,.restaurant-field>small{display:block;font-weight:400}
+.restaurant-matches small[translate]{font:500 14px Arial,sans-serif;color:#5e5e5e;text-align:right;padding:4px 12px}
+.search-options{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#435c50}
+.search-options label,.search-options summary{cursor:pointer;min-height:40px;padding:10px 0}
+.search-options label{display:flex;align-items:center;gap:6px}
+.search-options input{width:18px;height:18px;accent-color:#234c39;margin:0}
+.search-options details[open]{width:100%;font-size:16px}
+.places .remove-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+.map-link{display:block;grid-column:1/-1;width:fit-content;max-width:100%;font-size:14px;color:#23583e;text-underline-offset:3px;padding:8px 0;overflow-wrap:normal}
