@@ -2,6 +2,12 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.2.0 meal QR codes and branch labels
+
+Commit `5e19069` passed [candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53082825775) and [production checks and Pages deployment](https://github.com/dodsonmg/forkcast/actions/runs/53083439720). No database or function changes.
+
+At 320px in hosted Chrome, the decoded QR matched the temporary meal link. One Google lookup populated the full restaurant name. The custom location label appeared with directions on their own line. Manual entry remained available. Closing the test meal returned 200 and a subsequent read returned 404.
+
 ## v1.1.2 inline restaurant entry
 
 [Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53072998620) and [production checks, Pages and smoke](https://github.com/dodsonmg/forkcast/actions/runs/53073531323) passed at `ed8dc6d`. No function or migration change.
