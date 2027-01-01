@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.2.0
+
+- Add a neighborhood or street label to a linked restaurant so diners can distinguish branches when voting. Directions stay with each location.
+- Share a meal by QR code in Overview or Split. Scan with a phone camera and join by name.
+
 ## 1.1.2
 
 - Use one restaurant field in Overview and Places. Google Maps suggestions appear as you type and can be switched off on your device. Directions have their own line.

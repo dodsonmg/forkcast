@@ -31,3 +31,9 @@ The frontend release does not deploy database migrations or Edge Functions. See 
 - The scan route checks meal membership and publisher rights, then authorizes the participant or browser. A preflight sends no photo. The reservation lock protects grant consumption and spending limits. Usage records survive meal deletion for budgeting.
 - The access route checks a separate browser credential. The dashboard manages scanning independently of meal membership. Single-use invitation digests, issuer checks and revocation are enforced server-side. See [owner recovery](ACCESS.md).
 - The browser keeps shared meal snapshots and credentials in forkcast.shared.v1, the preferred name in forkcast.displayName and the scan credential in forkcast.scan-device.v1. Same-origin scripts can read these values. Never log them. After an interrupted create or join response, the client attempts a read using the original credentials.
+
+## Locations and sharing
+
+For a linked restaurant the combined label is the confirmed name, optionally followed by ` · ` and a user-entered branch. It fits the existing 100-character field. Existing clients can display it as plain text. Rankings still reference option IDs. Google place IDs remain separate for duplicate prevention and directions. No additional Google request is made for a label.
+
+The QR dialog renders the same fragment-based meal URL as Copy link using a bundled library. It makes no request to a QR service. Dismissing or hiding the code does not revoke a link already shared.

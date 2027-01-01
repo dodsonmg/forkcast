@@ -6,7 +6,7 @@ export type FlowProps={
  stage:(voting:boolean)=>void;
 };
 type Props=FlowProps&{
- decision:string;
+ decision:ReactNode;
  decisionLink?:ReactNode;
  reopen:()=>void;
  count:number;

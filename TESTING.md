@@ -95,3 +95,9 @@ If a frontend rollback is needed, restore the last known good code under a new p
 ## Restaurant lookup
 
 Keep FORKCAST_PLACES_KEY unset on disposable Supabase. The API suite checks default pause, owner controls, shared IDs, missing-key rejection and races at each time limit. Vitest mocks the Google endpoint. Playwright substitutes sample predictions and a quota error while saving to the local meal API. At 320px verify directions appear below the name on a single line. Turn Google Maps suggestions off before typing and verify no lookup is sent. Check that a linked location is marked as already suggested. Verify the map link survives reload and the returned street address stays out of local storage. Live provider quality and billing require a separate operator check.
+
+## Meal QR and branch labels
+
+The browser suite decodes the canvas from Overview and Split and compares both with the invitation URL. A second browser joins by the decoded link. On devices, try the camera at normal phone brightness and confirm the dialog hides on backgrounding. Verify that a private draft survives sharing.
+
+Use two mock results with the same name and different IDs. Label each branch, reorder the ballot and confirm the winner. Check the selected Google Maps destination, the absence of prediction addresses in storage and the number of search requests.

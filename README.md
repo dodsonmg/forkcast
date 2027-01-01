@@ -17,7 +17,7 @@ Already at the table? Choose **Split a check** to skip planning. Forkcast calcul
 ## Start or join
 
 - Choose **Create meal** or **Split a check**, enter your display name and create the meal. You can change the default meal name on Overview.
-- Use **Share meal** or **Copy link** on Overview or Split. On Split, open the share icon to reveal both buttons, including for the first invitation. Anyone with a meal link can join. Share it privately.
+- Choose **Show QR code** in Overview, or tap the share icon in Split. Friends can scan the code with their phone camera and join by name. **Share meal** and **Copy link** work remotely. Share privately. Anyone with the code or link can join the meal. It does not grant receipt scanning.
 - Open the invitation or paste it into **Join a meal** on Home. Safari and a Home Screen installation can use separate storage. Join from the one you plan to keep using.
 - **Help** on Home shows how to use Forkcast in a browser or add it to your Home Screen, plan a meal and switch between meals. The **?** beside **Split a check** opens a six-panel example without changing your draft.
 
@@ -29,7 +29,7 @@ Dates rank by Yes, then Maybe. No votes count as responses but do not break ties
 
 ## Link a restaurant
 
-In Overview or Places, type a restaurant name and city in the restaurant field. If search is enabled, pick a location from the suggestions or use your own wording. Selecting a result fills in the full restaurant name. Places checks the Google place ID to prevent duplicate suggestions, even when two diners search with different spellings. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
+In Overview or Places, type a restaurant name and city in the restaurant field. If search is enabled, pick a location from the suggestions or use your own wording. Selecting a result fills in the full restaurant name. Add a **Location label** like “Fairfax” to distinguish branches in rankings, results and directions. A second branch with the same name needs a distinct label. Places checks the Google place ID to prevent duplicate suggestions, even when two diners search with different spellings. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
 
 With **Google Maps suggestions** checked, Forkcast sends your search to Google after three characters and a short pause. Uncheck it before typing for manual entry only. This preference is saved on your device. Avoid including personal information. Forkcast stores your label and the selected place ID with the meal. Google predictions are temporary. See [Google Maps terms](https://www.google.com/help/terms_maps/) and [Google privacy policy](https://policies.google.com/privacy).
 
@@ -72,4 +72,4 @@ Forkcast uses React, TypeScript, Vite and Supabase. Follow the [local setup and 
 
 ## License
 
-Forkcast’s original code and documentation are available under the [MIT License](LICENSE). The adapted CORD receipt images and labels retain their [CC BY 4.0 license and attribution](tests/receipts/README.md#credits-and-license). Third-party dependencies retain their respective licenses.
+Forkcast’s original code and documentation are available under the [MIT License](LICENSE). The adapted CORD receipt images and labels retain their [CC BY 4.0 license and attribution](tests/receipts/README.md#credits-and-license). Third-party dependencies retain their respective licenses. See [QR code notices](public/qr-notices.txt).

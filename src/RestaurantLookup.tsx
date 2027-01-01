@@ -1,4 +1,5 @@
 import {useEffect,useId,useRef,useState} from 'react'
+import {branchLabel,branchParts,labelLimit,separator} from './branches'
 import {endpoint} from './device'
 
 export type LookupAuth={event:string;participant:string}
@@ -7,7 +8,7 @@ const preference='forkcast.manualPlaces'
 
 export function MapLink({id,label}:{id?:string;label:string}){
  if(!id||!label.trim())return null
- const query=new URLSearchParams({api:'1',destination:label,destination_place_id:id})
+ const query=new URLSearchParams({api:'1',destination:branchParts(label,true).name,destination_place_id:id})
  return <a className="map-link" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/dir/?'+query}>Directions in Google Maps ↗</a>
 }
 
@@ -20,6 +21,8 @@ export function RestaurantLookup({auth,label,id,link,busy,required=false,listed=
  required?:boolean;listed?:string[]
 }){
  const field=useId()
+ const {name,branch}=branchParts(label,!!id)
+ const room=labelLimit-name.length-separator.length
  const inputRef=useRef<HTMLInputElement>(null)
  const [manual,setManual]=useState(()=>{try{return localStorage.getItem(preference)==='1'}catch{return true}})
  const [typed,setTyped]=useState('')
@@ -63,7 +66,7 @@ export function RestaurantLookup({auth,label,id,link,busy,required=false,listed=
   <label className={required?'':'confirm-label'} htmlFor={field}>{required?'Suggest a restaurant':'Confirmed restaurant'}</label>
   <div className="restaurant-input">
    <input ref={inputRef} id={field} required={required} disabled={busy} maxLength={100} autoComplete="off"
-    placeholder={auth&&!manual?'Restaurant and city':'Restaurant name'} value={label}
+    placeholder={auth&&!manual?'Restaurant and city':'Restaurant name'} value={name}
     aria-describedby={auth?field+'-hint':undefined} onChange={e=>edit(e.target.value)}/>
    {label&&<button type="button" aria-label="Clear restaurant" disabled={busy}
     onClick={()=>{edit('');inputRef.current?.focus()}}>×</button>}
@@ -84,7 +87,11 @@ export function RestaurantLookup({auth,label,id,link,busy,required=false,listed=
   </div>}
   {id&&<>
    {selected?.id===id&&address(selected)&&<small>{address(selected)} · Google Maps</small>}
-   <MapLink id={id} label={label}/>
+   {room>0&&<label className="branch-field">Location label (optional)
+    <input autoComplete="off" placeholder="Neighborhood or street" maxLength={room} value={branch} disabled={busy} autoCapitalize="words"
+     onChange={e=>link(id,branchLabel(name,e.target.value))}/>
+   </label>}
+   <MapLink id={id} label={name}/>
    <button className="textbutton" type="button" disabled={busy} onClick={()=>{link(undefined,label);setSelected(undefined)}}>Remove map link</button>
   </>}
   {auth&&<div className="search-options">

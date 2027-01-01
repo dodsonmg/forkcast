@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import {RestaurantLookup} from './RestaurantLookup'
+import {MealQr} from './MealQr'
 import {Management} from "./Management"
 import {Guide} from "./Guide"
 import {version} from '../package.json'
@@ -99,6 +100,7 @@ function Invitation({title,url,busy,compact=false}:{title:string,url:string,busy
    <button className={compact?'secondary':'primary'} disabled={busy} onClick={()=>void send(false)}>Share meal</button>
    <button className="secondary" disabled={busy} onClick={()=>void send(true)}>Copy link</button>
   </div>
+  <MealQr title={title} url={url} busy={busy}/>
   <div className="invite-feedback" role="status">{feedback}</div>
   <details hidden={compact} ref={details} className="manage-places">
    <summary>Invitation link</summary>

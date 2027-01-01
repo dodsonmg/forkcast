@@ -172,3 +172,17 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .search-options details[open]{width:100%;font-size:16px}
 .places .remove-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
 .map-link{display:block;grid-column:1/-1;width:fit-content;max-width:100%;font-size:14px;color:#23583e;text-underline-offset:3px;padding:8px 0;overflow-wrap:normal}
+
+.meal-qr-button{display:flex;align-items:center;justify-content:center;gap:9px}
+.meal-qr{border:0;border-radius:22px;padding:20px;width:min(380px,92vw);max-width:92vw;max-height:92dvh;text-align:center;color:#233e31;background:#fff;overflow-wrap:anywhere}
+.meal-qr::backdrop{background:rgba(17,38,29,.65)}
+.meal-qr h2{margin:4px 0;font-size:23px;line-height:1.2}
+.meal-qr canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:1;image-rendering:pixelated}
+.meal-qr p{margin:4px 0 8px}
+.meal-qr p:not(.eyebrow){font-size:14px;color:#45584e}
+.branch-field{font-size:14px;margin:10px 0 2px}
+.branch-field input{font-size:16px}
+.venue small{display:block;font-size:14px;font-weight:500;line-height:1.35;color:#45584e}
+.place-confirm .venue:last-child{font-size:inherit;color:inherit}
+.preference{flex-wrap:wrap}
+.preference .map-link{flex-basis:100%}

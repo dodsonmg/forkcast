@@ -4,7 +4,7 @@ Use [GitHub Issues](https://github.com/dodsonmg/forkcast/issues) for the live ba
 
 ## Next up
 
-Evaluate ways to distinguish same-name branches during voting without storing Google address predictions or requiring additional lookups.
+Review [difficult receipt recognition](https://github.com/dodsonmg/forkcast/issues/7) and manual correction. Keep any [QR enrollment for paid scanning](https://github.com/dodsonmg/forkcast/issues/12) separate from meal sharing.
 
 ## Deferred
 

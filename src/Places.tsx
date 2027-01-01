@@ -1,4 +1,5 @@
 import {MapLink,RestaurantLookup,type LookupAuth} from './RestaurantLookup'
+import {branchParts,normalizedLabel} from './branches'
 import {useState} from 'react';
 import {runoff,type Poll} from './runoff';
 
@@ -11,12 +12,22 @@ type Props=FlowProps&{
  select:(place:string,id?:string)=>void;
 };
 
+function Venue({label,linked}:{label:string;linked?:string}){
+ const {name,branch}=branchParts(label,!!linked)
+ return branch?<span className="venue">{name}<small>{branch}</small></span>:<>{name}</>
+}
+
 export function Places({auth,googleId,poll,place,busy,change,select,voting,stage}:Props){
 
  const [link,setLink]=useState<string>();
  const [input,setInput]=useState('');
  const {mine,options,ballots}=poll;
  const duplicate=link&&options.find(o=>poll.links?.[o.id]===link);
+ const sameName=!!link&&options.some(o=>{
+  const other=branchParts(o.name,!!poll.links?.[o.id])
+  return normalizedLabel(o.name)===normalizedLabel(input)||normalizedLabel(other.name)===normalizedLabel(input)
+ })
+ const directions=(id:string,label:string)=><MapLink id={poll.links?.[id]} label={label}/>
  const [drag,setDrag]=useState<{id:string,order:string,start:number,offset:number,to:number}|null>(null);
  const order=mine.join(',');
  const active=drag?.order===order?drag:null;
@@ -30,24 +41,25 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
   rank(next);
  }
  async function add(){
-  if(!input.trim()||busy||duplicate)return;
+  if(!input.trim()||busy||duplicate||sameName)return;
   if(await change('suggest',{name:input.trim(),googleId:link})){setInput('');setLink(undefined)}
  }
  return <section className="places">
-  <PollFlow decisionLink={<MapLink id={googleId} label={place}/>} voting={voting} stage={stage} busy={busy} decision={place} reopen={()=>select('')}
+  <PollFlow decisionLink={<MapLink id={googleId} label={place}/>} voting={voting} stage={stage} busy={busy} decision={place&&<Venue label={place} linked={googleId}/>} reopen={()=>select('')}
    count={options.length} ballotLabel="My Ranking"
    suggestions={<>
    <form className="panel" onSubmit={e=>{e.preventDefault();void add()}}>
     <RestaurantLookup required auth={auth} id={link} label={input} busy={busy} listed={Object.values(poll.links??{})}
      link={(id,name)=>{setLink(id);setInput(name)}}/>
      {duplicate&&<p role="status">This location is already listed as “{duplicate.name}”.</p>}
-     <button className="primary" disabled={busy||!input.trim()||!!duplicate}>Add restaurant</button>
+     {sameName&&!duplicate&&<p role="status">That name is already listed. Add a different location label for this branch.</p>}
+     <button className="primary" disabled={busy||!input.trim()||!!duplicate||sameName}>Add restaurant</button>
    </form>
-    {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name}</span>
+    {options.map(o=><div key={o.id} className="remove-row panel"><span><Venue label={o.name} linked={poll.links?.[o.id]}/></span>
      <button disabled={busy} className="remove-button" aria-label={'Remove '+o.name} onClick={()=>{
       if(confirm('Remove '+o.name+' from everyone’s rankings?'))void change('removePlace',{id:o.id});
      }}>Remove</button>
-     <MapLink id={poll.links?.[o.id]} label={o.name}/>
+     {directions(o.id,o.name)}
     </div>)}
    </>}
    ballot={<>
@@ -79,15 +91,16 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
       if(active?.id===id&&!busy&&active.to!==i)move(i,active.to-i)
      }}
      onLostPointerCapture={()=>setDrag(null)}
-    >{i+1}. {name(id)}</span>
+    ><span>{i+1}. <Venue label={name(id)} linked={poll.links?.[id]}/></span></span>
     <button disabled={busy||i===0} aria-label={'Move '+name(id)+' up'} onClick={()=>move(i,-1)}>↑</button>
     <button disabled={busy||i===mine.length-1} aria-label={'Move '+name(id)+' down'} onClick={()=>move(i,1)}>↓</button>
     <button disabled={busy} aria-label={'Unrank '+name(id)} onClick={()=>rank(mine.filter(x=>x!==id))}>−</button>
+    {directions(id,name(id))}
    </div>)}
    {!!unranked.length&&<h3>Unranked</h3>}
-   {unranked.map(({id,name})=><button className="place-confirm" disabled={busy} key={id} onClick={()=>rank([...mine,id])}>
-    <span>{name}</span><span>＋ Rank</span>
-   </button>)}
+   {unranked.map(({id,name})=><div key={id}><button className="place-confirm" disabled={busy} onClick={()=>rank([...mine,id])}>
+    <span><Venue label={name} linked={poll.links?.[id]}/></span><span>＋ Rank</span>
+   </button>{directions(id,name)}</div>)}
   </>}
    results={<>
   <div className="panel tally">
@@ -96,16 +109,16 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
    {rounds.map(({active,counts,out},i)=><div className="round" key={i}>
     <b>Round {i+1}</b> · {active} active · {ballots.length-active} exhausted
     {counts.map(({id,votes})=><div className="count" key={id}>
-     <span>{name(id)}{out.includes(id)?' · eliminated':''}</span><b>{votes}</b>
+     <span><Venue label={name(id)} linked={poll.links?.[id]}/>{out.includes(id)?' · eliminated':''}</span><b>{votes}</b>
     </div>)}
    </div>)}
    <p className="muted">A leader needs over half the active votes. When a choice drops out, each vote moves to its next ranked option. A ballot with none left is exhausted. An elimination tie stops the count if the tied group could catch the next choice.</p>
   </div>
    {!place&&<>
     <h2>Choose a restaurant</h2>
-    {options.map(o=><button className="place-confirm" key={o.id} disabled={busy} onClick={()=>select(o.name,poll.links?.[o.id])}>
-     <span>{o.name}</span><span>Confirm</span>
-    </button>)}
+    {options.map(o=><div key={o.id}><button className="place-confirm" disabled={busy} onClick={()=>select(o.name,poll.links?.[o.id])}>
+     <span><Venue label={o.name} linked={poll.links?.[o.id]}/></span><span>Confirm</span>
+    </button>{directions(o.id,o.name)}</div>)}
    </>}
    </>}
   />

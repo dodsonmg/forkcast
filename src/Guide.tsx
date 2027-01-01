@@ -6,7 +6,7 @@ const pages=[
   <br/><br/>Open the icon before joining a meal or enabling scans. Your browser and Home Screen may remember different meals and permissions.
  </>,'browser'],
  ['Invite your friends',<>
-  Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd> or via the share icon on <kbd>Split</kbd>, tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>.
+  Tap <kbd>Create meal</kbd> and enter your name. On <kbd>Overview</kbd> or via the share icon on <kbd>Split</kbd>, choose <kbd>Show QR code</kbd> for friends at the table. Otherwise use <kbd>Share meal</kbd> or <kbd>Copy link</kbd>.
   Friends can open the link or paste it into <kbd>Join a meal</kbd>.
  </>],
  ['Pick a day and a place',<>
@@ -32,7 +32,7 @@ const pages=[
 
 const splitPages=[
  ['One pizza, two friends',<>
-  On <kbd>Split</kbd>, use the share icon to invite friends. Tap <kbd>Share meal</kbd> or <kbd>Copy link</kbd>. Your friend opens the link, joins by name and taps <kbd>Split</kbd>. Only one of you needs to enter the check.
+  On <kbd>Split</kbd>, use the share icon to invite friends. Choose <kbd>Show QR code</kbd>, <kbd>Share meal</kbd> or <kbd>Copy link</kbd>. Your friend opens the link, joins by name and taps <kbd>Split</kbd>. Only one of you needs to enter the check.
  </>],
  ['Add the check',<>
   Choose <kbd>Enter items manually</kbd> or, on an approved device, <kbd>Take or choose a photo</kbd>. Trim personal details before you send it. For this example, enter one $12 pizza and $1 tax.

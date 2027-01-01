@@ -14,7 +14,7 @@ test('Home Help is optional, reversible and separate from meal entry',async({pag
  await expect(guide.locator('.home-art')).toHaveCSS('background-position','0% 50%')
  await button('Next').click()
  await expect(guide).toContainText('Invite your friends')
- await expect(guide.locator('kbd')).toHaveText(['Create meal','Overview','Split','Share meal','Copy link','Join a meal'])
+ await expect(guide.locator('kbd')).toHaveText(['Create meal','Overview','Split','Show QR code','Share meal','Copy link','Join a meal'])
  await button('Next').click()
  await expect(guide).toContainText('Pick a day')
  await button('How to split a check').click()
