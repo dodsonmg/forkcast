@@ -4,7 +4,7 @@ Use [GitHub Issues](https://github.com/dodsonmg/forkcast/issues) for the live ba
 
 ## Next up
 
-Review [restaurant lookup](https://github.com/dodsonmg/forkcast/issues/9) quality for local restaurants and chains. Check that participants can distinguish branches and use manual entry when search is unavailable.
+Review [restaurant lookup](https://github.com/dodsonmg/forkcast/issues/9) quality for local restaurants and chains. Review how to distinguish same-name branches during voting while preserving manual entry.
 
 ## Deferred
 

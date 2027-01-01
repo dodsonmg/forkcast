@@ -62,6 +62,11 @@ try {
  const add=async(p,name)=>call('suggest',p,{name});
  const rank=(p,...ids)=>call('rank',p,{ids});
  await Promise.all([add(a,'Garden'),call('suggest',b,{name:'Cafe',googleId:'ChIJ_test'})]);
+ assert.equal((await call('suggest',a,{name:'Short alias',googleId:'ChIJ_test'},400)).error,'duplicate_place');
+ const race=await Promise.all(["Ruthie's all","Ruthie's"].map(name=>
+   call('suggest',c,{name,googleId:'ChIJ_test'},[200,400],other)));
+ assert.equal(race.filter(r=>r.error==='duplicate_place').length,1);
+ assert.equal((await call('get',c,{},200,other)).places.options.length,1);
  await call('suggest',b,{name:'  cafe  '},400);
  await call('suggest',b,{name:' '},400);
  const [cafe,garden]=(await call('get',a)).places.options.map(o=>o.id);

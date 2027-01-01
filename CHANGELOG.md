@@ -2,6 +2,10 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.1.1
+
+- Selecting a restaurant in Overview or Places fills in its full name. Places prevents a second suggestion for the same Google location, even with a different label.
+
 ## 1.1.0
 
 - Find a restaurant in Overview or Places and share a Google Maps directions link with the meal. Manual entry is always available.

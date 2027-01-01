@@ -29,7 +29,7 @@ Dates rank by Yes, then Maybe. No votes count as responses but do not break ties
 
 ## Link a restaurant
 
-If the owner enables search, choose **Find on Google Maps** in Overview or Places. Search by restaurant and city, then pick a branch. Forkcast suggests your own search words as the label if the restaurant field is empty. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
+If the owner enables search, choose **Find on Google Maps** in Overview or Places. Search by restaurant and city, then pick a branch. Selecting a result fills in the full restaurant name. Places checks the Google place ID to prevent duplicate suggestions, even when two diners search with different spellings. Save or add the restaurant to share the label and directions. Editing the label removes the link. Manual entry remains available.
 
 Opening search and typing at least three characters sends the query through Forkcast to Google. Avoid including personal information. Forkcast stores your label and the selected place ID with the meal. Google predictions are temporary. See [Google Maps terms](https://www.google.com/help/terms_maps/) and [Google privacy policy](https://policies.google.com/privacy).
 

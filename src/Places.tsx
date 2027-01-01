@@ -16,6 +16,7 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
  const [link,setLink]=useState<string>();
  const [input,setInput]=useState('');
  const {mine,options,ballots}=poll;
+ const duplicate=link&&options.find(o=>poll.links?.[o.id]===link);
  const [drag,setDrag]=useState<{id:string,order:string,start:number,offset:number,to:number}|null>(null);
  const order=mine.join(',');
  const active=drag?.order===order?drag:null;
@@ -29,7 +30,7 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
   rank(next);
  }
  async function add(){
-  if(!input.trim()||busy)return;
+  if(!input.trim()||busy||duplicate)return;
   if(await change('suggest',{name:input.trim(),googleId:link})){setInput('');setLink(undefined)}
  }
  return <section className="places">
@@ -39,8 +40,9 @@ export function Places({auth,googleId,poll,place,busy,change,select,voting,stage
    suggestions={<>
    <form className="panel" onSubmit={e=>{e.preventDefault();void add()}}>
     <label htmlFor="restaurant">Suggest a restaurant<input id="restaurant" maxLength={100} required disabled={busy} value={input} onChange={e=>{setInput(e.target.value);setLink(undefined)}}/></label>
-     <RestaurantLookup auth={auth} id={link} label={input} busy={busy} link={(id,q)=>{setLink(id);if(!input.trim())setInput(q||'')}}/>
-     <button className="primary" disabled={busy||!input.trim()}>Add restaurant</button>
+     <RestaurantLookup auth={auth} id={link} label={input} busy={busy} link={(id,name)=>{setLink(id);if(name)setInput(name)}}/>
+     {duplicate&&<p role="status">This location is already listed as “{duplicate.name}”.</p>}
+     <button className="primary" disabled={busy||!input.trim()||!!duplicate}>Add restaurant</button>
    </form>
     {options.map(o=><div key={o.id} className="remove-row panel"><span>{o.name} <MapLink id={poll.links?.[o.id]} label={o.name}/></span>
      <button disabled={busy} className="remove-button" aria-label={'Remove '+o.name} onClick={()=>{

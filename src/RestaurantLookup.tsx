@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {endpoint} from './device'
 
 export type LookupAuth={event:string;participant:string}
-type Choice={id:string;text:string}
+type Choice={id:string;text:string;name:string}
 
 export function MapLink({id,label}:{id?:string;label:string}){
  if(!id||!label.trim())return null
@@ -11,7 +11,7 @@ export function MapLink({id,label}:{id?:string;label:string}){
 }
 
 export function RestaurantLookup({auth,label,id,link,busy}:{
- auth?:LookupAuth;label:string;id?:string;link:(id?:string,query?:string)=>void;busy:boolean
+ auth?:LookupAuth;label:string;id?:string;link:(id?:string,name?:string)=>void;busy:boolean
 }){
  const [open,setOpen]=useState(false)
  const [query,setQuery]=useState('')
@@ -52,15 +52,15 @@ export function RestaurantLookup({auth,label,id,link,busy}:{
     <input disabled={busy} maxLength={100} value={query} placeholder="Restaurant and city" autoComplete="off"
      onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>setQuery(e.target.value)}/>
    </label>
-   <small>Google receives this search after 3 characters. Your own restaurant label is shared with the meal.</small>
+   <small>Google receives this search after 3 characters. Review the selected name before sharing it with the meal.</small>
    <details><summary>Search terms and privacy</summary>
     <small>Use search to find a restaurant. By using it you agree to the <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer">Google Maps terms</a>.
-     Forkcast sends your search through its server to Google and counts each request by time. It stores your label and the selected place ID with the meal. Suggestions stay on screen only.
+     Forkcast sends your search through its server to Google and counts each request by time. The meal saves the name you confirm and the selected place ID. The address and other predictions stay on screen only.
      See <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a>.</small>
    </details>
    <div role="status">{message}</div>
    {choices.map(c=><button disabled={busy} type="button" className="secondary" key={c.id}
-    onClick={()=>{setSelected(c);link(c.id,input);setOpen(false);setQuery('')}}>{c.text}</button>)}
+    onClick={()=>{setSelected(c);link(c.id,c.name);setOpen(false);setQuery('')}}>{c.text}</button>)}
    {!!choices.length&&<small translate="no">Google Maps</small>}
   </>}</>}
  </div>
