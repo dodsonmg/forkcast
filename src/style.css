@@ -191,7 +191,16 @@ input[inputmode=decimal]::placeholder{color:#65756d;opacity:1;font-weight:400}
 .preference{flex-wrap:wrap}
 .preference .map-link{flex-basis:100%}
 
-.attendance>h2:first-child{margin-top:0}
+.meal-summary{margin:16px 0 10px;padding:4px 18px;background:#e5ebdd;border-radius:18px}
+.meal-summary>div{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:baseline;padding:16px 0}
+.meal-summary>div+div{border-top:1px solid #cbd6c4}
+.meal-summary dt{font-size:14px;font-weight:600;color:#48614e}
+.meal-summary dd{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.4px;overflow-wrap:anywhere}
+.meal-summary .map-link{padding-bottom:0;font-weight:500;letter-spacing:normal}
+.attendance form h2{font-size:18px;margin:0}
+.saved-reply{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.saved-reply button{font-size:14px}
+.attendance>h2{font-size:16px;border-top:1px solid #e0e0d7;padding-top:14px;margin-top:18px}
 .party{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:14px 0 4px}
 .party strong{grid-column:1/-1}
 .party output{text-align:center;font-weight:700;font-size:22px}

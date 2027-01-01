@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.3.1
+
+- See the restaurant, date and confirmed headcount first on Overview. Undecided dates and restaurants display TBD.
+- Find your RSVP below the summary. After saving, use Change RSVP to edit it.
+
 ## 1.3.0
 
 - RSVP on Overview and adjust your party size with minus and plus. See the reservation total and each participant’s reply independently of votes.

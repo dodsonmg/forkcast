@@ -10,6 +10,10 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByText('Invitation link',{exact:true}).click();const link=await a.getByLabel('Invitation link').inputValue();
  for(let i=1;i<pages.length;i++){const p=pages[i];await p.goto(link);await p.getByLabel('Your name').fill('Friend '+i);await p.getByRole('button',{name:'Join meal'}).click();await expect(p.getByText('Friend '+i+' (you)',{exact:true})).toBeVisible();}
  await foreground(a);await expect(a.getByText('Participants · 6')).toBeVisible();
+ const summary=a.locator('.meal-summary')
+ await expect(summary.locator('dd')).toHaveText(['TBD','TBD','0 people'])
+ await expect(summary).toBeInViewport()
+ expect((await summary.boundingBox())!.y).toBeLessThan((await a.locator('.attendance').boundingBox())!.y)
  await b.getByRole('button',{name:'Yes',exact:true}).click()
  const plus=b.getByRole('button',{name:'Increase party size'})
  const minus=b.getByRole('button',{name:'Decrease party size'})
@@ -22,10 +26,18 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await b.getByRole('button',{name:'Save RSVP'}).click()
  await expect(b.getByText('RSVP saved.')).toBeVisible()
  await foreground(a)
- await expect(a.getByText('RSVP · 3 coming')).toBeVisible()
+ await expect(summary.locator('dd').last()).toHaveText('3 people')
+ await expect(plus).toBeHidden()
+ const changeReply=b.getByRole('button',{name:'Change RSVP'})
+ await changeReply.click()
+ await minus.click()
+ await b.locator('.attendance').getByRole('button',{name:'Cancel'}).click()
+ await expect(b.getByText('Your party · 3')).toBeVisible()
+ await changeReply.click()
+ await expect(b.locator('.party output')).toHaveText('3')
  await b.getByRole('button',{name:'No',exact:true}).click()
  await b.getByRole('button',{name:'Save RSVP'}).click()
- await expect(b.getByText('RSVP · 0 coming')).toBeVisible()
+ await expect(b.locator('.meal-summary dd').last()).toHaveText('0 people')
  await expect(plus).toBeHidden()
  for(const p of [a,b]){
   await expect(p.getByLabel('Meal name')).toBeHidden()
@@ -128,6 +140,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(b.getByRole('article')).toHaveCount(0);
  await refresh(a);
  await button(a,'Overview').click();
+ await expect(summary.locator('dd')).toHaveText(['Garden',label(second),'0 people'])
  await expect(a.getByLabel('Confirmed date')).toHaveValue(second);
  await expect(button(a,'Unconfirm date')).toHaveCount(0);
  await expect(a.getByLabel('Confirmed date')).toBeEditable();
