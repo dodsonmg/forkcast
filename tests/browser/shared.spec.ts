@@ -10,6 +10,27 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await a.getByText('Invitation link',{exact:true}).click();const link=await a.getByLabel('Invitation link').inputValue();
  for(let i=1;i<pages.length;i++){const p=pages[i];await p.goto(link);await p.getByLabel('Your name').fill('Friend '+i);await p.getByRole('button',{name:'Join meal'}).click();await expect(p.getByText('Friend '+i+' (you)',{exact:true})).toBeVisible();}
  await foreground(a);await expect(a.getByText('Participants · 6')).toBeVisible();
+ await b.getByRole('button',{name:'Yes',exact:true}).click()
+ const plus=b.getByRole('button',{name:'Increase party size'})
+ const minus=b.getByRole('button',{name:'Decrease party size'})
+ await expect(minus).toBeDisabled()
+ await plus.click()
+ await minus.click()
+ await expect(b.getByRole('group',{name:/Number coming/}).locator('output')).toHaveText('1')
+ await plus.click()
+ await plus.click()
+ await b.getByRole('button',{name:'Save RSVP'}).click()
+ await expect(b.getByText('RSVP saved.')).toBeVisible()
+ await foreground(a)
+ await expect(a.getByText('RSVP · 3 coming')).toBeVisible()
+ await b.getByRole('button',{name:'No',exact:true}).click()
+ await b.getByRole('button',{name:'Save RSVP'}).click()
+ await expect(b.getByText('RSVP · 0 coming')).toBeVisible()
+ await expect(plus).toBeHidden()
+ for(const p of [a,b]){
+  await expect(p.getByLabel('Meal name')).toBeHidden()
+  await p.getByRole('button',{name:'Edit meal details'}).click()
+ }
  await a.getByLabel('Meal name').fill('Shared test');await a.getByRole('button',{name:'Save details'}).click();await expect(a.getByText('Saved for everyone.')).toBeVisible();
  await b.getByLabel('Meal name').fill('Stale edit');await b.getByRole('button',{name:'Save details'}).click();await expect(b.getByText('Someone changed this meal. Reload before saving again.')).toBeVisible();
  b.once('dialog',d=>d.dismiss());await b.getByRole('button',{name:'Reload meal'}).click();
@@ -97,6 +118,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(dateResult).not.toContainText(label(first));
  await a.reload();
  await a.getByRole('button',{name:/Shared test/}).click();
+ await button(a,'Edit meal details').click();
  await expect(a.getByLabel('Confirmed date')).toHaveValue('');
  await button(a,'Dates').click();
  await expect(row.getByRole('button',{name:'No',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -383,6 +405,7 @@ test('six independent participants, conflict, refresh, offline and deletion',asy
  await expect(button(a,'Reopen voting')).toBeVisible();
  await b.reload();
  await b.getByRole('button',{name:/Shared test/}).click();
+ await button(b,'Edit meal details').click();
  await expect(b.getByLabel('Confirmed restaurant')).toHaveValue('Bistro');
  await expect(b.getByLabel('Confirmed date')).toHaveValue('');
  await button(b,'Places').click();
@@ -412,7 +435,11 @@ test('app refresh bypasses the cached document and retains local identity',async
  await page.getByLabel('Your name').fill('Refresh tester');
  await page.getByRole('button',{name:'Create meal'}).click();
  await expect(page.getByText('Refresh tester (you)')).toBeVisible();
+ await page.getByRole('button',{name:'Edit meal details'}).click()
  await page.getByLabel('Meal name').fill('Unsaved draft');
+ await page.getByRole('button',{name:'Hide meal details'}).click()
+ await expect(page.getByText('Unsaved meal details')).toBeVisible()
+ await page.getByRole('button',{name:'Edit meal details'}).click()
  page.once('dialog',dialog=>dialog.dismiss());
  await refresh.click();
  await expect(page.getByLabel('Meal name')).toHaveValue('Unsaved draft');

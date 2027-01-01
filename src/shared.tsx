@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {RestaurantLookup} from './RestaurantLookup'
+import {MapLink,RestaurantLookup} from './RestaurantLookup'
 import {MealQr} from './MealQr'
 import {Management} from "./Management"
 import {Guide} from "./Guide"
@@ -13,7 +13,39 @@ import {runoff,type Poll} from './runoff';
 import {deviceToken,endpoint} from './device'
 import {Receipt} from './Receipt';
 import type {Published} from './check';
-type Person={id:string;name:string};
+type Person={id:string;name:string;partySize?:number|null};
+
+function Attendance({people,you,busy,save}:{people:Person[];you:string;busy:boolean;save:(size:number)=>void}){
+ const mine=people.find(p=>p.id===you)?.partySize
+ const [answer,setAnswer]=useState(mine==null?'':mine?'yes':'no')
+ const [count,setCount]=useState(mine||1)
+ const total=people.reduce((sum,p)=>sum+(p.partySize??0),0)
+ const size=answer==='yes'?count:0
+ return <section className="panel attendance">
+  <h2 aria-live="polite">RSVP · {total} coming</h2>
+  <form onSubmit={e=>{e.preventDefault();save(size)}}>
+   <strong>Are you coming?</strong>
+   <div className="rsvp">
+    {['Yes','No'].map(label=><button key={label} type="button" disabled={busy}
+     aria-pressed={answer===label.toLowerCase()} className={answer===label.toLowerCase()?'primary':'secondary'}
+     onClick={()=>setAnswer(label.toLowerCase())}>{label}</button>)}
+   </div>
+   {answer==='yes'&&<div className="party" role="group" aria-labelledby="party-label">
+    <strong id="party-label">Number coming, including you</strong>
+    <button type="button" aria-label="Decrease party size" disabled={busy||count<=1} onClick={()=>setCount(count-1)}>−</button>
+    <output aria-labelledby="party-label">{count}</output>
+    <button type="button" aria-label="Increase party size" disabled={busy||count>=99} onClick={()=>setCount(count+1)}>+</button>
+   </div>}
+   {answer&&<button className="primary" disabled={busy||size===mine}>Save RSVP</button>}
+  </form>
+  <h2>Participants · {people.length}</h2>
+  {people.map(p=><div className="person" key={p.id}>
+   <span className="avatar">{p.name.slice(0,1).toUpperCase()}</span>
+   <span>{p.name}{p.id===you?' (you)':''}</span>
+   <small>{p.partySize==null?'No reply':p.partySize?'Yes · '+p.partySize:'No'}</small>
+  </div>)}
+ </section>
+}
 type EventData={googleId?:string;lookupEnabled?:boolean;receipt?:Published;dateVoting:boolean;placeVoting:boolean;places:Poll;id:string;name:string;date:string;place:string;version:number;expires_at:string;you:string;options:DateOption[];participants:Person[]};
 type Credential={event:string;participant:string};
 type Saved={credential:Credential;data:EventData};
@@ -123,6 +155,7 @@ export function SharedMeals(){
  const [recovery,setRecovery]=useState<'reload'|'retry'>();
  const syncNow=useRef<()=>void>(()=>{});
  function changed(text:string){setRecovery('reload');setMessage(text)}
+ const [editing,setEditing]=useState(false)
  const [tab,setTab]=useState<'Overview'|'Dates'|'Places'|'Split'>('Overview');
  const [startTab,setStartTab]=useState<'Overview'|'Split'>('Overview');
 
@@ -142,7 +175,7 @@ export function SharedMeals(){
  function persist(next:Saved[]){localStorage.setItem(STORAGE,JSON.stringify(next));setSaved(next)}
  function remember(entry:Saved){persist([entry,...saved.filter(s=>s.credential.event!==entry.credential.event)])}
  function remove(event:string){persist(saved.filter(s=>s.credential.event!==event));if(active===event)setActive('')}
- function open(entry:Saved,t:typeof tab='Overview'){setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place,googleId:entry.data.googleId||''});setTab(t)}
+ function open(entry:Saved,t:typeof tab='Overview'){setEditing(false);setActive(entry.credential.event);setDraft({name:entry.data.name,date:entry.data.date,place:entry.data.place,googleId:entry.data.googleId||''});setTab(t)}
  function clearInvite(){setJoining(false);setInvite('');history.replaceState(null,'',location.pathname+location.search)}
  function fail(e:unknown){
   if(current){
@@ -344,14 +377,25 @@ export function SharedMeals(){
    setJoining(false);
    setInvite(event);
  }}/> :invite||creating?<section className="panel"><h1 tabIndex={-1} ref={heading}>{invite?'Join a meal':'Create a shared meal'}</h1><p>Enter your display name. No account required.</p><form onSubmit={e=>{e.preventDefault();void submit()}}><label>Your name<input autoComplete="given-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={60}/></label><button className="primary" disabled={saving||!name.trim()}>{busy?'Connecting…':invite?'Join meal':'Create meal'}</button></form><button className="secondary" disabled={saving} onClick={()=>{setCreating(false);clearInvite();pending.current=null}}>Cancel</button></section>:current?<><button className="textbutton" disabled={saving} onClick={()=>{setActive('');setMessage('')}}>← Home</button><h1 tabIndex={-1} ref={heading}>{current.data.name}</h1><p className="muted">{[formatDate(current.data.date),current.data.place].filter(Boolean).join(' · ')||'No date or place confirmed'}</p>
+ {tab==='Overview'&&!editing&&<MapLink id={current.data.googleId} label={current.data.place}/>}
  <nav aria-label="Meal tools">{(['Overview','Dates','Places','Split'] as const).map(t=><button key={t} disabled={saving} className={tab===t?'active':''} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
  {offline&&<p role="status">Updates paused. Retrying automatically…</p>}
  {recovery==='reload'&&<button className="secondary" disabled={saving} onClick={reloadMeal}>Reload meal</button>}
  {(offline||recovery==='retry')&&<button className="secondary" disabled={saving} onClick={retrySync}>Retry sync</button>}
- {tab==='Overview'?<><section className="panel"><form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
+ {tab==='Overview'?<><Attendance key={JSON.stringify([current.data.id,current.data.participants.find(p=>p.id===current.data.you)?.partySize])}
+  people={current.data.participants} you={current.data.you} busy={saving}
+  save={size=>void run(async()=>{
+   const {participants}=await api('rsvp',current.credential,{size})
+   remember({...current,data:{...current.data,participants}})
+   setMessage('RSVP saved.')
+  })}/>
+ <button className="secondary edit-toggle" aria-expanded={editing} aria-controls="meal-details" disabled={saving}
+  onClick={()=>setEditing(!editing)}>{editing?'Hide meal details':'Edit meal details'}</button>
+ {!editing&&dirty&&<p className="muted">Unsaved meal details</p>}
+ <section id="meal-details" className="panel" hidden={!editing}>{editing&&<form onSubmit={e=>{e.preventDefault();void save()}}><label>Meal name<input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label className="confirm-label">Confirmed date<input type="date" {...pollBounds()} value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})}/></label>
  <RestaurantLookup key={current.data.id} auth={current.data.lookupEnabled?current.credential:undefined} busy={saving}
  label={draft.place} id={draft.googleId} link={(id,name)=>setDraft({...draft,place:name,googleId:id||''})}/>
- <button className="primary" disabled={saving}>Save details</button></form></section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<h2>Participants · {current.data.participants.length}</h2><div className="panel">{current.data.participants.map(p=><div className="person" key={p.id}><span className="avatar">{p.name.slice(0,1).toUpperCase()}</span><span>{p.name}{p.id===current.data.you?' (you)':''}</span></div>)}</div><Invitation key={current.data.id} title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/></>:tab==='Places'&&current.data.places?<Places auth={current.data.lookupEnabled?current.credential:undefined} googleId={current.data.googleId} key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={(place,id)=>void save(undefined,place,id)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
+ <button className="primary" disabled={saving}>Save details</button></form>}</section>{!current.data.date&&current.data.dateVoting&&!!current.data.options?.length&&<p className="panel">Dates · {dateSummary(rankDates(current.data.options)).summary}</p>}{!current.data.place&&current.data.placeVoting&&!!current.data.places?.options.length&&<p className="panel place-summary">Places · {runoff(current.data.places).summary}</p>}<Invitation key={current.data.id} title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/></>:tab==='Places'&&current.data.places?<Places auth={current.data.lookupEnabled?current.credential:undefined} googleId={current.data.googleId} key={JSON.stringify([current.data.id,current.data.placeVoting,current.data.place])} voting={current.data.placeVoting} stage={v=>changeStage('places',v)} poll={current.data.places} place={current.data.place} busy={saving} change={changePlaces} select={(place,id)=>void save(undefined,place,id)}/>:tab==='Dates'&&current.data.options?<DateCards key={JSON.stringify([current.data.id,current.data.dateVoting,current.data.date])} voting={current.data.dateVoting} stage={v=>changeStage('dates',v)} meal={current.data} busy={busy} pending={inFlight>0} save={poll} confirm={date=>void save(date)}/>:null}
  <div hidden={tab!=='Split'}><Receipt active={tab==='Split'} mealControls={mealControls} key={current.data.id}
  invitation={tab==='Split'&&<Invitation compact title={current.data.name} url={inviteUrl(current.credential.event)} busy={saving}/>} receipt={current.data.receipt} actor={current.data.you} busy={saving}
  people={current.data.participants} change={(line,previous,qty)=>mutateCheck('claim',{line,previous,qty})}

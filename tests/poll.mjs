@@ -23,6 +23,14 @@ try {
  assert.deepEqual(await denied.json(),{error:'disabled'});
  const second=await call('join',b,{display_name:'B'});
  await call('create',c,{name:'Other',display_name:'C'},200,other);
+ const sizes=state=>state.participants.map(p=>p.partySize);
+ assert.deepEqual(sizes(second),[null,null]);
+ for(const size of [-1,100,1.5,'2',null])await call('rsvp',a,{size},400);
+ await call('rsvp',a,{size:1,id:second.you},400);
+ await call('rsvp',c,{size:1},403);
+ await Promise.all([call('rsvp',a,{size:2}),call('rsvp',b,{size:3})]);
+ assert.deepEqual(sizes(await call('get',a)),[2,3]);
+ assert.deepEqual(sizes(await call('rsvp',b,{size:0})),[2,0]);
  await Promise.all([a,b].map(p=>call('propose',p,{date})));
  const state=await call('propose',b,{date:day(12)});
  assert.deepEqual(state.options,[{date,votes:[]},{date:day(12),votes:[]}]);

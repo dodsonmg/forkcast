@@ -2,6 +2,11 @@
 
 [Deployment evidence and migration history](docs/deployments.md)
 
+## 1.3.0
+
+- RSVP on Overview and adjust your party size with minus and plus. See the reservation total and each participant’s reply independently of votes.
+- Open Edit meal details to change the name, date or restaurant. Hiding the editor preserves your draft.
+
 ## 1.2.1
 
 - Explain Google suggestions, duplicate locations, branch labels and manual entry in Home → Help.

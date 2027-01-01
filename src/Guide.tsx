@@ -14,7 +14,7 @@ const pages=[
   <br/><br/>For directions, type a restaurant and city and choose a Google suggestion. Places blocks repeats of the same Google location. Use <kbd>Location label</kbd> to distinguish branches, like “Fairfax” and “Arlington”.
   For manual entry, turn off <kbd>Google Maps suggestions</kbd> before typing if the option appears.
   <br/><br/>Vote <kbd>Yes</kbd>, <kbd>Maybe</kbd> or <kbd>No</kbd> on dates. Put your favorite restaurant first.
-  Anyone can confirm a choice in <kbd>Results</kbd>. Already decided? Enter it on <kbd>Overview</kbd>.
+  Anyone can confirm a choice in <kbd>Results</kbd>. Already decided? Open Edit meal details on <kbd>Overview</kbd>.
  </>],
  ['Bring the check',<>
   Go straight to <kbd>Split</kbd> anytime. Choose <kbd>Enter items manually</kbd> or scan with an approved device.
@@ -28,7 +28,7 @@ const pages=[
  </>],
  ['Juggling a few meals?',<>
   Tap <kbd>Forkcast</kbd> at the top to go Home. Under <strong>Your shared meals</strong>, tap a meal to pick up where you left off.
-  Keep Friday pizza and Sunday brunch separate with <kbd>Create meal</kbd>. Give each a name on <kbd>Overview</kbd> so it’s easy to spot.
+  Keep Friday pizza and Sunday brunch separate with <kbd>Create meal</kbd>. Use Edit meal details to name each one on <kbd>Overview</kbd> so it’s easy to spot.
  </>,'meals']
 ] as const
 
