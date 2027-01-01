@@ -2,6 +2,10 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.2.1 restaurant help
+
+Commit `8b07fb2` passed [candidate checks](https://github.com/dodsonmg/forkcast/actions/runs/53084603090) and [deployment and hosted smoke tests](https://github.com/dodsonmg/forkcast/actions/runs/53085052909). At 320px in Chrome, live Home → Help showed the duplicate and location label instructions without horizontal overflow. No backend changes.
+
 ## v1.2.0 meal QR codes and branch labels
 
 Commit `5e19069` passed [candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53082825775) and [production checks and Pages deployment](https://github.com/dodsonmg/forkcast/actions/runs/53083439720). No database or function changes.
