@@ -2,6 +2,12 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.3.0 attendance
+
+Commit `769823a` passed [candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53167599301). [Local attendance migration 20270101160000](../supabase/migrations/20270101160000_attendance.sql) maps to hosted `20270101164816`. The [hosted compatibility check](https://github.com/dodsonmg/forkcast/actions/runs/53168457165) passed after deploying meal function v22 and before publishing Pages.
+
+[Production CI, Pages and live smoke](https://github.com/dodsonmg/forkcast/actions/runs/53168552309) passed. The published JS and CSS returned 200. The bundle identified v1.3.0 and the configured project. In a nine-request synthetic check, two unanswered participants saved parties of two and three. A fresh read showed five seats, then two after the second participant declined. Close returned 200 and readback returned 404.
+
 ## v1.2.1 restaurant help
 
 Commit `8b07fb2` passed [candidate checks](https://github.com/dodsonmg/forkcast/actions/runs/53084603090) and [deployment and hosted smoke tests](https://github.com/dodsonmg/forkcast/actions/runs/53085052909). At 320px in Chrome, live Home → Help showed the duplicate and location label instructions without horizontal overflow. No backend changes.
