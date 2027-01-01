@@ -2,6 +2,10 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.3.1 Overview
+
+Commit `5f81200` passed [candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53177374923) and [production CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/53177895662). The published v1.3.1 frontend in 320px Chromium with simulated meal responses showed the summary above the RSVP, TBD for unset plans, an updated count after saving, Change RSVP and the confirmed plan without horizontal overflow. No backend changes.
+
 ## v1.3.0 attendance
 
 Commit `769823a` passed [candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53167599301). [Local attendance migration 20270101160000](../supabase/migrations/20270101160000_attendance.sql) maps to hosted `20270101164816`. The [hosted compatibility check](https://github.com/dodsonmg/forkcast/actions/runs/53168457165) passed after deploying meal function v22 and before publishing Pages.
