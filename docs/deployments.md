@@ -2,6 +2,12 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.1.2 inline restaurant entry
+
+[Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53072998620) and [production checks, Pages and smoke](https://github.com/dodsonmg/forkcast/actions/runs/53073531323) passed at `ed8dc6d`. No function or migration change.
+
+Verified v1.1.2 in a clean 320px Chrome viewport. One live lookup filled the restaurant name. Directions appeared beneath it on one line. Switching off suggestions in Places kept Overview manual and made no further lookup. Deleting the synthetic meal returned 200 and a subsequent read returned 404.
+
 ## v1.1.1 restaurant selection
 
 [Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53064390942) passed at `8d64aa7`. Hosted migration `20270101005105` corresponds to [20270101004425_restaurant_identity.sql](../supabase/migrations/20270101004425_restaurant_identity.sql). Meal v21 matched the tested source. [Hosted health](https://github.com/dodsonmg/forkcast/actions/runs/53064972952) and [production checks, Pages and smoke](https://github.com/dodsonmg/forkcast/actions/runs/53065007710) passed.
