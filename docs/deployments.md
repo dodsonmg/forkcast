@@ -2,6 +2,14 @@
 
 For maintainers verifying a deployment or comparing database history. Entries describe the state at release. See [changes by version](../CHANGELOG.md) for user-facing changes and [current test instructions](../TESTING.md) for repeatable checks.
 
+## v1.1.0 Google Places
+
+[Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53058630679) passed at `585a530`. Hosted migration `20270101000643` corresponds to [20261231234630_google_places.sql](../supabase/migrations/20261231234630_google_places.sql). Search started paused. Verified that anonymous clients cannot execute the reservation function. Hosted meal v20 matched the tested files and passed [post-migration health](https://github.com/dodsonmg/forkcast/actions/runs/53059789162).
+
+[Production build, Pages deployment and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/53059840235) passed. A clean browser loaded v1.1.0 with `index-CcFosPeT.js` and `index-B6RqrlBl.css`. After activation, two synthetic restaurant searches returned the expected names and the saved directions link survived reload. Verified two reservations and no remaining test meal in Supabase after the cleanup script failed to print the delete response. The reservation count measures requests, not Google billing.
+
+Pause restaurant search in Manage Forkcast before rollback. Keep the additive migration in place.
+
 ## v1.0.0 web release
 
 [Candidate CI](https://github.com/dodsonmg/forkcast/actions/runs/53034216101) and [production CI, Pages and hosted smoke](https://github.com/dodsonmg/forkcast/actions/runs/53034867399) passed at `421bd9a`. A clean Chrome session displayed v1.0.0 and received HTTP 200 for `index-DEqSfPQ9.js` and `index-CNjxx02c.css`. No migration or function change. For a frontend rollback, restore the v0.9.9 app from `814b532` under a higher patch version and follow the [release checks](../TESTING.md#release-checks).
